@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">7. Kế hoạch dự kiến</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Kế hoạch 4 tuần tới</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <line x1="190" y1="200" x2="1090" y2="200" stroke="#D1D5DB" stroke-width="2"/>
+  <circle cx="190" cy="200" r="9" fill="#1F4E79"/>
+  <text x="190" y="162" font-size="24" fill="#1F4E79" font-weight="bold" text-anchor="middle">Tuần 1</text>
+  <text x="190" y="262" font-size="15" fill="#374151" text-anchor="middle">D3QN 2000 tập trên GPU</text>
+  <text x="190" y="302" font-size="15" fill="#374151" text-anchor="middle">5 seed, khoảng tin cậy 95%</text>
+  <text x="190" y="342" font-size="15" fill="#374151" text-anchor="middle">Chỉnh learning rate</text>
+  <rect x="60" y="430" width="260" height="110" fill="#F3F4F6"/>
+  <text x="190" y="466" font-size="13" fill="#6B7280" font-weight="bold" text-anchor="middle">Kết quả mong đợi</text>
+  <text x="190" y="506" font-size="15" fill="#111827" font-weight="bold" text-anchor="middle">D3QN hội tụ tốt hơn</text>
+  <circle cx="490" cy="200" r="9" fill="#1F4E79"/>
+  <text x="490" y="162" font-size="24" fill="#1F4E79" font-weight="bold" text-anchor="middle">Tuần 2</text>
+  <text x="490" y="262" font-size="15" fill="#374151" text-anchor="middle">Chia sẻ tham số giữa UAV</text>
+  <text x="490" y="302" font-size="15" fill="#374151" text-anchor="middle">Giao tiếp nhẹ giữa UAV</text>
+  <text x="490" y="342" font-size="15" fill="#374151" text-anchor="middle">Tinh chỉnh hàm thưởng</text>
+  <rect x="360" y="430" width="260" height="110" fill="#F3F4F6"/>
+  <text x="490" y="466" font-size="13" fill="#6B7280" font-weight="bold" text-anchor="middle">Kết quả mong đợi</text>
+  <text x="490" y="506" font-size="15" fill="#111827" font-weight="bold" text-anchor="middle">Thông lượng D3QN &gt; 1.70 Gbps</text>
+  <circle cx="790" cy="200" r="9" fill="#1F4E79"/>
+  <text x="790" y="162" font-size="24" fill="#1F4E79" font-weight="bold" text-anchor="middle">Tuần 3</text>
+  <text x="790" y="262" font-size="15" fill="#374151" text-anchor="middle">Mây dày, CLWC &gt; 1.5 g/m³</text>
+  <text x="790" y="302" font-size="15" fill="#374151" text-anchor="middle">Đo độ trễ đầu cuối</text>
+  <text x="790" y="342" font-size="15" fill="#374151" text-anchor="middle">Xem UAV né mây</text>
+  <rect x="660" y="430" width="260" height="110" fill="#F3F4F6"/>
+  <text x="790" y="466" font-size="13" fill="#6B7280" font-weight="bold" text-anchor="middle">Kết quả mong đợi</text>
+  <text x="790" y="506" font-size="15" fill="#111827" font-weight="bold" text-anchor="middle">Giữ kết nối FSO khi mây dày</text>
+  <circle cx="1090" cy="200" r="9" fill="#1F4E79"/>
+  <text x="1090" y="162" font-size="24" fill="#1F4E79" font-weight="bold" text-anchor="middle">Tuần 4</text>
+  <text x="1090" y="262" font-size="15" fill="#374151" text-anchor="middle">Viết báo cáo PBL3</text>
+  <text x="1090" y="302" font-size="15" fill="#374151" text-anchor="middle">Đóng gói mã nguồn, Docker</text>
+  <text x="1090" y="342" font-size="15" fill="#374151" text-anchor="middle">Quay demo, chuẩn bị bảo vệ</text>
+  <rect x="960" y="430" width="260" height="110" fill="#F3F4F6"/>
+  <text x="1090" y="466" font-size="13" fill="#6B7280" font-weight="bold" text-anchor="middle">Kết quả mong đợi</text>
+  <text x="1090" y="506" font-size="15" fill="#111827" font-weight="bold" text-anchor="middle">Hoàn thành và bảo vệ đồ án</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">16 / 17</text>
+</svg>

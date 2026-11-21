@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">1. Giới thiệu và mục tiêu</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Mục tiêu và chỉ số đánh giá</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="240" font-size="56" fill="#1F4E79" font-weight="bold">&gt; 1.5</text>
+  <text x="60" y="280" font-size="20" fill="#6B7280">Gbps</text>
+  <text x="60" y="360" font-size="21" fill="#111827" font-weight="bold">Thông lượng mạng</text>
+  <line x1="60" y1="388" x2="310" y2="388" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="422" font-size="16" fill="#374151">Hiện tại: 1.681 Gbps</text>
+  <text x="355" y="240" font-size="56" fill="#1F4E79" font-weight="bold">&gt; 3.0</text>
+  <text x="355" y="280" font-size="20" fill="#6B7280">Mbit/J</text>
+  <text x="355" y="360" font-size="21" fill="#111827" font-weight="bold">Hiệu quả năng lượng</text>
+  <line x1="355" y1="388" x2="605" y2="388" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="355" y="422" font-size="16" fill="#374151">Hiện tại: 3.161 Mbit/J</text>
+  <text x="650" y="240" font-size="56" fill="#1F4E79" font-weight="bold">0.1–0.8</text>
+  <text x="650" y="280" font-size="20" fill="#6B7280">g/m³</text>
+  <text x="650" y="360" font-size="21" fill="#111827" font-weight="bold">Mật độ mây (CLWC)</text>
+  <line x1="650" y1="388" x2="900" y2="388" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="650" y="422" font-size="16" fill="#374151">Đã đưa vào mô phỏng</text>
+  <text x="945" y="240" font-size="56" fill="#1F4E79" font-weight="bold">&lt; 0.1</text>
+  <text x="945" y="280" font-size="20" fill="#6B7280">ms</text>
+  <text x="945" y="360" font-size="21" fill="#111827" font-weight="bold">Độ trễ quyết định</text>
+  <line x1="945" y1="388" x2="1195" y2="388" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="945" y="422" font-size="16" fill="#374151">Hiện tại: 0.046 ms</text>
+  <rect x="60" y="490" width="1160" height="110" fill="#F3F4F6"/>
+  <text x="84" y="536" font-size="19" fill="#111827">Mục tiêu: UAV tự chọn vị trí để tăng thông lượng, tiết kiệm năng lượng</text>
+  <text x="84" y="568" font-size="19" fill="#111827">và tránh vùng mây dày.</text>
+  <text x="60" y="640" font-size="15" fill="#6B7280">Kịch bản kiểm thử: 3 UAV, 200 người dùng, 10 seed riêng</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">5 / 17</text>
+</svg>

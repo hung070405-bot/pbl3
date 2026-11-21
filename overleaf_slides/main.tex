@@ -1,0 +1,710 @@
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% =========================
+% PACKAGES (pdfLaTeX trên Overleaf)
+% =========================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage[english,vietnamese]{babel}
+\usepackage{textcomp}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}{./}}
+
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    fit,
+    backgrounds,
+    babel
+}
+
+% =========================
+% PALETTE RIÊNG CHO NTN-DRL (Sạch, hiện đại, không sặc sỡ)
+% =========================
+\definecolor{SlateBlue}{HTML}{1B365D}   % Tiêu đề, chữ chính
+\definecolor{CyanDeep}{HTML}{0B7285}    % Nhấn RF / điểm chính
+\definecolor{AmberDeep}{HTML}{B45309}   % Nhấn FSO / cảnh báo mây
+\definecolor{GreenDeep}{HTML}{1E6F5C}   % Kết quả đạt được
+\definecolor{Crimson}{HTML}{A62639}     % Hạn chế / nghẽn cổ chai
+
+\definecolor{TextBody}{HTML}{2B3A4A}
+\definecolor{TextMuted}{HTML}{5C6B7A}
+\definecolor{SoftBg}{HTML}{F4F6F9}
+\definecolor{SoftCyan}{HTML}{EAF4F6}
+\definecolor{SoftAmber}{HTML}{FDF5E6}
+\definecolor{SoftGreen}{HTML}{EAF5F1}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+
+% =========================
+% THEME & TYPOGRAPHY
+% =========================
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamerfont{normal text}{size=\small}
+\setbeamerfont{itemize/enumerate body}{size=\footnotesize}
+\setbeamerfont{itemize/enumerate subbody}{size=\scriptsize}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{block title}{size=\small, series=\bfseries}
+
+\setbeamercolor{normal text}{fg=TextBody, bg=white}
+\setbeamercolor{structure}{fg=CyanDeep}
+\setbeamercolor{alerted text}{fg=Crimson}
+\setbeamercolor{frametitle}{fg=SlateBlue, bg=white}
+
+% =========================
+% FRAMETITLE — NHÃN MỤC + GẠCH CHÂN TINH TẾ
+% =========================
+\setbeamertemplate{frametitle}{
+    \nointerlineskip
+    \vspace{0.08cm}
+    \begin{beamercolorbox}[wd=\paperwidth, sep=0pt, leftskip=0.45cm, rightskip=0.45cm]{frametitle}
+        {\tiny\bfseries\color{CyanDeep}\MakeUppercase{\insertsectionhead}}\par
+        \vspace{0.01cm}
+        {\usebeamerfont{frametitle}\color{SlateBlue}\insertframetitle\strut\par}
+        \vspace{0.04cm}
+        {\color{BorderGray}\rule{\dimexpr\paperwidth-0.9cm\relax}{0.6pt}}
+    \end{beamercolorbox}
+    \vspace{0.02cm}
+}
+
+% Dấu đầu dòng gọn
+\setbeamertemplate{itemize item}{\color{CyanDeep}\scriptsize$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{TextMuted}\scriptsize$\circ$}
+\setbeamertemplate{itemize/enumerate body begin}{\raggedright\setlength{\itemsep}{3pt}}
+
+% Block colors nhẹ, chữ rõ
+\setbeamercolor{block title}{fg=white, bg=SlateBlue}
+\setbeamercolor{block body}{fg=TextBody, bg=SoftBg}
+\setbeamercolor{block title example}{fg=white, bg=GreenDeep}
+\setbeamercolor{block body example}{fg=TextBody, bg=SoftGreen}
+\setbeamercolor{block title alerted}{fg=white, bg=AmberDeep}
+\setbeamercolor{block body alerted}{fg=TextBody, bg=SoftAmber}
+
+% Footline mảnh có đường phân cách
+\setbeamertemplate{footline}{
+    \leavevmode
+    \begin{beamercolorbox}[wd=\paperwidth, ht=0.36cm, dp=0.12cm, leftskip=0.45cm, rightskip=0.45cm]{}
+        {\color{BorderGray}\rule{\dimexpr\paperwidth-0.9cm\relax}{0.4pt}}\par
+        \vspace{0.03cm}
+        {\scriptsize\color{TextMuted}PBL3 -- Nhóm 7 \textbar\ Tối ưu vị trí UAV trong mạng NTN bằng DRL}
+        \hfill
+        {\scriptsize\bfseries\color{SlateBlue}\insertframenumber/\inserttotalframenumber}
+    \end{beamercolorbox}
+}
+
+% =========================
+% HELPERS
+% =========================
+\newsavebox{\imgbox}
+\newcommand{\roundedimage}[3][5pt]{%
+  \sbox{\imgbox}{\includegraphics[#2]{#3}}%
+  \begin{tikzpicture}
+    \begin{scope}
+      \clip[rounded corners=#1]
+        (0,0) rectangle (\the\wd\imgbox,\the\ht\imgbox);
+      \node[anchor=south west, inner sep=0pt]
+        at (0,0) {\usebox{\imgbox}};
+    \end{scope}
+    \draw[BorderGray, rounded corners=#1, line width=0.6pt]
+        (0,0) rectangle (\the\wd\imgbox,\the\ht\imgbox);
+  \end{tikzpicture}%
+}
+
+\newcommand{\Lead}[1]{{\footnotesize\color{TextMuted}#1\par}\vspace{0.12cm}}
+\newcommand{\SrcNote}[1]{{\scriptsize\color{TextMuted}\textit{#1}}}
+
+\newcommand{\MetricCard}[4]{%
+  \begin{tikzpicture}[baseline=(c.center)]
+    \node[fill=SoftBg, draw=BorderGray, rounded corners=4pt,
+          minimum width=3.65cm, minimum height=1.62cm, inner sep=6pt, align=left] (c) {
+      \begin{minipage}[c][1.35cm][c]{3.32cm}
+        \raggedright
+        {\tiny\bfseries\color{TextMuted}#1}\\[3pt]
+        {\large\bfseries\color{#4}#2}\\[3pt]
+        {\scriptsize\color{TextBody}#3}
+      \end{minipage}
+    };
+    \fill[#4, rounded corners=1pt] ([xshift=0.5pt,yshift=-3pt]c.north west) rectangle ([xshift=3.2pt,yshift=3pt]c.south west);
+  \end{tikzpicture}%
+}
+
+\tikzset{
+    ntnarrow/.style={->, >=Stealth, line width=0.95pt, draw=CyanDeep},
+    fsoarrow/.style={<->, >=Stealth, line width=1pt, dashed, draw=AmberDeep},
+    rfarrow/.style={<->, >=Stealth, line width=0.95pt, dotted, draw=CyanDeep},
+    layerbox/.style={rounded corners=4pt, line width=0.85pt, align=center, inner sep=4pt}
+}
+
+% =========================
+% THÔNG TIN ĐỀ TÀI
+% =========================
+\title{Tối ưu hóa vị trí UAV trong mạng phi mặt đất (NTN) bằng Học tăng cường sâu (DRL)}
+\date{Đà Nẵng, tháng 11 / 2026}
+
+% =========================
+% TRANG BÌA RIÊNG
+% =========================
+\setbeamertemplate{title page}{
+    \vspace{0.15cm}
+    \begin{columns}[c,onlytextwidth]
+        \column{0.14\textwidth}
+            \centering
+            \includegraphics[height=1.25cm]{figures/logo_bkdn.png}
+        \column{0.72\textwidth}
+            \centering
+            {\small\bfseries\color{SlateBlue}TRƯỜNG ĐẠI HỌC BÁCH KHOA -- ĐẠI HỌC ĐÀ NẴNG}\\[2pt]
+            {\footnotesize\bfseries\color{CyanDeep}KHOA ĐIỆN TỬ VÀ TRÍ TUỆ NHÂN TẠO}\\[2pt]
+            {\scriptsize\color{TextMuted}Báo cáo tiến độ đồ án học phần PBL3}
+        \column{0.14\textwidth}
+            \centering
+            \includegraphics[height=1.25cm]{figures/logo_khoa.png}
+    \end{columns}
+
+    \vspace{0.32cm}
+    \begin{center}
+        \begin{tikzpicture}
+            \node[fill=SoftBg, draw=BorderGray, rounded corners=6pt,
+                  minimum width=0.90\paperwidth, minimum height=1.85cm, inner sep=10pt] (tbox) {
+                \begin{minipage}{0.84\paperwidth}
+                    \centering
+                    {\fontsize{15}{21}\selectfont\bfseries\color{SlateBlue}
+                    Tối ưu hóa vị trí UAV trong mạng phi mặt đất (NTN)\\
+                    bằng Học tăng cường sâu (DRL)}\\[5pt]
+                    {\footnotesize\color{TextMuted}
+                    Mạng 2 tầng RF Access \& FSO Backhaul $\cdot$ Thích ứng suy hao mây CLWC $\cdot$ Demo tương tác trực tiếp}
+                \end{minipage}
+            };
+            \fill[CyanDeep, rounded corners=2pt] ([xshift=0.5pt]tbox.north west) rectangle ([xshift=5pt]tbox.south west);
+        \end{tikzpicture}
+    \end{center}
+
+    \vspace{0.28cm}
+    \begin{columns}[T,onlytextwidth]
+        \column{0.44\textwidth}
+            \hspace{0.55cm}
+            \begin{minipage}{0.88\linewidth}
+                {\scriptsize\bfseries\color{CyanDeep}GIẢNG VIÊN HƯỚNG DẪN}\\[3pt]
+                {\normalsize\bfseries\color{SlateBlue}TS. Đào Duy Tuấn}\\[2pt]
+                {\footnotesize\color{TextMuted}Khoa Điện tử và Trí tuệ nhân tạo}
+            \end{minipage}
+        \column{0.54\textwidth}
+            {\scriptsize\bfseries\color{CyanDeep}SINH VIÊN THỰC HIỆN -- NHÓM 7}\\[3pt]
+            {\small\color{TextBody}
+            \begin{tabular}{@{}l@{\hspace{0.8cm}}r@{}}
+                \textbf{Võ Huy Hùng} & \texttt{106230014} \\[2pt]
+                \textbf{Lê Nguyễn Trường Giang} & \texttt{106230009} \\[2pt]
+                \textbf{Nguyễn Bá Minh Nhật} & \texttt{106230020}
+            \end{tabular}}
+    \end{columns}
+
+    \vspace{0.35cm}
+    \begin{center}
+        {\footnotesize\color{TextMuted}\insertdate}
+    \end{center}
+}
+
+% Mục lục gọn cho 7 phần
+\setbeamercolor{section in toc}{fg=SlateBlue}
+\setbeamerfont{section in toc}{size=\small}
+\setbeamertemplate{section in toc}[sections numbered]
+\addtobeamertemplate{section in toc}{}{\vspace{2pt}}
+
+\begin{document}
+
+% ==================================================
+% SLIDE 1: TRANG BÌA
+% ==================================================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% ==================================================
+% SLIDE 2: MỤC LỤC
+% ==================================================
+\begin{frame}{Nội dung trình bày}
+\Lead{Bố cục báo cáo tiến độ gồm 7 phần từ bối cảnh bài toán đến kế hoạch hoàn thiện.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+    \tableofcontents[hideallsubsections]
+\column{0.44\textwidth}
+    \vspace{0.10cm}
+    \begin{exampleblock}{Trạng thái tiến độ hiện tại}
+    \begin{itemize}
+        \item Hoàn thiện mô phỏng 2 tầng \textbf{RF + FSO + mây động CLWC}.
+        \item Đánh giá chéo 6 chính sách trên \textbf{10 test seeds} độc lập.
+        \item Nâng cấp \textbf{Web UI tương tác trực tiếp} (thả bão mây, dời cụm user).
+        \item Đạt \textbf{100\% unit tests} (kiểm định gradient, vật lý, tương tác).
+    \end{itemize}
+    \end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 1: GIỚI THIỆU VÀ MỤC TIÊU
+% ==================================================
+\section{Giới thiệu và mục tiêu}
+
+\begin{frame}{1.1. Bối cảnh mạng NTN và bài toán đặt ra}
+\Lead{UAV làm trạm gốc bay linh hoạt trong kiến trúc 6G NTN, nhưng bị ràng buộc bởi đường truyền quang FSO và pin bay.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+    \centering
+    \roundedimage[5pt]{width=\linewidth}{NTN.JPG}\\[3pt]
+    \SrcNote{Kiến trúc mạng phi mặt đất (Vệ tinh -- HAP -- UAV -- Mặt đất)}
+
+\column{0.44\textwidth}
+    \begin{itemize}
+        \item \textbf{Phủ sóng linh hoạt:} 3 UAV bay ở $250\,\text{m}$ hỗ trợ 200 user di động trên vùng $1500 \times 1500\,\text{m}$.
+        \item \textbf{Điểm nghẽn FSO:} Liên kết laser lên HAP ($20\,\text{km}$) chịu suy hao mạnh khi gặp mây dày (CLWC).
+        \item \textbf{Hạn chế cổ điển:} Giải thuật tối ưu lồi/tham lam tính chậm, khó phản ứng kịp theo thời gian thực.
+    \end{itemize}
+    \vspace{0.08cm}
+    \begin{alertblock}{Bài toán cốt lõi}
+    {\footnotesize Tìm vị trí ngang tối ưu cho đội UAV theo thời gian thực để cân bằng \textbf{Access RF} và \textbf{Backhaul FSO}.}
+    \end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{1.2. Mục tiêu nghiên cứu và chỉ số đánh giá}
+\Lead{Xây dựng hệ mô phỏng vật lý NTN 2 tầng và tác tử DRL điều phối đội UAV trong thời gian thực.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+    \MetricCard{THÔNG LƯỢNG MẠNG}{\textgreater\,1.5\,Gbps}{Đạt \textbf{1.681\,Gbps} (Double DQN)}{CyanDeep}\hspace{0.16cm}%
+    \MetricCard{HIỆU QUẢ NĂNG LƯỢNG}{\textgreater\,3.0\,Mbit/J}{Đạt \textbf{3.161\,Mbit/J} (+88\% vs Fixed)}{GreenDeep}\\[0.20cm]
+    \MetricCard{THÍCH ỨNG MÂY CLWC}{0.5--7.5\,mg/m\textsuperscript{3}}{Trường mây 2D trôi liên tục\\theo từng bước mô phỏng}{AmberDeep}\hspace{0.16cm}%
+    \MetricCard{ĐỘ TRỄ QUYẾT ĐỊNH}{\textless\,0.1\,ms}{Đạt \textbf{0.046\,ms} ($\sim$340$\times$ Greedy)}{SlateBlue}
+
+    \vspace{0.14cm}
+    \begin{block}{Phạm vi đánh giá}
+    {\footnotesize Kiểm thử công bằng trên \textbf{10 kịch bản độc lập} (seeds \texttt{30000--30009}), tách biệt hoàn toàn khỏi tập huấn luyện và validation.}
+    \end{block}
+
+\column{0.39\textwidth}
+    \centering
+    \roundedimage[5pt]{width=0.84\linewidth}{map_preview.png}\\[2pt]
+    \SrcNote{Bản đồ mô phỏng thực tế ($1500 \times 1500\,\text{m}$)}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 2: TỔNG QUAN TÀI LIỆU (RELATED WORK)
+% ==================================================
+\section{Tổng quan tài liệu (Related Work)}
+
+\begin{frame}{2. So sánh các nghiên cứu liên quan và hướng đề xuất}
+\Lead{Các hướng cổ điển hoặc DRL đơn lớp thường bỏ qua điểm nghẽn FSO do mây hoặc không đáp ứng thời gian thực.}
+
+\begin{table}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{2.7cm} p{3.1cm} p{3.6cm} p{3.9cm}@{}}
+\toprule
+\textbf{Hướng tiếp cận} & \textbf{Công trình} & \textbf{Đặc điểm chính} & \textbf{Hạn chế cốt lõi} \\
+\midrule
+Tối ưu lồi (SCA) & Wu et al. (2018) [1] & Quy hoạch quỹ đạo \& tài nguyên RF & Tính toán nặng, không chạy thời gian thực \\
+Heuristic / Greedy & Alzenad et al. (2017) [2] & Tìm bước tốt nhất cục bộ & Trễ lớn ($\sim 15.7\,\text{ms}$/bước), dễ kẹt cục bộ \\
+DRL đơn lớp & Wang \& Farooq (2023) [3] & Học hàm $Q$ định vị UAV nhanh & Chưa xét đầy đủ FSO qua mây động \\
+\rowcolor{SoftCyan}
+\textbf{Đề tài nhóm} & \textbf{DQN / D-DQN / D3QN} & \textbf{RF + FSO 20\,km + mây CLWC} & \textbf{Suy luận $0.046\,\text{ms}$, có Demo tương tác} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.10cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+    \begin{block}{Khoảng trống giải quyết}
+    {\footnotesize Kết hợp đồng thời chặng truy cập RF, chặng trục FSO chịu suy hao mây CLWC và đối sánh công bằng 6 chính sách.}
+    \end{block}
+\column{0.48\textwidth}
+    \begin{exampleblock}{Điểm mạnh kỹ thuật}
+    {\footnotesize Cài đặt cả backend NumPy và PyTorch tương thích trọng số, kiểm chứng đối chiếu trực tiếp với mô hình vật lý nguồn.}
+    \end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 3: PHƯƠNG PHÁP VÀ THUẬT TOÁN ĐỀ XUẤT
+% ==================================================
+\section{Phương pháp và thuật toán đề xuất}
+
+\begin{frame}{3.1. Kiến trúc hệ thống mạng NTN 2 tầng}
+\Lead{Lưu lượng mỗi UAV bị giới hạn bởi chặng yếu hơn giữa tổng tốc độ truy cập RF và dung lượng trục FSO.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.86, transform shape]
+        % HAP
+        \node[layerbox, fill=SoftCyan, draw=SlateBlue, minimum width=6.5cm, minimum height=0.82cm] (hap) at (0, 4.45) {
+            \textbf{\color{SlateBlue}Tầng bình lưu: Trạm HAP} ($z = 20\,\text{km}$)\\[-1pt]
+            {\scriptsize\color{TextMuted}Tâm $(750, 750, 20000)\,\text{m}$}
+        };
+
+        % Cloud band
+        \node[layerbox, fill=SoftAmber, draw=AmberDeep, dashed, minimum width=6.5cm, minimum height=0.52cm] (cloud) at (0, 2.95) {
+            {\scriptsize\bfseries\color{AmberDeep}Lớp mây động CLWC ($0.5\text{--}7.5\,\text{mg/m}^3$, dày $2\,\text{km}$)}
+        };
+
+        % 3 UAVs
+        \node[layerbox, fill=white, draw=CyanDeep, minimum width=1.85cm, minimum height=0.65cm] (u1) at (-2.25, 1.60) {\scriptsize\textbf{\color{CyanDeep}UAV 1}\\{\tiny $h=250\,\text{m}$}};
+        \node[layerbox, fill=white, draw=GreenDeep, minimum width=1.85cm, minimum height=0.65cm] (u2) at (0, 1.60) {\scriptsize\textbf{\color{GreenDeep}UAV 2}\\{\tiny $h=250\,\text{m}$}};
+        \node[layerbox, fill=white, draw=Crimson, minimum width=1.85cm, minimum height=0.65cm] (u3) at (2.25, 1.60) {\scriptsize\textbf{\color{Crimson}UAV 3}\\{\tiny $h=250\,\text{m}$}};
+
+        % Users
+        \node[layerbox, fill=SoftBg, draw=BorderGray, minimum width=6.5cm, minimum height=0.78cm] (usr) at (0, -0.05) {
+            \textbf{\color{SlateBlue}200 Người dùng mặt đất} ($1500 \times 1500\,\text{m}$)\\[-1pt]
+            {\scriptsize\color{TextMuted}20\% di động ngẫu nhiên $\cdot$ Ngoài tầm UAV nối thẳng HAP}
+        };
+
+        % FSO links
+        \draw[fsoarrow] (u1.north) -- (cloud.south -| u1.north);
+        \draw[fsoarrow] (u2.north) -- (cloud.south);
+        \draw[fsoarrow] (u3.north) -- (cloud.south -| u3.north);
+        \draw[fsoarrow] (cloud.north -| u1.north) -- (hap.south -| u1.north);
+        \draw[fsoarrow] (cloud.north) -- (hap.south);
+        \draw[fsoarrow] (cloud.north -| u3.north) -- (hap.south -| u3.north);
+
+        % RF links
+        \draw[rfarrow] (u1.south) -- (usr.north -| u1.south);
+        \draw[rfarrow] (u2.south) -- (usr.north);
+        \draw[rfarrow] (u3.south) -- (usr.north -| u3.south);
+
+        \node[fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=AmberDeep] at (0, 3.68) {FSO Backhaul ($\lambda = 1.55\,\mu\text{m}$, $3\,\text{GHz}$)};
+        \node[fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=CyanDeep] at (0, 0.78) {RF Access ($2\,\text{GHz}$, $B = 600\,\text{MHz}$)};
+    \end{tikzpicture}
+
+\column{0.45\textwidth}
+    \begin{block}{Ràng buộc dòng chảy (Min-Flow)}
+    \vspace{-4pt}
+    \[
+        R_{\mathrm{UAV},i} = \min\!\left(\sum_{u \in \mathcal{U}_i} R_u^{\mathrm{RF}},\; C_{\mathrm{FSO},i}\right)
+    \]
+    \vspace{-6pt}
+    \end{block}
+    \vspace{0.08cm}
+    \begin{itemize}
+        \item \textbf{Gán user:} Trong bán kính $250\,\text{m}$, tốc độ RF qua UAV tốt hơn HAP và FSO còn đủ dung lượng.
+        \item \textbf{HAP Fallback:} User không được UAV nhận vẫn giữ kết nối trực tiếp lên HAP.
+        \item \textbf{Nghẽn cổ chai:} Mây dày làm $C_{\mathrm{FSO}}$ giảm khiến UAV buộc từ chối bớt user dù RF mạnh.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3.2. Mô hình toán học kênh truyền RF và FSO}
+\Lead{Kết hợp mô hình tầm nhìn thẳng LoS/NLoS cho chặng truy cập RF và tích phân suy hao mây--nhiễu loạn cho chặng FSO.}
+
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+    \begin{block}{1. Chặng truy cập RF ($2\,\text{GHz}$)}
+    {\footnotesize Xác suất tầm nhìn thẳng theo góc ngẩng $\theta$:}
+    \[
+        P_{\mathrm{LoS}} = \frac{1}{1 + a \exp\!\bigl(-b(\theta - a)\bigr)}
+    \]
+    {\footnotesize Tốc độ mỗi người dùng ($B_{\mathrm{RF}} = 600\,\text{MHz}$):}
+    \[
+        R_u^{\mathrm{RF}} = \frac{B_{\mathrm{RF}}}{N}\log_2\!\bigl(1 + \mathrm{SNR}_u\bigr)
+    \]
+    {\scriptsize\color{TextMuted}Với $a=9.61$, $b=0.16$; công suất UAV $35\,\text{dBm}$, HAP $40\,\text{dBm}$.}
+    \end{block}
+
+\column{0.48\textwidth}
+    \begin{alertblock}{2. Chặng trục quang FSO ($1.55\,\mu\text{m}$)}
+    {\footnotesize Suy hao mây theo tầm nhìn $V(\mathrm{CLWC})$:}
+    \[
+        h_c = \exp\!\left(-\frac{\sigma_{\mathrm{dB}}\ln 10}{10^4}\cdot L_{\mathrm{cloud}}\sec\zeta\right)
+    \]
+    {\footnotesize Dung lượng kỳ vọng qua nhiễu loạn \& lệch tia:}
+    \[
+        C_{\mathrm{FSO}} = \int B_{\mathrm{FSO}}\log_2(1+\gamma)\, f_{\gamma}(\gamma)\, d\gamma
+    \]
+    {\scriptsize\color{TextMuted}Tích phân vector hóa trong log-space ($B_{\mathrm{FSO}}=3\,\text{GHz}$), tránh tràn số.}
+    \end{alertblock}
+\end{columns}
+
+\vspace{0.18cm}
+\centering
+{\footnotesize\color{SlateBlue}\textbf{Nhận xét:} Mật độ mây CLWC tăng làm tầm nhìn $V$ giảm mạnh, kéo $C_{\mathrm{FSO}}$ sụt nhanh theo đường xiên $\sec\zeta$.}
+\end{frame}
+
+\begin{frame}{3.3. Mô hình hóa MDP và kiến trúc D3QN}
+\Lead{Mỗi UAV nhận vector quan sát 142 chiều, chọn 1 trong 5 hành động di chuyển và tối ưu hàm thưởng đa thành phần.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.51\textwidth}
+    \begin{itemize}
+        \item \textbf{Quan sát ($s \in \mathbb{R}^{142}$):} Tọa độ 3 UAV ($6$), heatmap user $6\times 6$ ($36$), lưới mây $10\times 10$ ($100$).
+        \item \textbf{Hành động ($5$ mức):} $\pm x, \pm y$ (bước $20\,\text{m}$) hoặc đứng yên.
+        \item \textbf{Hàm thưởng ($r_i$):} Trộn $30\%$ toàn cục + $70\%$ cục bộ (cân bằng $R_i$ và $C_i$, phạt chồng phủ $0.5\,n_i$ và dưới ngưỡng $0.6\,\text{Gbps}$).
+    \end{itemize}
+    \vspace{0.06cm}
+    \begin{block}{Mục tiêu Double DQN \& Dueling (D3QN) [4], [5]}
+    {\scriptsize
+    $y_t = r + \gamma Q\!\bigl(s', \arg\max_{a'} Q(s',a';\theta);\theta^-\bigr)$\\[4pt]
+    $Q(s,a) = V(s) + \bigl[A(s,a) - \mathrm{mean}_{a'}(A(s,a'))\bigr]$}
+    \end{block}
+
+\column{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.84, transform shape]
+        \node[layerbox, fill=SoftBg, draw=SlateBlue, minimum width=5.0cm] (in) at (0, 4.35) {\scriptsize\textbf{State Input $s$} ($142$ chiều)};
+        \node[layerbox, fill=SoftCyan, draw=CyanDeep, minimum width=5.0cm] (fc) at (0, 3.30) {\scriptsize\textbf{Shared MLP:} $142 \rightarrow 128 \rightarrow 64$ (ReLU)};
+        \node[layerbox, fill=SoftGreen, draw=GreenDeep, minimum width=2.25cm] (val) at (-1.35, 2.05) {\scriptsize\textbf{Value $V(s)$}\\{\tiny $64 \rightarrow 1$}};
+        \node[layerbox, fill=SoftAmber, draw=AmberDeep, minimum width=2.25cm] (adv) at (1.35, 2.05) {\scriptsize\textbf{Advantage $A(s,a)$}\\{\tiny $64 \rightarrow 5$}};
+        \node[layerbox, fill=SoftBg, draw=SlateBlue, minimum width=5.0cm] (agg) at (0, 0.85) {\scriptsize\textbf{Dueling Combine:} $V + (A - \bar{A})$};
+        \node[layerbox, fill=SlateBlue, text=white, minimum width=5.0cm] (out) at (0, -0.15) {\scriptsize\textbf{5 giá trị $Q(s,a)$} (suy luận $0.046\,\text{ms}$)};
+
+        \draw[ntnarrow] (in.south) -- (fc.north);
+        \draw[ntnarrow] (fc.south) -- (val.north);
+        \draw[ntnarrow] (fc.south) -- (adv.north);
+        \draw[ntnarrow] (val.south) -- (agg.north -| val.south);
+        \draw[ntnarrow] (adv.south) -- (agg.north -| adv.south);
+        \draw[ntnarrow] (agg.south) -- (out.north);
+    \end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 4: MÔ HÌNH MÔ PHỎNG VÀ DEMO THỰC NGHIỆM
+% ==================================================
+\section{Mô hình mô phỏng và Demo thực nghiệm}
+
+\begin{frame}{4.1. Thiết lập mô phỏng và quỹ đạo thích ứng của UAV}
+\Lead{Mô phỏng 120 bước trên vùng $1500 \times 1500\,\text{m}$ với mây trôi ngang $10\,\text{m}$/bước và 200 user.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+    \begin{table}
+    \centering
+    \scriptsize
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabular}{@{}l r@{}}
+    \toprule
+    \textbf{Tham số} & \textbf{Giá trị} \\
+    \midrule
+    Vùng mô phỏng & $1500 \times 1500\,\text{m}$ \\
+    UAV / HAP & 3 UAV ($250\,\text{m}$), 1 HAP ($20\,\text{km}$) \\
+    Người dùng & 200 (20\% di động) \\
+    Bán kính phủ & $250\,\text{m}$ (bước $20\,\text{m}$) \\
+    Mật độ mây CLWC & $0.5\text{--}7.5\,\text{mg/m}^3$ \\
+    Công suất (log) & Hover $120\,\text{W}$ / Bay $160\,\text{W}$ \\
+    Mạch truyền thông & $3.5\,\text{W}$ (RF + FSO) \\
+    Tập kiểm thử & 10 seeds (\texttt{30000--30009}) \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+\column{0.53\textwidth}
+    \vspace{0.10cm}
+    \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+            \centering
+            \roundedimage[4pt]{width=\linewidth}{sim_start.png}\\[3pt]
+            \SrcNote{Bước đầu (Step 1): phân bố ban đầu}
+        \column{0.48\textwidth}
+            \centering
+            \roundedimage[4pt]{width=\linewidth}{sim_end.png}\\[3pt]
+            \SrcNote{Bước cuối (Step 120): UAV tách vùng phủ}
+    \end{columns}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.2. Hệ thống Demo hội đồng tương tác trực tiếp (Web UI)}
+\Lead{Nâng cấp giao diện Web cho phép tác động trực tiếp lên mây và cụm người dùng ngay lúc mô phỏng đang chạy.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.62\textwidth}
+    \centering
+    \roundedimage[5pt]{width=0.95\linewidth}{interactive_demo.png}\\[2pt]
+    \SrcNote{Thả bão mây + dời cụm user ở bước 19 (vạch đứt) $\rightarrow$ 3 UAV tự bay xuống kéo thông lượng hồi phục về $1.78\,\text{Gbps}$}
+
+\column{0.36\textwidth}
+    \begin{block}{Tính năng tương tác mới}
+    \begin{itemize}
+        \item \textbf{Tạo bão mây:} Click thả mây dày $7.5\,\text{mg/m}^3$ gây suy hao FSO tức thì.
+        \item \textbf{Dời cụm user:} Click gom $\sim 45\%$ user về điểm nóng mới.
+        \item \textbf{Xóa mây:} Làm tan mây về $0.5\,\text{mg/m}^3$.
+        \item \textbf{Đổi policy trực tiếp:} Chuyển Double DQN, D3QN, Greedy, Fixed ngay trên bản đồ.
+    \end{itemize}
+    \end{block}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 5: ĐÁNH GIÁ KẾT QUẢ
+% ==================================================
+\section{Đánh giá kết quả}
+
+\begin{frame}{5.1. So sánh hiệu năng 6 chính sách trên 10 test seeds}
+\Lead{Double DQN đạt $95.7\%$ thông lượng của Greedy nhưng nhanh hơn $\sim 340$ lần và có độ lệch chuẩn thấp hơn.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+    \centering
+    \roundedimage[5pt]{width=0.92\linewidth}{comparison.png}\\[2pt]
+    \SrcNote{Biểu đồ thực nghiệm Mean $\pm$ Std (seeds 30000--30009)}
+
+\column{0.46\textwidth}
+    \begin{table}
+    \centering
+    \scriptsize
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabular}{@{}l r r r@{}}
+    \toprule
+    \textbf{Chính sách} & \textbf{Gbps} & \textbf{Mbit/J} & \textbf{Trễ (ms)} \\
+    \midrule
+    Fixed & $0.828$ & $1.680$ & $0.000$ \\
+    Random & $0.888$ & $1.474$ & $0.005$ \\
+    Greedy & $1.756$ & $3.986$ & \textcolor{Crimson}{\textbf{$15.720$}} \\
+    DQN & $1.425$ & $2.800$ & $0.064$ \\
+    \rowcolor{SoftGreen}
+    \textbf{Double DQN} & \textbf{$1.681$} & \textbf{$3.161$} & \textbf{$0.046$} \\
+    D3QN (500 tập) & $1.240$ & $2.279$ & $0.083$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \vspace{0.06cm}
+    \begin{exampleblock}{Điểm nổi bật}
+    \begin{itemize}
+        \item Vượt Fixed \textbf{$+103\%$} thông lượng và gần \textbf{$1.9\times$} Mbit/J.
+        \item Độ lệch chuẩn Double DQN ($0.345$) ổn định hơn Greedy ($0.626$).
+    \end{itemize}
+    \end{exampleblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{5.2. Đường cong huấn luyện và kiểm định hệ thống}
+\Lead{Double DQN (1000 tập) hội tụ ổn định, trong khi D3QN mới dừng ở 500 tập nên cần mở rộng huấn luyện.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.62\textwidth}
+    \centering
+    \roundedimage[4pt]{height=2.05cm}{training_double.png}\\[1pt]
+    \SrcNote{Double DQN (1000 tập -- checkpoint tốt nhất ở tập 980)}\\[0.14cm]
+    \roundedimage[4pt]{height=2.05cm}{training_d3qn.png}\\[1pt]
+    \SrcNote{D3QN (500 tập -- nhánh Value/Advantage chưa hội tụ sâu)}
+
+\column{0.35\textwidth}
+    \begin{exampleblock}{Kiểm định phần mềm}
+    \begin{itemize}
+        \item \textbf{20 unit tests} tự động kiểm tra vật lý FSO, bảo toàn backhaul, gradient và phiên tương tác.
+        \item Sai số gradient NumPy (finite difference) đạt mức \textbf{$10^{-10}$}.
+        \item Demo Web chạy \textbf{0 lỗi console}, phản hồi mượt trên máy cá nhân.
+    \end{itemize}
+    \end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 6: KẾT LUẬN VÀ HƯỚNG CẢI TIẾN
+% ==================================================
+\section{Kết luận và hướng cải tiến}
+
+\begin{frame}{6. Kết luận giai đoạn hiện tại và hướng cải tiến}
+\Lead{Đã hoàn thiện lõi mô phỏng, bộ kiểm thử và Demo hội đồng; trọng tâm tiếp theo là tối ưu D3QN và vật lý mạng.}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+    \begin{exampleblock}{Kết quả đã đạt được}
+    \begin{itemize}
+        \item Hoàn thiện mô phỏng NTN 2 tầng (RF + FSO + mây động CLWC).
+        \item Double DQN đạt \textbf{1.681\,Gbps}, \textbf{3.161\,Mbit/J}, độ trễ suy luận \textbf{0.046\,ms}.
+        \item Nâng cấp \textbf{Web UI tương tác trực tiếp} (thả bão mây, dời cụm user) phục vụ bảo vệ.
+        \item Mã nguồn sạch, 20 unit tests kiểm chứng toán học và giao diện.
+    \end{itemize}
+    \end{exampleblock}
+
+\column{0.48\textwidth}
+    \begin{alertblock}{Hạn chế và hướng cải tiến}
+    \begin{itemize}
+        \item \textbf{D3QN mới chạy 500 tập:} Mở rộng lên 1000--2000 tập kèm \texttt{--shared-network}.
+        \item \textbf{Chưa tách vai trò mây:} Chạy thực nghiệm ablation \texttt{--no-cloud}.
+        \item \textbf{Năng lượng mới log:} Đưa chi phí bay vào hàm \texttt{reward} để tối ưu pin thật.
+        \item \textbf{Nhiễu đồng kênh RF:} Bổ sung SINR có giao thoa giữa các UAV.
+    \end{itemize}
+    \end{alertblock}
+\end{columns}
+\end{frame}
+
+% ==================================================
+% MỤC 7: KẾ HOẠCH DỰ KIẾN
+% ==================================================
+\section{Kế hoạch dự kiến}
+
+\begin{frame}{7. Kế hoạch triển khai 4 tuần tới}
+\Lead{Lộ trình hoàn thiện thực nghiệm nâng cao, báo cáo toàn văn và chuẩn bị bảo vệ đồ án PBL3.}
+
+\vspace{0.22cm}
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape]
+    \draw[BorderGray, line width=2pt] (0, 0) -- (11.4, 0);
+
+    \foreach \x/\wk/\title/\body/\goal/\col in {
+        0/TUẦN 1/Mở rộng D3QN/{-- Train 1000--2000 tập\\-- Bật \texttt{shared-network}\\-- Chạy multi-seed}/D3QN hội tụ sâu/CyanDeep,
+        3.8/TUẦN 2/Ablation \& PER/{-- Chạy thử \texttt{-{}-no-cloud}\\-- Cài đặt Replay PER\\-- So sánh bảng chuẩn}/Chứng minh né mây/SlateBlue,
+        7.6/TUẦN 3/Nâng cấp vật lý/{-- Energy vào reward\\-- Nhiễu SINR giữa UAV\\-- Test kịch bản bão mây}/{Tăng Mbit/J thực tế}/AmberDeep,
+        11.4/TUẦN 4/Hoàn thiện PBL3/{-- Viết báo cáo đầy đủ\\-- Đóng gói mã nguồn\\-- Tổng duyệt Demo}/Bảo vệ đồ án/GreenDeep%
+    }{
+        \fill[\col] (\x, 0) circle (5pt);
+        \node[above=0.22cm, font=\scriptsize\bfseries, text=\col] at (\x, 0) {\wk};
+        \node[above=0.58cm, font=\small\bfseries, text=SlateBlue] at (\x, 0) {\title};
+        \node[below=0.30cm, draw=BorderGray, fill=SoftBg, rounded corners=4pt,
+              text width=3.15cm, align=left, inner sep=6pt, font=\scriptsize, text=TextBody] (b) at (\x, 0) {\body};
+        \node[below=0.14cm of b, fill=\col, text=white, rounded corners=3pt,
+              minimum width=3.15cm, inner sep=4pt, font=\scriptsize\bfseries, align=center] {\goal};
+    }
+\end{tikzpicture}
+\end{frame}
+
+% ==================================================
+% TÀI LIỆU THAM KHẢO
+% ==================================================
+\section*{Tài liệu tham khảo}
+
+\begin{frame}{Tài liệu tham khảo}
+\vspace{0.10cm}
+{\footnotesize\raggedright
+\textbf{[1]} Wu, Q., Zeng, Y., \& Zhang, R. (2018). ``Joint Trajectory and Communication Design for Multi-UAV Enabled Wireless Networks.'' \textit{IEEE Transactions on Wireless Communications}, 17(3), 2109--2121.\par\vspace{5pt}
+\textbf{[2]} Alzenad, M., El-Keyi, A., Lagum, F., \& Yanikomeroglu, H. (2017). ``3-D Placement of an Unmanned Aerial Vehicle Base Station (UAV-BS) for Energy-Efficient Maximal Coverage.'' \textit{IEEE Wireless Communications Letters}, 6(4), 434--437.\par\vspace{5pt}
+\textbf{[3]} Wang, Z., \& Farooq, M. (2023). ``Deep Reinforcement Learning Based Placement for Integrated Access Backhauling in UAV-Assisted Wireless Networks.'' \textit{arXiv:2312.14247}.\par\vspace{5pt}
+\textbf{[4]} Mnih, V., et al. (2015). ``Human-level control through deep reinforcement learning.'' \textit{Nature}, 518, 529--533.\par\vspace{5pt}
+\textbf{[5]} Van Hasselt, H., Guez, A., \& Silver, D. (2016). ``Deep Reinforcement Learning with Double Q-learning.'' \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, 30(1).\par\vspace{5pt}
+\textbf{[6]} Wang, Z., Schaul, T., Hessel, M., Hasselt, H., Lanctot, M., \& Freitas, N. (2016). ``Dueling Network Architectures for Deep Reinforcement Learning.'' \textit{ICML}, 1995--2003.\par
+}
+\end{frame}
+
+% ==================================================
+% SLIDE CUỐI: CẢM ƠN & HỎI ĐÁP
+% ==================================================
+\begin{frame}[plain]
+    \vfill
+    \begin{center}
+        \includegraphics[height=1.15cm]{figures/logo_bkdn.png}\hspace{0.35cm}%
+        \includegraphics[height=1.15cm]{figures/logo_khoa.png}\\[0.45cm]
+        {\fontsize{28}{34}\selectfont\bfseries\color{SlateBlue}XIN CẢM ƠN!}\\[0.22cm]
+        {\large\color{CyanDeep}Quý Thầy Cô và các bạn đã lắng nghe}\\[0.40cm]
+        {\color{BorderGray}\rule{0.55\paperwidth}{0.7pt}}\\[0.30cm]
+        {\small\color{TextBody}\textbf{Hỏi \& Đáp (Q\&A) -- Demo trực tiếp trên NTN Lab}}\\[0.22cm]
+        {\footnotesize\color{TextMuted}GVHD: TS. Đào Duy Tuấn $\cdot$ Nhóm 7: Võ Huy Hùng, Lê Nguyễn Trường Giang, Nguyễn Bá Minh Nhật}
+    \end{center}
+    \vfill
+\end{frame}
+
+\end{document}

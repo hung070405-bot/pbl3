@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">2. Các nghiên cứu liên quan</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">So sánh với các hướng tiếp cận khác</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="168" font-size="14" fill="#6B7280" font-weight="bold">Hướng nghiên cứu</text>
+  <text x="400" y="168" font-size="14" fill="#6B7280" font-weight="bold">Công trình</text>
+  <text x="740" y="168" font-size="14" fill="#6B7280" font-weight="bold">Hạn chế</text>
+  <line x1="60" y1="184" x2="1220" y2="184" stroke="#111827" stroke-width="1.5"/>
+  <text x="60" y="236" font-size="20" fill="#111827" font-weight="bold">Tối ưu lồi (SCA)</text>
+  <text x="400" y="236" font-size="18" fill="#374151">Wu et al., IEEE TWC 2018</text>
+  <text x="740" y="236" font-size="18" fill="#374151">Tính toán nặng, khó chạy thời gian thực</text>
+  <line x1="60" y1="266" x2="1220" y2="266" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="314" font-size="20" fill="#111827" font-weight="bold">Heuristic / Greedy</text>
+  <text x="400" y="314" font-size="18" fill="#374151">Alzenad et al., IEEE WCL 2017</text>
+  <text x="740" y="314" font-size="18" fill="#374151">Trễ 15.7 ms mỗi bước, dễ kẹt cực trị cục bộ</text>
+  <line x1="60" y1="344" x2="1220" y2="344" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="392" font-size="20" fill="#111827" font-weight="bold">DRL đơn lớp (DQN, DDPG)</text>
+  <text x="400" y="392" font-size="18" fill="#374151">Wang et al., IEEE TCCN 2021</text>
+  <text x="740" y="392" font-size="18" fill="#374151">Chỉ xét RF, bỏ qua FSO và mây</text>
+  <line x1="60" y1="422" x2="1220" y2="422" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="478" width="1160" height="84" fill="#F3F4F6"/>
+  <text x="80" y="528" font-size="20" fill="#1F4E79" font-weight="bold">Đề tài này (D3QN)</text>
+  <text x="400" y="528" font-size="18" fill="#111827">Dueling Double DQN</text>
+  <text x="740" y="528" font-size="18" fill="#111827">Xét đồng thời RF, FSO, mây và năng lượng bay</text>
+  <text x="60" y="612" font-size="17" fill="#374151">Khoảng trống: chưa có công trình xét đồng thời FSO backhaul,</text>
+  <text x="60" y="640" font-size="17" fill="#374151">mây và năng lượng bay cho đội UAV.</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">6 / 17</text>
+</svg>

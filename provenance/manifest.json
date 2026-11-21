@@ -1,0 +1,13 @@
+{
+  "original_archive": "Sourcecode.tar.gz",
+  "sha256": "f91242e9851c5b4485e8892f73eb7b64a982bf7dd2d4172dcd7dea090871c5ee",
+  "retained_extensions": [
+    ".py",
+    ".ipynb",
+    ".pdf",
+    ".pth",
+    ".pt"
+  ],
+  "excluded": "GIF, frames, logs, scenarios NPZ, caches, replay pickle, IDE metadata",
+  "note": "Các file gốc trong source_teacher giữ nguyên byte, không được import bởi bản chạy chuẩn hóa."
+}

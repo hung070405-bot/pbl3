@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <image href="../images/logo_bkdn.png" x="70" y="50" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
+  <image href="../images/logo_khoa.png" x="1126" y="50" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
+  <text x="640" y="320" font-size="52" fill="#111827" font-weight="bold" text-anchor="middle">Xin cảm ơn!</text>
+  <text x="640" y="372" font-size="20" fill="#374151" text-anchor="middle">Nhóm 7 mong nhận được góp ý của thầy cô</text>
+  <line x1="440" y1="420" x2="840" y2="420" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="640" y="462" font-size="15" fill="#6B7280" text-anchor="middle">GVHD: TS. Đào Duy Tuấn</text>
+  <text x="640" y="490" font-size="15" fill="#6B7280" text-anchor="middle">SVTH: Võ Huy Hùng, Lê Nguyễn Trường Giang, Nguyễn Bá Minh Nhật</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">3. Phương pháp và thuật toán</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Mô hình kênh truyền</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="160" font-size="20" fill="#1F4E79" font-weight="bold">Kênh vô tuyến (RF)</text>
+  <text x="700" y="160" font-size="20" fill="#1F4E79" font-weight="bold">Kênh quang (FSO)</text>
+  <rect x="60" y="190" width="520" height="110" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/><text x="320" y="252.0" font-size="19" fill="#111827" text-anchor="middle"><tspan data-pptx-inline-formula="\mathrm{SINR}_u = \frac{P_u g_u}{\sigma^2 + \sum_{j \neq i} P_j g_{u,j}}">SINR_u = P_u g_u / (σ² + ΣP_j g_u,j)</tspan></text>
+  <rect x="60" y="320" width="520" height="80" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/><text x="320" y="367.0" font-size="19" fill="#111827" text-anchor="middle"><tspan data-pptx-inline-formula="R_u^{\mathrm{RF}} = B \log_2(1 + \mathrm{SINR}_u)">R_u^RF = B log₂(1 + SINR_u)</tspan></text>
+  <rect x="700" y="190" width="520" height="80" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/><text x="960" y="237.0" font-size="17" fill="#111827" text-anchor="middle"><tspan data-pptx-inline-formula="L_{\mathrm{FSO}} = L_{\mathrm{geo}} + L_{\mathrm{cloud}} + L_{\mathrm{turb}} + L_{\mathrm{point}}">L_FSO = L_geo + L_cloud + L_turb + L_point</tspan></text>
+  <rect x="700" y="300" width="520" height="100" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/><text x="960" y="357.0" font-size="19" fill="#111827" text-anchor="middle"><tspan data-pptx-inline-formula="L_{\mathrm{cloud}} = \exp\left( -\int \alpha_{\mathrm{ext}}(\mathrm{CLWC}(z)) dz \right)">L_cloud = exp(−∫α_ext(CLWC(z))dz)</tspan></text>
+  <text x="60" y="440" font-size="16" fill="#374151">B = 20 MHz; <tspan data-pptx-inline-formula="P_u">P_u</tspan> công suất phát; <tspan data-pptx-inline-formula="g_u">g_u</tspan> hệ số kênh</text>
+  <text x="700" y="440" font-size="16" fill="#374151"><tspan data-pptx-inline-formula="L_{\mathrm{geo}}">L_geo</tspan> hình học; <tspan data-pptx-inline-formula="L_{\mathrm{turb}}">L_turb</tspan> nhiễu loạn; <tspan data-pptx-inline-formula="L_{\mathrm{point}}">L_point</tspan> lệch tia</text>
+  <rect x="60" y="490" width="1160" height="110" fill="#F3F4F6"/>
+  <text x="84" y="536" font-size="19" fill="#111827">Mây dày làm <tspan data-pptx-inline-formula="L_{\mathrm{cloud}}">L_cloud</tspan> tăng, dung lượng <tspan data-pptx-inline-formula="C_{\mathrm{FSO}}">C_FSO</tspan> giảm.</text>
+  <text x="84" y="570" font-size="19" fill="#111827">Vì vậy UAV cần tránh vùng mây dày khi chọn vị trí.</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">8 / 17</text>
+</svg>

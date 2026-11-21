@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">4. Mô hình mô phỏng</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Môi trường mô phỏng</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="140" width="480" height="480" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/map_preview.png" x="68" y="148" width="464" height="464" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="570" y="140" width="290" height="246" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/sim_start.png" x="575" y="145" width="280" height="236" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="570" y="400" width="290" height="246" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/sim_end.png" x="575" y="405" width="280" height="236" preserveAspectRatio="xMidYMid meet"/>
+  <text x="60" y="646" font-size="12" fill="#6B7280">Bản đồ mô phỏng (trái) và quỹ đạo UAV đầu / cuối episode (giữa)</text>
+  <text x="890" y="190" font-size="22" fill="#1F4E79" font-weight="bold">Thiết lập</text>
+  <text x="890" y="236" font-size="16" fill="#374151">Vùng 1500 × 1500 m</text>
+  <text x="890" y="276" font-size="16" fill="#374151">3 UAV, 1 HAP ở 20 km</text>
+  <text x="890" y="316" font-size="16" fill="#374151">200 người dùng di động</text>
+  <text x="890" y="356" font-size="16" fill="#374151">UAV bay ở độ cao 250 m, 15 m/s</text>
+  <text x="890" y="396" font-size="16" fill="#374151">RF 2 GHz, FSO 1550 nm</text>
+  <text x="890" y="450" font-size="16" fill="#374151"><tspan data-pptx-inline-formula="P_{\mathrm{hover}}">P_hover</tspan> = 120 W</text>
+  <text x="890" y="490" font-size="16" fill="#374151"><tspan data-pptx-inline-formula="P_{\mathrm{move}}">P_move</tspan> = 160 W</text>
+  <text x="890" y="550" font-size="16" fill="#374151">Kiểm thử trên 10 seed riêng</text>
+  <text x="890" y="578" font-size="16" fill="#6B7280">(30000 – 30009)</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">11 / 17</text>
+</svg>

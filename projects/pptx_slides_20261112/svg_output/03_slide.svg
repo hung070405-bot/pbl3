@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">1. Giới thiệu và mục tiêu</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Bối cảnh nghiên cứu</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="150" width="680" height="352" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/NTN.JPG" x="66" y="156" width="668" height="340" preserveAspectRatio="xMidYMid meet"/>
+  <text x="60" y="530" font-size="13" fill="#6B7280">Mạng phi mặt đất tích hợp vệ tinh, HAP, UAV và người dùng mặt đất</text>
+  <text x="780" y="200" font-size="20" fill="#111827" font-weight="bold">Mạng NTN trong 6G</text>
+  <text x="780" y="228" font-size="15" fill="#6B7280">Vệ tinh – HAP – UAV – mặt đất</text>
+  <text x="780" y="290" font-size="20" fill="#111827" font-weight="bold">UAV làm trạm gốc di động</text>
+  <text x="780" y="318" font-size="15" fill="#6B7280">Phủ sóng nơi đông người, vùng thiên tai</text>
+  <text x="780" y="380" font-size="20" fill="#111827" font-weight="bold">FSO backhaul lên HAP</text>
+  <text x="780" y="408" font-size="15" fill="#6B7280">Liên kết quang, băng thông cỡ Gbps</text>
+  <text x="780" y="470" font-size="20" fill="#111827" font-weight="bold">Cần quyết định vị trí</text>
+  <text x="780" y="498" font-size="15" fill="#6B7280">Vị trí UAV quyết định thông lượng và pin</text>
+  <rect x="60" y="570" width="1160" height="70" fill="#F3F4F6"/><text x="80" y="611.0" font-size="18" fill="#111827">Câu hỏi của đề tài: UAV nên bay đến đâu để mạng tốt nhất mà tốn ít pin nhất?</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">3 / 17</text>
+</svg>

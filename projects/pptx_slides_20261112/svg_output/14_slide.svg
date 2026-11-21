@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">5. Đánh giá kết quả</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Quá trình huấn luyện và kiểm thử</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="146" font-size="16" fill="#111827" font-weight="bold">Double DQN</text>
+  <rect x="60" y="156" width="760" height="220" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/training_double.png" x="65" y="161" width="750" height="210" preserveAspectRatio="xMidYMid meet"/>
+  <text x="60" y="408" font-size="16" fill="#111827" font-weight="bold">D3QN (500 tập)</text>
+  <rect x="60" y="418" width="760" height="220" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/training_d3qn.png" x="65" y="423" width="750" height="210" preserveAspectRatio="xMidYMid meet"/>
+  <text x="880" y="210" font-size="36" fill="#1F4E79" font-weight="bold">19 / 19</text>
+  <text x="880" y="244" font-size="16" fill="#374151">unit test đạt</text>
+  <line x1="880" y1="266" x2="1220" y2="266" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="880" y="360" font-size="36" fill="#1F4E79" font-weight="bold">1.7 × 10⁻¹⁰</text>
+  <text x="880" y="394" font-size="16" fill="#374151">sai số gradient so với NumPy</text>
+  <line x1="880" y1="416" x2="1220" y2="416" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="880" y="510" font-size="36" fill="#1F4E79" font-weight="bold">500 tập</text>
+  <text x="880" y="544" font-size="16" fill="#374151">D3QN chưa hội tụ hẳn</text>
+  <line x1="880" y1="566" x2="1220" y2="566" stroke="#D1D5DB" stroke-width="1"/>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">14 / 17</text>
+</svg>

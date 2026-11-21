@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">4. Mô hình mô phỏng</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Giao diện dashboard</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="140" width="500" height="520" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/interface_preview.png" x="66" y="146" width="488" height="508" preserveAspectRatio="xMidYMid meet"/>
+  <text x="640" y="206" font-size="30" fill="#1F4E79" font-weight="bold">1</text>
+  <text x="688" y="200" font-size="20" fill="#111827" font-weight="bold">Canvas 1500 × 1500 m</text>
+  <text x="688" y="228" font-size="15" fill="#6B7280">Vị trí UAV, vùng phủ sóng và mây</text>
+  <text x="640" y="316" font-size="30" fill="#1F4E79" font-weight="bold">2</text>
+  <text x="688" y="310" font-size="20" fill="#111827" font-weight="bold">Số liệu theo thời gian thực</text>
+  <text x="688" y="338" font-size="15" fill="#6B7280">Thông lượng, năng lượng, số người dùng</text>
+  <text x="640" y="426" font-size="30" fill="#1F4E79" font-weight="bold">3</text>
+  <text x="688" y="420" font-size="20" fill="#111827" font-weight="bold">Chọn 1 trong 6 thuật toán</text>
+  <text x="688" y="448" font-size="15" fill="#6B7280">Chạy, tạm dừng, đi từng bước</text>
+  <text x="640" y="536" font-size="30" fill="#1F4E79" font-weight="bold">4</text>
+  <text x="688" y="530" font-size="20" fill="#111827" font-weight="bold">Đổi kịch bản (seed)</text>
+  <text x="688" y="558" font-size="15" fill="#6B7280">Chạy lại cùng điều kiện để so sánh</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">12 / 17</text>
+</svg>

@@ -1,0 +1,1753 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% =========================
+% PACKAGE
+% =========================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage[vietnamese,english]{babel}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{graphicx} % Thêm để chèn logo
+
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    shadows
+}
+
+% =========================
+% COLORS
+% =========================
+\definecolor{Navy}{HTML}{12315B}
+\definecolor{Teal}{HTML}{00838A}
+\definecolor{DarkGray}{HTML}{555555}
+\definecolor{LightGray}{HTML}{E9EEF2}
+
+% =========================
+% REMOVE DEFAULT THEME STYLE
+% =========================
+\usetheme{default}
+
+% Không hiện navigation symbols
+\setbeamertemplate{navigation symbols}{}
+
+% =========================
+% GENERAL COLORS
+% =========================
+\setbeamercolor{normal text}{
+    fg=Navy,
+    bg=white
+}
+
+\setbeamercolor{structure}{
+    fg=Teal
+}
+
+% =========================
+% FRAME TITLE
+% =========================
+\setbeamercolor{frametitle}{
+    fg=Navy,
+    bg=white
+}
+
+\setbeamerfont{frametitle}{
+    size=\Large,
+    series=\bfseries
+}
+
+% -------------------------
+% Tiêu đề + đường line ngắn
+% -------------------------
+\setbeamertemplate{frametitle}{
+
+    \vspace{0.15cm}
+
+    \begin{beamercolorbox}[
+        wd=\paperwidth,
+        leftskip=0.35cm,
+        rightskip=0.35cm
+    ]{frametitle}
+
+        \usebeamerfont{frametitle}
+        \color{Navy}
+        \insertframetitle
+
+    \end{beamercolorbox}
+
+    \vspace{0.1cm}
+}
+
+% =========================
+% ITEMIZE
+% =========================
+\setbeamertemplate{itemize item}{
+    \color{Teal}\small$\blacksquare$
+}
+
+\setbeamertemplate{itemize subitem}{
+    \color{Teal}\scriptsize$\bullet$
+}
+
+% =========================
+% BLOCK
+% =========================
+\setbeamercolor{block title}{
+    fg=white,
+    bg=Navy
+}
+
+\setbeamercolor{block body}{
+    fg=Navy,
+    bg=LightGray
+}
+
+% =========================
+% FOOTLINE
+% =========================
+\setbeamertemplate{footline}{
+    \begin{beamercolorbox}[
+        wd=\paperwidth,
+        ht=0.35cm,
+        dp=0.12cm,
+        rightskip=0.35cm
+    ]{}
+        \hfill
+        {\scriptsize\color{DarkGray}
+        \insertframenumber/\inserttotalframenumber}
+    \end{beamercolorbox}
+}
+
+% =========================
+% TITLE INFORMATION
+% =========================
+\title[
+    DRL cho NTN
+]{
+    Ứng dụng Deep Reinforcement Learning\\
+    vào các thiết bị/hệ thống mạng NTN
+}
+
+\author{Nhóm 7}
+
+\institute{
+    Khoa Điện tử và Trí tuệ nhân tạo\\
+    Trường Đại học Bách khoa -- Đại học Đà Nẵng
+}
+
+\date{September 26, 2026}
+
+% =========================
+% CUSTOM COMMAND
+% =========================
+\newcommand{\kw}[1]{
+    \textbf{\color{Teal}#1}
+}
+
+% =========================
+% CUSTOM TITLE PAGE
+% =========================
+\setbeamertemplate{title page}{
+
+    \begin{center}
+
+        % =====================
+        % LOGOS
+        % =====================
+        \vspace{0.15cm}
+
+        \begin{minipage}{0.90\paperwidth}
+            \centering
+
+            % Logo trường
+            \includegraphics[
+                height=1.45cm
+            ]{logo_bkdn.png}
+            \hspace{0.05cm}
+            % Logo khoa
+            \includegraphics[
+                height=1.45cm
+            ]{logo_khoa.png}
+
+        \end{minipage}
+
+        \vspace{0.20cm}
+
+        % =====================
+        % TÊN TRƯỜNG
+        % =====================
+        {\large
+        \color{Navy}
+        \bfseries
+        TRƯỜNG ĐẠI HỌC BÁCH KHOA -- ĐẠI HỌC ĐÀ NẴNG
+        }
+
+        \vspace{0.08cm}
+
+        {\normalsize
+        \color{DarkGray}
+        KHOA ĐIỆN TỬ VÀ TRÍ TUỆ NHÂN TẠO
+        }
+
+        \vspace{0.35cm}
+
+        % =====================
+        % TITLE BOX
+        % =====================
+        \begin{tikzpicture}
+
+            \node[
+                fill=Navy,
+                rounded corners=5pt,
+                minimum width=0.88\paperwidth,
+                minimum height=2.2cm,
+                drop shadow
+            ] {
+
+                \begin{minipage}{0.78\paperwidth}
+                    \centering
+
+                    \color{white}
+
+                    {\fontsize{19}{23}\selectfont
+                    \bfseries
+                    Ứng dụng Deep Reinforcement Learning\\
+                    vào các thiết bị/hệ thống mạng NTN
+                    }
+
+                \end{minipage}
+
+            };
+
+        \end{tikzpicture}
+
+        \vspace{0.45cm}
+
+        % =====================
+        % NHÓM
+        % =====================
+        {\large
+        \color{Navy}
+        \bfseries
+        Nhóm 7
+        }
+
+        \vspace{0.08cm}
+
+        {\normalsize
+        \color{DarkGray}
+        PBL3: Mạng máy tính -- TS. Đào Duy Tuấn
+        }
+
+        \vspace{0.12cm}
+
+        {\small
+        \color{DarkGray}
+        \insertdate
+        }
+
+    \end{center}
+}
+
+% =========================
+% DOCUMENT
+% =========================
+
+\begin{document}
+
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{NỘI DUNG}
+\begin{enumerate}
+\item Computer Networks — Background
+\item Wireless Networks
+\item From Terrestrial Networks to NTN
+\item Reinforcement Learning
+\item Deep Reinforcement Learning
+\item Conclusion
+
+\end{enumerate}\end{frame}
+
+\begin{frame}{1. Computer Networks — Background}
+
+\begin{center}
+    \vfill
+    {\Huge\color{Navy}\textbf{Refreshing Your Memory}}
+    \vfill
+\end{center}
+
+\end{frame}
+
+ 
+\begin{frame}{1.1 Computer Networks and the Internet}
+
+\begin{columns}
+
+    % Cột bên trái: nội dung
+    \begin{column}{0.55\textwidth}
+        \begin{itemize}
+            \item Mạng máy tính gồm các thiết bị kết nối và trao đổi dữ liệu.
+    \item Dữ liệu được chia thành các \textbf{packet} để truyền qua mạng.
+    \item Packet có thể đi qua nhiều \textbf{router} trước khi đến đích.
+    \item Các routers được kết nối thông qua các \textbf{link}.
+        \end{itemize}
+    \end{column}
+
+    % Cột bên phải: hình
+    \begin{column}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{network.jpg}
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{1.2 Packet Switching}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+
+        \begin{itemize}
+            \item Network core: \textbf{routers} và \textbf{links}.
+            
+            \item Host/sender chia message/data thành các \textbf{packet}.
+            
+            \item Router đảm nhận chuyển tiếp (forwarding).
+
+            
+            \item Nhiều packet từ các host có thể
+            \textbf{dùng chung link}.
+        \end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{core.jpg}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{1.3 Network Layer}
+\begin{itemize}
+    \item Cung cấp host-to-host communication.
+    \item Sử dụng địa chỉ IP để xác định các thiết bị mạng.
+    \item Hai chức năng quan trọng:
+    \begin{itemize}
+        \item \textbf{Forwarding}: chuyển packet từ cổng vào \(\rightarrow \) cổng ra phù hợp (trong cùng một router).
+        \item \textbf{Routing}: xác định đường đi \textbf{tối ưu} giữa nguồn và đích.
+    \end{itemize} 
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.4 Forwarding}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+
+        \begin{itemize}
+            \item Router nhận packet tại một interface.
+    \item Router kiểm tra thông tin trong packet header.
+    \item Forwarding table được sử dụng để xác định next hop.
+    \item Packet được chuyển tới interface tương ứng.
+        \end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{forwarding_routing.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{1.5 Routing}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+
+        \begin{itemize}
+    \item Routing xác định đường đi của packet qua mạng.
+    \item Routing dựa trên thông tin về topology và trạng thái mạng.
+    \item Routing algorithms tìm hoặc lựa chọn các đường đi phù hợp.
+    \item Thông tin routing được sử dụng để hỗ trợ forwarding.
+        \end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{forwarding_routing.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{1.6 Routing Algorithms}
+\begin{itemize}
+    \item Xác định đường đi tối ưu cho packets trong mạng.
+    \item Quyết định routing dựa trên thông tin về topology và link cost.
+    \item Hai thuật toán chính:
+    \begin{itemize}
+        \item \textbf{Link-State}: biết toàn bộ topology và link cost để tự tính đường đi tối ưu.
+        \item \textbf{Distance-Vector}: router trao đổi thông tin với các router lân cận.
+    \end{itemize}
+    \item Kết quả routing được sử dụng để xây dựng
+          \textbf{forwarding table}.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{1.7 Data Plane and Control Plane}
+
+\begin{itemize}
+    \item \textbf{Data Plane}: thực hiện việc chuyển tiếp packets.
+    
+    \item \textbf{Control Plane}: quyết định cách mạng nên chuyển tiếp packets.
+    
+    \item Routing algorithms và protocols thuộc Control Plane.
+\end{itemize}
+
+\vspace{0.2cm}
+
+\[
+\boxed{\text{Control Plane}}
+\rightarrow
+\text{Routing Decision}
+\rightarrow
+\boxed{\text{Data Plane}}
+\rightarrow
+\text{Forwarding}
+\]
+
+\vspace{0.5cm}
+
+\uncover<2->{
+\noindent
+$\Rightarrow$ Điều này giúp liên hệ với đề tài của nhóm: một phương pháp học có thể hỗ trợ lựa chọn quyết định điều khiển, còn quá trình truyền packet vẫn cần những chức năng mạng cơ bản.
+}
+
+\end{frame}
+
+\begin{frame}{1.8 Network Decision-Making}
+\begin{itemize}
+    \item Hoạt động của mạng phụ thuộc vào trạng thái hiện tại của mạng.
+    \item Control Plane phải đưa ra các quyết định phù hợp.
+    \item Ví dụ:
+    \begin{itemize}
+        \item lựa chọn route,
+        \item lựa chọn next hop,
+        \item phản ứng khi trạng thái mạng thay đổi.
+    \end{itemize}
+    \item Đây là cơ sở để đặt vấn đề về \textbf{learning-based decision making(phương pháp học hỗ trợ ra quyết định)}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.9 Link Layer}
+
+\begin{itemize}
+    \item \textbf{Link Layer} chịu trách nhiệm truyền dữ liệu
+          giữa các thiết bị được kết nối trực tiếp trên cùng một link.
+          
+    \item Network Layer packet được đóng gói thành
+          \textbf{frames} để truyền trên link.
+          
+    \item Một số chức năng quan trọng:
+    \begin{itemize}
+        \item \textbf{MAC addressing}: xác định thiết bị trên link.
+        \item \textbf{Framing}: đóng gói packet thành frame.
+        \item \textbf{Medium access}: quản lý quyền truy cập
+              vào môi trường truyền.
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{1.9.1 Multiple Access}
+
+\begin{itemize}
+    \item Nhiều thiết bị có thể cùng chia sẻ một
+          \textbf{communication medium}.
+
+    \item Nếu nhiều thiết bị truyền cùng lúc,
+          các tín hiệu có thể gây \textbf{collision}.
+
+    \item \textbf{Multiple access protocols}
+          quy định cách các thiết bị sử dụng chung medium.
+
+    \item Mục tiêu:
+    \begin{itemize}
+        \item Giảm collision.
+        \item Sử dụng medium hiệu quả.
+        \item Điều phối quyền truyền giữa các thiết bị.
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{1.9.2 Random Access}
+
+\begin{itemize}
+    \item \textbf{Random Access} là cách nhiều thiết bị
+          \textbf{dùng chung một đường truyền}
+          mà không được chia lượt cố định.
+
+    \item Khi có dữ liệu cần gửi,
+          thiết bị có thể \textbf{tự bắt đầu truyền}.
+
+    \item Nếu hai hoặc nhiều thiết bị
+          truyền cùng lúc, tín hiệu có thể
+          \textbf{đụng nhau (collision)}.
+
+    \item Khi xảy ra collision, các thiết bị
+          sẽ \textbf{chờ một khoảng thời gian}
+          rồi thử truyền lại.
+
+    \item Các giao thức tiêu biểu:
+    \begin{itemize}
+        \item \textbf{ALOHA}: truyền trước, nếu xảy ra
+              collision thì truyền lại.
+        \item \textbf{CSMA}: kiểm tra đường truyền
+              trước khi truyền.
+        \item \textbf{CSMA/CD}: phát hiện collision
+              trong quá trình truyền.
+        \item \textbf{CSMA/CA}: cố gắng tránh collision
+              trước khi truyền.
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{1.9.3 Taking Turns}
+
+\begin{itemize}
+    \item Một cách khác để quản lý shared medium
+          là cho các thiết bị \textbf{lần lượt truyền}.
+
+    \item Tại một thời điểm,
+          thiết bị được cấp quyền mới có thể truyền.
+
+    \item Ưu điểm:
+    \begin{itemize}
+        \item Giảm collision.
+        \item Quyền truy cập được điều phối.
+    \end{itemize}
+
+    \item Nhược điểm:
+    \begin{itemize}
+        \item Thiết bị có thể phải chờ đến lượt.
+        \item Cần cơ chế quản lý lượt truyền.
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{1.9.4 CSMA/CD and CSMA/CA}
+
+\begin{itemize}
+    \item \textbf{CSMA}: thiết bị kiểm tra môi trường
+          trước khi truyền.
+
+    \item \textbf{CSMA/CD}
+    \begin{itemize}
+        \item Collision Detection.
+        \item Được sử dụng trong Ethernet truyền thống.
+    \end{itemize}
+
+    \item \textbf{CSMA/CA}
+    \begin{itemize}
+        \item Collision Avoidance.
+        \item Được sử dụng trong IEEE 802.11 Wi-Fi.
+    \end{itemize}
+\end{itemize}
+
+\[
+\boxed{
+\text{CSMA}
+\rightarrow
+\begin{cases}
+\text{CD} & \text{Ethernet}\\
+\text{CA} & \text{Wi-Fi}
+\end{cases}
+}
+\]
+
+\end{frame}
+
+
+
+
+
+%----------------------
+\begin{frame}{1.10 Network Delay}
+
+\begin{itemize}
+    \item Khi packet đi qua một router và link kế tiếp,
+          packet có thể gặp nhiều loại \textbf{delay}.
+
+    \item Có 4 loại delay chính:
+    \begin{itemize}
+        \item \textbf{Processing delay}: router xử lý packet.
+        \item \textbf{Queuing delay}: packet chờ trong hàng đợi.
+        \item \textbf{Transmission delay}: đưa các bit của packet
+              lên đường truyền.
+        \item \textbf{Propagation delay}: tín hiệu truyền
+              từ đầu link đến cuối link.
+    \end{itemize}
+
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{1.10 Network Delay}
+
+\begin{itemize}
+ 
+    \item Tổng 4 loại delay trên một chặng được gọi là
+          \textbf{nodal delay}:
+\end{itemize}
+
+\[
+\boxed{
+d_{\text{nodal}}
+=
+d_{\text{proc}}
++
+d_{\text{queue}}
++
+d_{\text{trans}}
++
+d_{\text{prop}}
+}
+\]
+
+\begin{center}
+\textit{Packet đi qua nhiều chặng $\Rightarrow$ các delay được cộng dồn.}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{1.11 Transmission Delay vs. Propagation Delay}
+
+\begin{itemize}
+    \item \textbf{Transmission delay}:
+          thời gian cần để đưa toàn bộ packet lên link.
+
+    \[
+    d_{\text{trans}} = \frac{L}{R}
+    \]
+
+    \begin{itemize}
+        \item $L$: kích thước packet (bits)
+        \item $R$: transmission rate (bits/sec)
+    \end{itemize}
+
+    \item \textbf{Propagation delay}:
+          thời gian để bit truyền từ đầu link đến cuối link.
+
+    \[
+    d_{\text{prop}} = \frac{d}{s}
+    \]
+
+    \begin{itemize}
+        \item $d$: khoảng cách giữa hai node
+        \item $s$: propagation speed
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{1.12 Queuing Delay and Packet Loss}
+
+\begin{itemize}
+    \item \textbf{Queuing delay} là thời gian packet
+          phải chờ trong queue trước khi được truyền.
+
+    \item Queue càng nhiều packet
+          $\rightarrow$ thời gian chờ càng lớn.
+
+    \item Khi traffic tăng, queue có thể trở nên đầy.
+
+    \item Nếu queue không còn chỗ chứa,
+          router có thể \textbf{drop packet}.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{1.13 End-to-End Delay}
+
+\begin{itemize}
+    \item Packet thường phải đi qua nhiều router
+          trước khi đến destination.
+
+    \item Delay tại từng node sẽ được
+          \textbf{cộng dồn} trên toàn bộ đường đi.
+
+    \item Nếu có $N-1$ routers giữa source và destination:
+\end{itemize}
+
+\[
+\boxed{
+d_{\text{end-end}}
+=
+N
+\left(
+d_{\text{proc}}
++
+d_{\text{trans}}
++
+d_{\text{prop}}
+\right)
+}
+\]
+
+\vspace{0.2cm}
+
+\begin{itemize}
+    \item Công thức trên giả sử
+          \textbf{queuing delay không đáng kể}.
+    \item Trong mạng thực tế, queuing delay có thể
+          làm end-to-end delay tăng thêm.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{1.14 Throughput and Bottleneck}
+
+\begin{columns}
+
+% ===== CỘT TRÁI =====
+\begin{column}{0.52\textwidth}
+
+\begin{itemize}
+    \item \textbf{Throughput} là tốc độ dữ liệu
+          thực tế mà Client nhận được.
+
+    \item Với một connection đi qua nhiều links,
+          throughput bị giới hạn bởi
+          \textbf{link có tốc độ nhỏ nhất}.
+
+    \[
+    \boxed{
+    \text{Throughput}
+    =
+    \min\{R_1,R_2,\ldots,R_N\}
+    }
+    \]
+
+    \item Link giới hạn throughput được gọi là
+          \textbf{bottleneck link}.
+\end{itemize}
+
+\end{column}
+
+% ===== CỘT PHẢI =====
+\begin{column}{0.48\textwidth}
+    \centering
+
+    \includegraphics[width=\textwidth]{simple_throughput.jpg}
+
+\end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+\begin{frame}{1.15 Shared Bottleneck and Multiple Connections}
+
+\begin{columns}
+
+% ===== CỘT TRÁI =====
+\begin{column}{0.55\textwidth}
+
+\begin{itemize}
+    \item Có nhiều connections cùng sử dụng
+          một \textbf{link chung}.
+
+    \item Bandwidth của link chung phải được
+          \textbf{chia sẻ} giữa các connections.
+
+    \item Nếu có $N$ connections chia sẻ
+          một link tốc độ $R$:
+
+    \[
+    R/N
+    \]
+
+    \item Throughput mỗi connection bị giới hạn bởi
+          access link và phần bandwidth nhận được
+          từ link chung.
+\end{itemize}
+
+\[
+\boxed{
+\text{Throughput}
+\approx
+\min
+\left\{
+R_s,\,
+R_c,\,
+R/N
+\right\}
+}
+\]
+
+\end{column}
+
+% ===== CỘT PHẢI =====
+\begin{column}{0.45\textwidth}
+    \centering
+
+    \includegraphics[width=\textwidth]{shared_bottleneck_1_15.jpg}
+
+\end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+%-----------------------------------------------
+
+\begin{frame}{2.1 Wireless and Mobile Networks}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+
+        \begin{itemize}
+    \item Mạng có dây: các thiết bị giao tiếp thông qua đường truyền vật lý.
+    \item Mạng không dây: giao tiếp không cần kết nối bằng \textbf{cáp}.
+    \item \textbf{Thách thức:}
+
+    \begin{itemize}
+    \item Wireless: truyền không dây,
+          chất lượng kênh \textbf{ảnh hưởng bởi môi trường}.
+          
+    \item Mobility: người dùng di động thay đổi điểm kết nối mạng (\textbf{point of attachment}).
+\end{itemize}
+    
+        \end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{wireless.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+\begin{frame}{2.1.1 Basic Wireless Network Architecture}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+
+\begin{itemize}
+    \item Bao gồm:
+    \begin{itemize}
+        \item \textbf{Wireless Host}: smartphone, laptop,...
+        \item \textbf{Wireless Link}: đường truyền không dây.
+        \item \textbf{Base Station}: trạm chuyển tiếp trung gian.
+        \item \textbf{Network Infrastructure}: phần mạng phía sau kết nối tới
+              các mạng khác và Internet.
+    \end{itemize}
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{wireless.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{2.1.2 Wireless Link Characteristics}
+
+\begin{itemize}
+    \item \textbf{Đường truyền không dây} khác đường truyền \textbf{vật lý}:
+    \begin{itemize}
+        \item Tín hiệu bị \textbf{suy hao} khi truyền đi xa hoặc đi qua vật cản.
+    
+    \item \textbf{Nhiễu} (interference) từ các nguồn khác nhau.
+    
+    \item \textbf{Multipath propagation}: tín hiệu truyền theo nhiều đường khác nhau do phản xạ.
+    \end{itemize}      
+    
+    
+    \item Chất lượng ảnh hưởng bởi: \textbf{không gian, môi trường và theo thời gian}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{2.2 Wi-Fi / IEEE 802.11}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+    \begin{itemize}
+    \item Công nghệ mạng không dây, dựa trên chuẩn \textbf{IEEE 802.11}.
+    
+    \item Được sử dụng phổ biến.
+
+    \end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{wifi.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+\begin{frame}{2.2.1 802.11 Wireless LAN Architecture}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.55\textwidth}
+    \begin{itemize}
+    \item Thành phần cơ bản: \textbf{Basic Service Set (BSS)}.
+    
+    \item Mỗi BSS gồm:
+    \begin{itemize}
+        \item Một hoặc nhiều wireless stations.
+        \item Một Access Point (AP).
+    \end{itemize}
+    
+    \item AP kết nối BSS với mạng phía sau.
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.45\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{wifi.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{2.2.2 Wi-Fi: Channel and Association}
+
+\begin{itemize}
+    \item Mỗi \textbf{AP} được gán:
+    \begin{itemize}
+        \item \textbf{SSID}: tên mạng Wi-Fi.
+        \item \textbf{Channel}: kênh truyền.
+    \end{itemize}
+    
+    \item Thiết bị cần tìm và lựa chọn một AP
+    trước khi kết nối vào mạng.
+    
+    \item AP định kỳ gửi \textbf{beacon frames}
+    để thông báo sự hiện diện của mình.
+    
+    \item Sau khi chọn AP, thiết bị thực hiện liên kết (association).
+    
+    \item Cuối cùng, nhận địa chỉ IP qua \textbf{DHCP}.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{2.3 Cellular Networks}
+
+\begin{itemize}
+    \item WiFi có phạm vi phủ sóng \textbf{tương đối nhỏ}.
+    \item \textbf{Cellular network}: mạng di động \textbf{diện rộng}.
+          
+    \item Chia 1 khu vực thành các \textbf{tế bào mạng} (\textbf{cell}).
+          
+    \item Mỗi cell có một \textbf{base station} (\textbf{BS})
+          phục vụ các thiết bị trong vùng phủ sóng.
+          
+    \item \textbf{BS} kết nối với phần \textbf{mạng lõi}
+          để đưa dữ liệu tới các mạng khác và Internet.
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{2.3.1 4G LTE Network Architecture}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.4\textwidth}
+
+\begin{itemize}
+    \item 4G LTE dựa trên \textbf{IP}, chia thành 2 phần:
+          
+    \begin{itemize}
+        \item \textbf{Radio Access Network}
+              
+        \item \textbf{EPC}
+    \end{itemize}
+    
+    \item Thiết bị người dùng kết nối vào mạng thông qua
+          \textbf{Base Station}.
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.6\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{4G_LTE.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+
+
+\begin{frame}{2.3.2 Main Elements of 4G LTE}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.4\textwidth}
+
+\begin{itemize}
+    \item Mobile Device/UE
+    \item Base Station/eNB
+    \item HSS
+    \item MME
+    \item S-GW, P-GW và các router khác
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.6\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{4G_LTE.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+\begin{frame}{2.4 Global Cellular Network}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.4\textwidth}
+
+\begin{itemize}
+    \item Là \textbf{mạng của các mạng} (network of networks).
+          
+    \item Mỗi nhà mạng sở hữu một \textbf{mạng nhà} (Home Mobile Network) để quản lý thuê bao.
+          
+    \item Các mạng của nhiều nhà mạng có thể
+          kết nối với nhau và kết nối với Internet.
+          
+    \item Các mạng cellular có thể liên kết thông qua
+          \textbf{Internet} hoặc các mạng chuyên dụng
+          như \textbf{IPX}.
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.6\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{global.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+% 2.5--------------
+\begin{frame}{2.5 5G Cellular Networks}
+
+\begin{itemize}
+    \item \textbf{5G} hướng tới mạng không dây
+          có tốc độ cao hơn và độ trễ thấp hơn.
+    
+    \item Có:
+    \begin{itemize}
+        \item Peak bitrate tăng khoảng \textbf{10$\times$}.
+        \item Latency giảm khoảng \textbf{10$\times$}.
+        \item Traffic capacity tăng khoảng \textbf{100$\times$}
+              so với 4G.
+    \end{itemize}
+    
+    \item 5G sử dụng \textbf{5G NR (New Radio)}
+          do 3GPP chuẩn hóa.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.5.1 5G Frequency Ranges}
+
+\begin{itemize}
+    \item 5G chia các tần số thành hai nhóm chính:
+    \begin{itemize}
+        \item \textbf{FR1}: 450 MHz -- 6 GHz.
+        \item \textbf{FR2}: 24 GHz -- 52 GHz.
+    \end{itemize}
+    
+    \item FR2 còn được gọi là
+          \textbf{millimeter wave (mmWave)}.
+    
+    \item FR2 có thể cung cấp băng thông lớn,
+          nhưng phạm vi truyền ngắn hơn.
+    
+    \item Tín hiệu mmWave cũng dễ bị ảnh hưởng
+          bởi vật cản và điều kiện môi trường.
+\end{itemize}
+
+\[
+\boxed{
+\text{FR1: 450 MHz--6 GHz}
+\qquad
+\text{FR2: 24--52 GHz}
+}
+\]
+
+\end{frame}
+% 
+
+\begin{frame}{2.5.2 5G and Millimeter Wave}
+
+\begin{itemize}
+    \item Millimeter wave có thể cung cấp
+          \textbf{băng thông lớn}.
+    
+    \item Tuy nhiên, bước sóng cao dẫn đến
+          \textbf{phạm vi phủ sóng ngắn}.
+    
+    \item Cần triển khai nhiều Base Station
+          và \textbf{small cells}.
+    
+    \item Tín hiệu dễ bị che chắn bởi:
+    \begin{itemize}
+        \item Tòa nhà.
+        \item Cây cối.
+        \item Mưa và các yếu tố khí quyển.
+    \end{itemize}
+    
+    \item \textbf{mmWave} phù hợp với các khu vực có mật độ hạ tầng cao.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{2.5.3 5G Use Cases}
+
+\begin{itemize}
+    \item \textbf{eMBB -- Enhanced Mobile Broadband}
+    \begin{itemize}
+        \item Tăng tốc độ truyền dữ liệu.
+        \item AR/VR, video độ phân giải cao.
+    \end{itemize}
+
+    \item \textbf{URLLC -- Ultra Reliable Low-Latency Communications}
+    \begin{itemize}
+        \item Độ trễ thấp và yêu cầu độ tin cậy cao.
+        \item Factory automation, autonomous driving.
+    \end{itemize}
+
+    \item \textbf{mMTC -- Massive Machine Type Communications}
+    \begin{itemize}
+        \item Kết nối số lượng lớn thiết bị.
+        \item IoT, sensing, metering, monitoring.
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{2.8 Mobility in Wireless Networks}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.45\textwidth}
+
+\begin{itemize}
+    \item \textbf{Mobility}: di chuyển
+          trong khi vẫn duy trì kết nối với mạng.
+          
+    \item Khi di chuyển, có thể chuyển sang
+          một \textbf{điểm kết nối khác}.
+          
+    \item Khi đó, mạng phải xác định \textbf{điểm kết nối hiện tại}
+          để tiếp tục chuyển dữ liệu đến đúng thiết bị.
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.55\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{mobility.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{2.9 Mobility in 4G/5G Networks}
+
+\begin{itemize}
+    \item Trong mạng di động: UE có thể di chuyển
+          giữa các \textbf{cells} và base stations.
+          
+    \item Mạng phải duy trì thông tin về
+          \textbf{vị trí hiện tại} của UE.
+          
+    \item Trong 4G/5G, các thành phần \textbf{control plane}
+          hỗ trợ việc quản lý mobility.
+          
+    \item Khi UE thay đổi điểm kết nối, mạng phải
+          cập nhật trạng thái để tiếp tục phục vụ UE.
+\end{itemize}
+\end{frame}
+
+
+
+
+\begin{frame}{2.9.1 Handover (Handoff)}
+
+\begin{itemize}
+    \item Khi UE di chuyển từ một cell sang cell khác,
+          UE có thể cần chuyển sang một \textbf{base station mới}.
+          
+    \item \textbf{Handover (Handoff)} là quá trình chuyển
+          point of attachment của UE sang base station mới.
+          
+    \item Mục tiêu là duy trì kết nối khi UE đang di chuyển.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\end{frame}
+
+
+\begin{frame}{3.1 Limitations of Terrestrial Networks}
+
+\begin{itemize}
+    \item Mạng mặt đất (terrestrial): các \textbf{BS} và \textbf{hạ tầng mạng} chủ yếu trên mặt đất.
+          
+    \item Khả năng phủ sóng và triển khai mạng: bị giới hạn bởi địa hình và cơ sở hạ tầng.
+          
+    \item Hướng tiếp cận: sử dụng các nền tảng \textbf{ngoài mặt đất} (Non-Terrestrial).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{3.2 Non-Terrestrial Network (NTN)}
+
+\begin{columns}
+
+    % ===== CỘT TRÁI =====
+    \begin{column}{0.4\textwidth}
+    \begin{itemize}
+    \item Mạng sử dụng các nền tảng \textbf{ngoài mặt đất}.
+          
+    \item Mở rộng khả năng kết nối.
+          
+    \item Các nền tảng chính:
+    \begin{itemize}
+        \item \textbf{Satellite}: LEO, MEO, GEO.
+        \item \textbf{High-Altitude Platform Systems} (HAPS).
+        \item Các nền tảng \textbf{airborne} như drone.
+    \end{itemize}
+\end{itemize}
+
+    \end{column}
+
+    % ===== CỘT PHẢI =====
+    \begin{column}{0.6\textwidth}
+        \centering
+        
+        \includegraphics[width=\textwidth]{NTN.JPG}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{3.3 NTN Architecture}
+
+\begin{itemize}
+    \item Kết hợp các thành phần
+          \textbf{ngoài mặt đất} với hạ tầng mạng mặt đất.
+          
+    \item Người dùng có thể truy nhập mạng thông qua \textbf{nền tảng ngoài mặt đất}.
+          
+    \item Các thành phần mạng mặt đất đảm nhiệm việc kết nối tới core network và Internet.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\[
+\text{User}
+\rightarrow
+\text{NTN Platform}
+\rightarrow
+\text{Ground Station / Network}
+\rightarrow
+\text{Core Network}
+\rightarrow
+\text{Internet}
+\]
+
+\end{frame}
+
+\begin{frame}{3.4 Challenges in NTN}
+
+\begin{itemize}
+    \item \textbf{Propagation delay}: khoảng cách truyền lớn, độ trễ đáng kể.
+          
+    \item \textbf{Signal attenuation}: tín hiệu suy hao mạnh trong quá trình truyền qua khoảng cách lớn.
+          
+    \item \textbf{Interference}: môi trường truyền và việc
+          dùng chung tài nguyên có thể làm tăng ảnh hưởng nhiễu.
+          
+    \item \textbf{Integration}: việc kết hợp NTN với
+          terrestrial networks làm kiến trúc và vận hành phức tạp hơn.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{3.5 Network Decision-Making in NTN}
+
+\begin{itemize}
+    \item Các yếu tố như \textbf{vị trí, channel conditions,
+          traffic và network resources} có thể thay đổi theo thời gian.
+          
+    \item Vì vậy, một quyết định phù hợp ở thời điểm này
+          có thể không còn phù hợp ở thời điểm khác.
+          
+    \item Hệ thống cần liên tục lựa chọn hoặc điều chỉnh
+          các quyết định để duy trì hiệu năng mạng.
+    
+    \item Ví dụ:
+    \begin{itemize}
+        \item lựa chọn đường truyền hoặc điểm kết nối,
+        \item phân bổ tài nguyên,
+        \item điều chỉnh vị trí của network nodes.
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{4.1 Reinforcement Learning}
+
+\begin{itemize}
+    \item \textbf{Reinforcement Learning (RL)} là cách tiếp cận
+          trong đó một \textbf{agent} học cách đưa ra quyết định
+          thông qua tương tác với \textbf{environment}.
+          
+    \item Agent quan sát trạng thái của environment,
+          thực hiện một action và nhận reward.
+          
+    \item Mục tiêu là học cách lựa chọn actions
+          để tối đa hóa reward theo thời gian.
+\end{itemize}
+
+\[
+\text{State}
+\rightarrow
+\text{Action}
+\rightarrow
+\text{Reward}
+\rightarrow
+\text{New State}
+\]
+
+\end{frame}
+
+\begin{frame}{4.2 Các thành phần của Reinforcement Learning}
+
+\begin{itemize}
+    \item \textbf{Agent}: thực thể đưa ra quyết định.
+    
+    \item \textbf{Environment}: môi trường mà agent tương tác.
+    
+    \item \textbf{State}: trạng thái hiện tại của environment.
+    
+    \item \textbf{Action}: hành động agent có thể lựa chọn.
+    
+    \item \textbf{Reward}: tín hiệu phản hồi cho biết
+          action vừa thực hiện tốt hay không.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\[
+\boxed{
+\text{State}
+\rightarrow
+\text{Agent}
+\rightarrow
+\text{Action}
+\rightarrow
+\text{Reward}
+}
+\]
+
+\end{frame}
+
+
+\begin{frame}{4.3 Reinforcement Learning Loop}
+
+\begin{center}
+
+\[
+\text{Environment}
+\xrightarrow{\text{State}}
+\text{Agent}
+\]
+
+\[
+\text{Agent}
+\xrightarrow{\text{Action}}
+\text{Environment}
+\]
+
+\[
+\text{Environment}
+\xrightarrow{\text{Reward + New State}}
+\text{Agent}
+\]
+
+\end{center}
+
+\vspace{0.2cm}
+
+\begin{itemize}
+    \item Agent liên tục quan sát, hành động và nhận phản hồi.
+    \item Mục tiêu là học một chiến lược giúp tối đa hóa
+          tổng reward theo thời gian.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{4.4 Q-learning}
+
+\begin{itemize}
+    \item Q-learning là một phương pháp RL
+          dùng giá trị $Q(s,a)$ để đánh giá
+          một action $a$ khi agent đang ở state $s$.
+          
+    \item Giá trị $Q(s,a)$ càng lớn,
+          action đó càng được đánh giá là có lợi.
+          
+    \item Agent lựa chọn action dựa trên các giá trị Q
+          và cập nhật chúng thông qua experience.
+\end{itemize}
+
+\vspace{0.2cm}
+
+\[
+Q(s,a)
+=
+\text{giá trị kỳ vọng khi thực hiện action } a
+\text{ tại state } s
+\]
+
+\end{frame}
+
+\begin{frame}{4.5 Limitation of Q-table}
+
+\begin{itemize}
+    \item Q-learning thường biểu diễn giá trị
+          của các cặp state--action bằng một \textbf{Q-table}.
+          
+    \item Khi số lượng states và actions tăng,
+          Q-table có thể trở nên rất lớn.
+          
+    \item Với các state phức tạp như hình ảnh hoặc
+          trạng thái mạng có nhiều biến số,
+          việc lưu trữ và học trực tiếp bằng Q-table
+          trở nên khó khăn.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\[
+\boxed{
+\text{Complex State Space}
+\rightarrow
+\text{Q-table becomes impractical}
+}
+\]
+
+\end{frame}
+
+
+\begin{frame}{5.1 Deep Reinforcement Learning}
+
+\begin{itemize}
+    \item \textbf{Deep Reinforcement Learning (DRL)}
+          kết hợp Reinforcement Learning với
+          \textbf{Deep Neural Networks}.
+          
+    \item Neural network được sử dụng để học
+          mối quan hệ phức tạp giữa state và action.
+          
+    \item Nhờ đó, RL có thể xử lý những state space
+          lớn và phức tạp hơn so với Q-table truyền thống.
+\end{itemize}
+
+\[
+\boxed{
+\text{Reinforcement Learning}
++
+\text{Deep Learning}
+=
+\text{Deep Reinforcement Learning}
+}
+\]
+
+\end{frame}
+
+\begin{frame}{5.2 Deep Q-Network (DQN)}
+
+\begin{itemize}
+    \item DQN sử dụng một \textbf{deep neural network}
+          để xấp xỉ giá trị $Q(s,a)$.
+          
+    \item Thay vì lưu Q-value cho mọi state trong một bảng,
+          neural network nhận state làm input và dự đoán
+          Q-value cho các actions.
+          
+    \item Agent lựa chọn action có Q-value phù hợp nhất.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\[
+\text{State}
+\rightarrow
+\boxed{\text{Deep Neural Network}}
+\rightarrow
+\text{Q-values}
+\rightarrow
+\text{Action}
+\]
+
+\end{frame}
+
+\begin{frame}{5.3 How Does DQN Learn?}
+
+\begin{itemize}
+    \item Agent tương tác với environment và tạo ra
+          các experience:
+          $(s,a,r,s')$.
+          
+    \item Các experience được lưu vào
+          \textbf{replay memory}.
+          
+    \item Trong quá trình học, agent lấy ngẫu nhiên
+          một batch experience để cập nhật mạng.
+          
+    \item Một \textbf{target network} được sử dụng để tạo
+          target Q-values, giúp quá trình học ổn định hơn.
+\end{itemize}
+
+\vspace{0.2cm}
+
+\[
+(s,a,r,s')
+\rightarrow
+\boxed{\text{Replay Memory}}
+\rightarrow
+\text{Mini-batch}
+\rightarrow
+\text{DQN}
+\]
+
+\end{frame}
+
+\begin{frame}{5.4 Exploration and Exploitation}
+
+\begin{itemize}
+    \item Agent phải cân bằng giữa hai cách lựa chọn:
+    
+    \begin{itemize}
+        \item \textbf{Exploration}: thử những action mới
+              để tìm hiểu thêm về environment.
+              
+        \item \textbf{Exploitation}: chọn action đang được
+              đánh giá là tốt nhất.
+    \end{itemize}
+    
+    \item Một cách phổ biến là chính sách
+          \textbf{$\epsilon$-greedy}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{5.5 DRL for Dynamic Network Decision-Making}
+
+\begin{itemize}
+    \item Trong một mạng động, trạng thái của hệ thống
+          có thể thay đổi theo thời gian.
+          
+    \item Ví dụ, điều kiện kênh, lưu lượng và tài nguyên mạng
+          có thể thay đổi.
+          
+    \item Khi đó, hệ thống cần liên tục đưa ra các quyết định
+          phù hợp với trạng thái hiện tại.
+          
+    \item DRL cho phép agent học cách lựa chọn action
+          thông qua tương tác với môi trường và reward.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{5.6 Mapping RL to an NTN Decision Problem}
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{RL} & \textbf{NTN Network} \\ \hline
+Environment & NTN system \\
+Agent & DRL agent \\
+State & Trạng thái mạng \\
+Action & Quyết định mạng \\
+Reward & Hiệu năng mạng \\
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{5.7 From DRL to NTN}
+
+\begin{itemize}
+    \item Trong các mạng có trạng thái thay đổi theo thời gian,
+          hệ thống cần đưa ra các quyết định phù hợp với
+          tình trạng hiện tại.
+          
+    \item NTN cũng có nhiều yếu tố thay đổi như
+          vị trí, điều kiện kênh và tài nguyên mạng.
+          
+    \item Vì vậy, có thể sử dụng DRL để nghiên cứu
+          các bài toán ra quyết định trong NTN.
+          
+    \item Agent có thể quan sát trạng thái mạng,
+          lựa chọn action và nhận reward để học
+          cách đưa ra quyết định phù hợp.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{6. Conclusion}
+
+\begin{itemize}
+    \item Mạng không dây và NTN có nhiều yếu tố
+          thay đổi theo thời gian.
+          
+    \item Vì vậy, hệ thống cần liên tục quan sát trạng thái
+          và đưa ra các quyết định phù hợp.
+          
+    \item \textbf{Reinforcement Learning} cho phép agent
+          học cách lựa chọn action thông qua
+          tương tác với môi trường và reward.
+          
+    \item Khi kết hợp với \textbf{Deep Learning},
+          RL có thể xử lý các trạng thái phức tạp hơn,
+          hình thành \textbf{Deep Reinforcement Learning}.
+          
+    \item Do đó, DRL là một hướng tiếp cận có thể được
+          nghiên cứu cho các bài toán ra quyết định
+          và tối ưu trong \textbf{NTN}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\begin{enumerate}
+\item J. F. Kurose and K. W. Ross, \textit{Computer Networking: A Top-Down Approach}, slide/tài liệu môn Mạng máy tính.
+\item M. Mnih et al., ``Human-level control through deep reinforcement learning'' \textit{Nature}, vol. 518, pp. 529--533, 2015.
+\item X. Lin et al., ``5G from Space: An Overview of 3GPP Non-Terrestrial Networks", \textit{IEEE Communications Standards Magazine},
+vol. 5, no. 4, 2021.
+
+\end{enumerate}
+\end{frame}
+
+\begin{frame}
+    \centering
+    \vfill
+
+    {\Huge \textbf{Thank you!!}}
+
+
+    \vfill
+\end{frame}
+
+
+\end{document}

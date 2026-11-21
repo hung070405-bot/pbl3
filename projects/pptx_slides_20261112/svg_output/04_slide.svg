@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">1. Giới thiệu và mục tiêu</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Vấn đề cần giải quyết</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="140" width="500" height="500" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/map_preview.png" x="68" y="148" width="484" height="484" preserveAspectRatio="xMidYMid meet"/>
+  <text x="310" y="664" font-size="12" fill="#6B7280" text-anchor="middle">Bản đồ mô phỏng: 3 UAV, 200 người dùng, trường mây</text>
+  <text x="640" y="206" font-size="30" fill="#1F4E79" font-weight="bold">1</text>
+  <text x="688" y="200" font-size="20" fill="#111827" font-weight="bold">Kênh quang FSO bị mây làm suy hao</text>
+  <text x="688" y="228" font-size="15" fill="#6B7280">Thông lượng bị giới hạn ở backhaul</text>
+  <text x="640" y="316" font-size="30" fill="#1F4E79" font-weight="bold">2</text>
+  <text x="688" y="310" font-size="20" fill="#111827" font-weight="bold">Pin của UAV có hạn</text>
+  <text x="688" y="338" font-size="15" fill="#6B7280">Bay nhiều thì tốn năng lượng</text>
+  <text x="640" y="426" font-size="30" fill="#1F4E79" font-weight="bold">3</text>
+  <text x="688" y="420" font-size="20" fill="#111827" font-weight="bold">Người dùng thay đổi liên tục</text>
+  <text x="688" y="448" font-size="15" fill="#6B7280">Thuật toán cổ điển tính quá chậm</text>
+  <rect x="640" y="540" width="580" height="100" fill="#F3F4F6"/>
+  <text x="660" y="584" font-size="19" fill="#111827" font-weight="bold">Cần thuật toán quyết định nhanh</text>
+  <text x="660" y="614" font-size="17" fill="#374151">và thích ứng được: học tăng cường sâu.</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">4 / 17</text>
+</svg>

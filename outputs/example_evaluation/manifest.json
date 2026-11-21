@@ -1,0 +1,187 @@
+{
+  "config": {
+    "area_m": 1500.0,
+    "uavs": 3,
+    "users": 200,
+    "steps": 120,
+    "uav_altitude_m": 250.0,
+    "hap_altitude_m": 20000.0,
+    "radius_m": 250.0,
+    "move_m": 20.0,
+    "mobile_fraction": 0.2,
+    "cloud_speed_m": 10.0,
+    "cloud_min": 0.5,
+    "cloud_max": 7.5,
+    "cloud_grid": 10,
+    "user_grid": 6,
+    "rate_threshold_bps": 600000000.0,
+    "reward_global_weight": 0.3,
+    "overlap_penalty": 0.5,
+    "gamma": 0.99,
+    "learning_rate": 0.0003,
+    "batch_size": 64,
+    "replay_size": 30000,
+    "train_every": 4,
+    "target_every": 200,
+    "warmup_steps": 256,
+    "hidden": [
+      128,
+      64
+    ],
+    "epsilon_min": 0.05,
+    "epsilon_decay_steps": 15000,
+    "fso_samples": 200,
+    "seed": 42
+  },
+  "test_seeds": [
+    30000,
+    30001,
+    30002,
+    30003,
+    30004,
+    30005,
+    30006,
+    30007,
+    30008,
+    30009
+  ],
+  "models": {
+    "dqn": {
+      "path": "/workspace/scratch/ff180a07afbb/NTN_DRL_Project/models/dqn_demo/best",
+      "metadata": {
+        "purpose": "training",
+        "completed_episodes": 540,
+        "requested_episodes": 1000,
+        "training_seed_start": 142,
+        "validation_seeds": [
+          10000,
+          10001,
+          10002
+        ],
+        "started_utc": "2026-10-09T05:51:35.404359+00:00",
+        "validation_reward": -0.006165452837886054,
+        "selection": "max mean validation reward",
+        "format_version": 1,
+        "algorithm": "dqn",
+        "observe_cloud": true,
+        "config": {
+          "area_m": 1500.0,
+          "uavs": 3,
+          "users": 200,
+          "steps": 120,
+          "uav_altitude_m": 250.0,
+          "hap_altitude_m": 20000.0,
+          "radius_m": 250.0,
+          "move_m": 20.0,
+          "mobile_fraction": 0.2,
+          "cloud_speed_m": 10.0,
+          "cloud_min": 0.5,
+          "cloud_max": 7.5,
+          "cloud_grid": 10,
+          "user_grid": 6,
+          "rate_threshold_bps": 600000000.0,
+          "reward_global_weight": 0.3,
+          "overlap_penalty": 0.5,
+          "gamma": 0.99,
+          "learning_rate": 0.0003,
+          "batch_size": 64,
+          "replay_size": 30000,
+          "train_every": 4,
+          "target_every": 200,
+          "warmup_steps": 256,
+          "hidden": [
+            128,
+            64
+          ],
+          "epsilon_min": 0.05,
+          "epsilon_decay_steps": 15000,
+          "fso_samples": 200,
+          "seed": 42
+        },
+        "dims": [
+          142,
+          128,
+          64,
+          5
+        ],
+        "environment_steps": 64800,
+        "gradient_updates": 16137,
+        "backend": "torch",
+        "device": "cpu"
+      }
+    },
+    "double": {
+      "path": "/workspace/scratch/ff180a07afbb/NTN_DRL_Project/models/double_demo/best",
+      "metadata": {
+        "purpose": "training",
+        "completed_episodes": 980,
+        "requested_episodes": 1000,
+        "training_seed_start": 142,
+        "validation_seeds": [
+          10000,
+          10001,
+          10002
+        ],
+        "started_utc": "2026-10-09T05:51:35.431116+00:00",
+        "validation_reward": 0.0046540262566889075,
+        "selection": "max mean validation reward",
+        "format_version": 1,
+        "algorithm": "double",
+        "observe_cloud": true,
+        "config": {
+          "area_m": 1500.0,
+          "uavs": 3,
+          "users": 200,
+          "steps": 120,
+          "uav_altitude_m": 250.0,
+          "hap_altitude_m": 20000.0,
+          "radius_m": 250.0,
+          "move_m": 20.0,
+          "mobile_fraction": 0.2,
+          "cloud_speed_m": 10.0,
+          "cloud_min": 0.5,
+          "cloud_max": 7.5,
+          "cloud_grid": 10,
+          "user_grid": 6,
+          "rate_threshold_bps": 600000000.0,
+          "reward_global_weight": 0.3,
+          "overlap_penalty": 0.5,
+          "gamma": 0.99,
+          "learning_rate": 0.0003,
+          "batch_size": 64,
+          "replay_size": 30000,
+          "train_every": 4,
+          "target_every": 200,
+          "warmup_steps": 256,
+          "hidden": [
+            128,
+            64
+          ],
+          "epsilon_min": 0.05,
+          "epsilon_decay_steps": 15000,
+          "fso_samples": 200,
+          "seed": 42
+        },
+        "dims": [
+          142,
+          128,
+          64,
+          5
+        ],
+        "environment_steps": 117600,
+        "gradient_updates": 29337,
+        "backend": "torch",
+        "device": "cpu"
+      }
+    }
+  },
+  "policies": [
+    "fixed",
+    "random",
+    "greedy",
+    "dqn",
+    "double"
+  ],
+  "created_utc": "2026-10-09T05:58:53.481572+00:00",
+  "note": "std giữa các scenario; không phải khoảng tin cậy."
+}

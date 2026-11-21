@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">3. Phương pháp và thuật toán</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Mô hình hóa bài toán học tăng cường (MDP)</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="170" font-size="22" fill="#1F4E79" font-weight="bold">Trạng thái</text>
+  <line x1="60" y1="186" x2="400" y2="186" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="236" font-size="18" fill="#374151">Vector 142 chiều</text>
+  <text x="60" y="288" font-size="18" fill="#374151">Vị trí và pin của 3 UAV</text>
+  <text x="60" y="340" font-size="18" fill="#374151">Lưới người dùng 10 × 10, mật độ mây</text>
+  <text x="460" y="170" font-size="22" fill="#1F4E79" font-weight="bold">Hành động</text>
+  <line x1="460" y1="186" x2="800" y2="186" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="460" y="236" font-size="18" fill="#374151">5 hành động rời rạc</text>
+  <text x="460" y="288" font-size="18" fill="#374151">Đứng yên, Đông, Tây, Bắc, Nam</text>
+  <text x="460" y="340" font-size="18" fill="#374151">Mỗi bước 30 m, tốc độ 15 m/s</text>
+  <text x="860" y="170" font-size="22" fill="#1F4E79" font-weight="bold">Phần thưởng</text>
+  <line x1="860" y1="186" x2="1220" y2="186" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="860" y="210" width="360" height="70" fill="#F3F4F6"/>
+  <text x="1040" y="252" font-size="16" fill="#111827" text-anchor="middle"><tspan data-pptx-inline-formula="r_t = w_1 \bar{R} - w_2 P_{\mathrm{energy}} + w_3 J - w_4 \mathrm{Pen}">r_t = w₁R̄ − w₂P_energy + w₃J − w₄Pen</tspan></text>
+  <text x="860" y="322" font-size="18" fill="#374151">Thưởng thông lượng và công bằng</text>
+  <text x="860" y="374" font-size="18" fill="#374151">Phạt năng lượng và ra khỏi biên</text>
+  <text x="860" y="426" font-size="18" fill="#374151">Phạt khi hai UAV gần hơn 50 m</text>
+  <line x1="60" y1="470" x2="1220" y2="470" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="508" font-size="18" fill="#111827" font-weight="bold">Vector trạng thái 142 chiều gồm</text>
+  <text x="60" y="576" font-size="44" fill="#1F4E79" font-weight="bold">12</text>
+  <text x="60" y="610" font-size="16" fill="#374151">Vị trí và pin của 3 UAV</text>
+  <text x="460" y="576" font-size="44" fill="#1F4E79" font-weight="bold">100</text>
+  <text x="460" y="610" font-size="16" fill="#374151">Lưới người dùng 10 × 10</text>
+  <text x="860" y="576" font-size="44" fill="#1F4E79" font-weight="bold">30</text>
+  <text x="860" y="610" font-size="16" fill="#374151">Mây và trạng thái FSO</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">9 / 17</text>
+</svg>

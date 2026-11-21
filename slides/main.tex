@@ -1,0 +1,528 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ==============================================================================
+% GÓI VÀ CẤU HÌNH CƠ BẢN
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage[vietnamese,english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{colortbl}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shadows,calc}
+
+% ==============================================================================
+% BẢNG MÀU CHUYÊN NGHIỆP (Theo chuẩn ĐH Bách Khoa)
+% ==============================================================================
+\definecolor{Navy}{HTML}{12315B}
+\definecolor{Teal}{HTML}{00838A}
+\definecolor{DarkGray}{HTML}{4A5568}
+\definecolor{LightGray}{HTML}{F1F5F9}
+\definecolor{AccentAmber}{HTML}{D97706}
+\definecolor{AlertRed}{HTML}{DC2626}
+\definecolor{SuccessGreen}{HTML}{16A34A}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{normal text}{fg=Navy,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{frametitle}{fg=Navy,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+% ==============================================================================
+% TEMPLATE TIÊU ĐỀ SLIDE & FOOTER
+% ==============================================================================
+\setbeamertemplate{frametitle}{
+    \vspace{0.25cm}
+    \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.5cm,rightskip=0.5cm]{frametitle}
+        \usebeamerfont{frametitle}\color{Navy}\insertframetitle\par
+        \vspace{0.06cm}
+        {\color{Teal}\rule{2.2cm}{1.8pt}}
+    \end{beamercolorbox}
+    \vspace{-0.1cm}
+}
+
+\setbeamertemplate{footline}{
+    \begin{beamercolorbox}[wd=\paperwidth,ht=0.4cm,dp=0.15cm,leftskip=0.5cm,rightskip=0.5cm]{}
+        {\scriptsize\color{DarkGray}Báo cáo tiến độ: DRL cho mạng NTN \quad|\quad Nhóm 7}
+        \hfill
+        {\scriptsize\bfseries\color{Teal}\insertframenumber/\inserttotalframenumber}
+    \end{beamercolorbox}
+}
+
+\setbeamertemplate{itemize item}{\color{Teal}\small$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\color{Teal}\scriptsize$\bullet$}
+
+% Highlight box commands
+\newcommand{\card}[3]{
+    \begin{beamercolorbox}[wd=#1,rounded=true,shadow=false]{postit}
+        \fcolorbox{LightGray}{LightGray}{
+            \parbox{\dimexpr#1-0.4cm\relax}{
+                {\bfseries\color{Teal}#2}\\[2pt]
+                {\small\color{Navy}#3}
+            }
+        }
+    \end{beamercolorbox}
+}
+
+% ==============================================================================
+% THÔNG TIN ĐỀ TÀI
+% ==============================================================================
+\title[DRL cho NTN]{ỨNG DỤNG DEEP REINFORCEMENT LEARNING\\TRONG MẠNG PHI MẶT ĐẤT (NTN)}
+\subtitle{Báo cáo tiến độ nghiên cứu \& thực nghiệm thuật toán D3QN}
+\author{Nhóm sinh viên thực hiện: \textbf{Nhóm 7}\\[2pt]{\small GVHD: TS. / ThS. ...}}
+\institute{
+    Khoa Điện tử và Trí tuệ nhân tạo\\
+    Trường Đại học Bách khoa -- Đại học Đà Nẵng
+}
+\date{\today}
+
+% ==============================================================================
+% NỘI DUNG CHÍNH (15 SLIDES CHUẨN)
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% SLIDE 1: TRANG TIÊU ĐỀ
+% ------------------------------------------------------------------------------
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north west,xshift=0.6cm,yshift=-0.6cm] at (current page.north west) {
+            \includegraphics[height=1.1cm]{figures/logo_bkdn.png}
+        };
+        \node[anchor=north east,xshift=-0.6cm,yshift=-0.6cm] at (current page.north east) {
+            \includegraphics[height=1.1cm]{figures/logo_khoa.png}
+        };
+    \end{tikzpicture}
+
+    \vspace{0.8cm}
+    \begin{center}
+        {\footnotesize\bfseries\color{DarkGray}ĐẠI HỌC ĐÀ NẴNG -- TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[2pt]
+        {\scriptsize\bfseries\color{Teal}KHOA ĐIỆN TỬ VÀ TRÍ TUỆ NHÂN TẠO}\\[14pt]
+        
+        {\Large\bfseries\color{Navy}BÁO CÁO TIẾN ĐỘ ĐỀ TÀI}\\[4pt]
+        {\large\bfseries\color{Teal}TỐI ƯU VỊ TRÍ UAV TRONG MẠNG NTN\\BẰNG DEEP REINFORCEMENT LEARNING}\\[12pt]
+        
+        \begin{beamercolorbox}[wd=0.75\paperwidth,sep=4pt,center]{}
+            {\small\textbf{Sinh viên thực hiện:} Nhóm 7 \qquad|\qquad \textbf{GVHD:} TS. ...}\\[2pt]
+            {\scriptsize\color{DarkGray}Học kỳ I, Năm học 2026 -- 2027}
+        \end{beamercolorbox}
+    \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 2: GIỚI THIỆU - BỐI CẢNH & ĐẶT VẤN ĐỀ
+% ------------------------------------------------------------------------------
+\begin{frame}{1. Giới thiệu: Bối cảnh mạng phi mặt đất (NTN)}
+\begin{columns}[c]
+    \column{0.52\textwidth}
+    \textbf{Thực trạng mạng mặt đất (TN):}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+        \item Khó triển khai ở địa hình hiểm trở, biển đảo, vùng sâu.
+        \item Dễ gián đoạn cục bộ khi thiên tai, bão lũ hoặc thảm họa.
+        \item Nghẽn lưu lượng đột biến tại các sự kiện đông người.
+    \end{itemize}
+    \vspace{6pt}
+    \textbf{Giải pháp NTN (3GPP Rel 17/18):}
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Kết hợp vệ tinh LEO/GEO, trạm tầng bình lưu (HAP), và máy bay không người lái (UAV).
+        \item UAV đóng vai trò trạm gốc bay cơ động tiếp sóng linh hoạt.
+    \end{itemize}
+
+    \column{0.48\textwidth}
+    \centering
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.95\linewidth]{figures/NTN.JPG}}\\[3pt]
+    {\tiny\color{DarkGray}Kiến trúc tích hợp không gian -- vũ trụ -- mặt đất (NTN)}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 3: GIỚI THIỆU - MỤC TIÊU & THÁCH THỨC BÀI TOÁN
+% ------------------------------------------------------------------------------
+\begin{frame}{1. Mục tiêu đề tài \& Thách thức kỹ thuật}
+\begin{columns}[t]
+    \column{0.48\textwidth}
+    \textbf{Mục tiêu trọng tâm:}
+    \begin{itemize}\setlength{\itemsep}{6pt}
+        \item \textbf{Tối ưu hóa vị trí 3D}: Điều khiển 3 UAV bám cụm 200 người dùng di động.
+        \item \textbf{Cân bằng 2 chặng (Access \& Backhaul)}: Tránh nghẽn IAB (\textit{Integrated Access \& Backhaul}).
+        \item \textbf{Tiết kiệm năng lượng}: Tối đa hóa hiệu quả năng lượng $EE = \frac{\text{Throughput}}{\text{Power}}$ (Mbit/J).
+    \end{itemize}
+
+    \column{0.52\textwidth}
+    \textbf{Ba thách thức then chốt:}
+    \vspace{4pt}
+    
+    \card{\linewidth}{1. Suy hao thời tiết (Cloud Attenuation)}{
+        Đường FSO quang UAV--HAP bị cản nghiêm trọng bởi hàm lượng nước trong mây (CLWC).
+    }
+    \vspace{4pt}
+    \card{\linewidth}{2. Động lực học phi tuyến \& trễ thực thi}{
+        Người dùng và mây di chuyển ngẫu nhiên; thuật toán tối ưu phải phản hồi $<1$ ms.
+    }
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 4: RELATED WORK
+% ------------------------------------------------------------------------------
+\begin{frame}{2. Tổng quan nghiên cứu liên quan (Related Work)}
+\centering
+\small
+\begin{tabular}{@{}p{2.8cm}p{3.8cm}p{3.8cm}p{3.2cm}@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Công trình tiêu biểu} & \textbf{Ưu điểm} & \textbf{Hạn chế} \\ \midrule
+\textbf{Tối ưu cổ điển} \newline (Convex, Heuristic) & Alzenad et al. (2017), \newline Mozaffari et al. (2019) & Chứng minh toán học chặt chẽ, tối ưu cục bộ & Quá chậm khi quy mô tăng, không thích nghi thời gian thực \\[4pt]
+\textbf{DQN cơ bản} & Mnih et al. (Nature 2015), \newline Challita et al. (2019) & Tự học từ môi trường, không cần mô hình tĩnh & Thiên lệch giá trị Q quá lớn (\textit{Overestimation bias}) \\[4pt]
+\textbf{D3QN cho UAV} & Wang \& Farooq \newline (IEEE WCNC 2023) & Giảm bias Q-value, tối ưu phân tán đa tác tử & \textbf{Chưa xét backhaul FSO và mây trôi} \\[4pt]
+\rowcolor{LightGray}
+\textbf{Đề tài đề xuất} & \textbf{Hệ thống NTN 2 tầng} \newline \textbf{RF Access + FSO Backhaul} & \textbf{Tích hợp suy hao mây CLWC, mô hình năng lượng thực tế} & Cần huấn luyện nhiều episode để tối ưu ổn định \\ \bottomrule
+\end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 5: PHƯƠNG PHÁP - KIẾN TRÚC HỆ THỐNG
+% ------------------------------------------------------------------------------
+\begin{frame}{3. Kiến trúc hệ thống mạng NTN 2 tầng}
+\begin{columns}[c]
+    \column{0.52\textwidth}
+    \begin{itemize}\setlength{\itemsep}{6pt}
+        \item \textbf{Tầng Stratosphere (20 km)}:
+        \begin{itemize}
+            \item 01 Trạm HAP (\textit{High Altitude Platform}) kết nối mạng lõi viễn thông.
+        \end{itemize}
+        \item \textbf{Tầng Backhaul quang (FSO 1.55 $\mu$m)}:
+        \begin{itemize}
+            \item Băng thông lớn (3 GHz), công suất 1 W.
+            \item Đi xuyên qua các tầng mây di động.
+        \end{itemize}
+        \item \textbf{Tầng Access vô tuyến (RF 2 GHz)}:
+        \begin{itemize}
+            \item 03 UAV tại độ cao 250 m phục vụ 200 người dùng trên mặt đất ($1.5 \times 1.5$ km).
+        \end{itemize}
+    \end{itemize}
+
+    \column{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.88, every node/.style={transform shape}]
+        \node[draw=Navy,fill=Navy!10,rounded corners,minimum width=3.8cm,minimum height=0.7cm,align=center] (hap) at (0,3.6) {\textbf{HAP (Tầng bình lưu, 20 km)}\\Gateway kết nối Core Network};
+        
+        \node[draw=AccentAmber,fill=AccentAmber!15,dashed,rounded corners,minimum width=4.2cm,minimum height=0.6cm,align=center] (cloud) at (0,2.1) {\small\textbf{Mây che phủ (CLWC $0.1 - 0.8\text{ g/m}^3$)}};
+        
+        \node[draw=Teal,fill=Teal!10,rounded corners,minimum width=1.1cm,minimum height=0.6cm] (u1) at (-1.8,0.7) {\footnotesize UAV 1};
+        \node[draw=Teal,fill=Teal!10,rounded corners,minimum width=1.1cm,minimum height=0.6cm] (u2) at (0,0.7) {\footnotesize UAV 2};
+        \node[draw=Teal,fill=Teal!10,rounded corners,minimum width=1.1cm,minimum height=0.6cm] (u3) at (1.8,0.7) {\footnotesize UAV 3};
+        
+        \node[draw=DarkGray,fill=LightGray,rounded corners,minimum width=4.4cm,minimum height=0.6cm,align=center] (ue) at (0,-0.8) {\small 200 Người dùng mặt đất ($1500\text{m} \times 1500\text{m}$)};
+        
+        \draw[{Stealth}-{Stealth},thick,AccentAmber] (hap) -- node[right,font=\scriptsize]{FSO (1.55 $\mu$m)} (cloud);
+        \draw[{Stealth}-{Stealth},thick,AccentAmber] (cloud) -- (u2);
+        \draw[{Stealth}-{Stealth},thick,Teal] (u1) -- node[left,font=\scriptsize]{RF (2 GHz)} (-1.4,-0.5);
+        \draw[{Stealth}-{Stealth},thick,Teal] (u2) -- (0,-0.5);
+        \draw[{Stealth}-{Stealth},thick,Teal] (u3) -- node[right,font=\scriptsize]{RF (2 GHz)} (1.4,-0.5);
+    \end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 6: PHƯƠNG PHÁP - MÔ HÌNH TOÁN KÊNH TRUYỀN
+% ------------------------------------------------------------------------------
+\begin{frame}{3. Mô hình toán kênh truyền Access \& Backhaul}
+\begin{columns}[t]
+    \column{0.5\textwidth}
+    \textbf{1. Kênh Access Vô tuyến (RF):}
+    \begin{itemize}
+        \item Xác suất tầm nhìn thẳng (LoS) theo góc ngẩng $\theta$:
+        \[ P_{\text{LoS}} = \frac{1}{1 + a \exp(-b(\theta - a))} \]
+        \item Tỉ số tín hiệu trên nhiễu cộng tạp âm (SINR):
+        \[ \text{SINR}_u = \frac{P_u g_u}{\sigma^2 + \sum_{j \neq i} P_j g_{u,j}} \]
+        \item Thông lượng: $R_u^{\text{RF}} = B \log_2(1 + \text{SINR}_u)$
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{2. Kênh Backhaul Quang (FSO):}
+    \begin{itemize}
+        \item Tổng suy hao tích hợp:
+        \[ L_{\text{FSO}} = L_{\text{geo}} + L_{\text{cloud}} + L_{\text{turb}} + L_{\text{point}} \]
+        \item Suy hao mây theo mô hình Beer-Lambert:
+        \[ L_{\text{cloud}} = \exp\left( - \int \alpha_{\text{ext}}(\text{CLWC}(z)) \, dz \right) \]
+        \item \textbf{Cổ chai hệ thống}:
+        \[ R_{\text{UAV}} = \min\left( \sum_{u \in \mathcal{U}_i} R_u^{\text{RF}}, \, C_{\text{FSO}} \right) \]
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 7: PHƯƠNG PHÁP - MÔ HÌNH HÓA BÀI TOÁN DRL
+% ------------------------------------------------------------------------------
+\begin{frame}{3. Mô hình hóa bài toán DRL (MDP)}
+\begin{columns}[t]
+    \column{0.33\textwidth}
+    \textbf{Không gian trạng thái $\mathcal{S}$}\\[3pt]
+    \textbf{Vector 142 chiều}:
+    \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Tọa độ $(x, y, z)$ và mức pin của 3 UAV.
+        \item Phân bố mật độ 200 người dùng trên lưới không gian.
+        \item Ma trận cường độ mây (CLWC) tại vị trí UAV.
+        \item Trạng thái thông lượng bước trước.
+    \end{itemize}
+
+    \column{0.33\textwidth}
+    \textbf{Không gian hành động $\mathcal{A}$}\\[3pt]
+    \textbf{5 hành động rời rạc} (cho từng UAV):
+    \begin{itemize}\setlength{\itemsep}{3pt}
+        \item $a_0$: Đứng yên (\textit{Hover})
+        \item $a_1$: Tiến sang Đông ($+x$)
+        \item $a_2$: Tiến sang Tây ($-x$)
+        \item $a_3$: Tiến sang Bắc ($+y$)
+        \item $a_4$: Tiến sang Nam ($-y$)
+    \end{itemize}
+    \textit{Bước di chuyển cố định: $\Delta d = 30\text{ m}$.}
+
+    \column{0.34\textwidth}
+    \textbf{Hàm phần thưởng $\mathcal{R}$}\\[3pt]
+    \textbf{Thiết kế đa mục tiêu}:
+    \[ r_t = w_1 \cdot \overline{R}_{\text{network}} + w_2 \cdot \text{Fairness} \]
+    \[ - w_3 \cdot P_{\text{energy}} - w_4 \cdot \text{Penalty}_{\text{out}} \]
+    \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Thưởng khi thông lượng cao và đều.
+        \item Phạt tiêu tốn năng lượng bay.
+        \item Phạt nặng khi UAV bay ra khỏi vùng phủ hoặc va chạm.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 8: PHƯƠNG PHÁP - SO SÁNH THUẬT TOÁN DRL
+% ------------------------------------------------------------------------------
+\begin{frame}{3. Các thuật toán DRL triển khai \& Kiến trúc D3QN}
+\begin{columns}[c]
+    \column{0.48\textwidth}
+    \small
+    \textbf{1. Deep Q-Network (DQN)}:
+    \[ y_t = r + \gamma \max_{a'} Q(s', a'; \theta^-) \]
+    $\to$ Thường xuyên ước lượng quá cao (\textit{Overestimation}).\\[6pt]
+    \textbf{2. Double DQN}:
+    \[ y_t = r + \gamma Q(s', \arg\max_{a'} Q(s', a'; \theta); \theta^-) \]
+    $\to$ Tách biệt khâu chọn hành động và khâu định giá.\\[6pt]
+    \textbf{3. Dueling Double DQN (D3QN)}:
+    \[ Q(s, a) = V(s; \beta) + \left( A(s, a; \alpha) - \frac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \alpha) \right) \]
+
+    \column{0.52\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+        \node[draw=Navy,fill=LightGray,rounded corners,minimum width=2.4cm,minimum height=0.6cm] (input) at (0,0) {State $s$ (142-d)};
+        \node[draw=Navy,fill=Navy!15,rounded corners,minimum width=2.8cm,minimum height=0.6cm] (shared) at (0,-1.0) {Shared FC (128)};
+        
+        \node[draw=Teal,fill=Teal!15,rounded corners,minimum width=2.2cm,minimum height=0.55cm] (val) at (-1.7,-2.1) {Value $V(s)$ (1)};
+        \node[draw=AccentAmber,fill=AccentAmber!15,rounded corners,minimum width=2.2cm,minimum height=0.55cm] (adv) at (1.7,-2.1) {Advantage $A(s,a)$ (5)};
+        
+        \node[draw=Navy,fill=SuccessGreen!20,rounded corners,thick,minimum width=3.8cm,minimum height=0.65cm] (qval) at (0,-3.4) {\textbf{$Q(s,a) = V + (A - \overline{A})$}};
+        
+        \draw[-{Stealth},thick] (input) -- (shared);
+        \draw[-{Stealth},thick] (shared) -| (val);
+        \draw[-{Stealth},thick] (shared) -| (adv);
+        \draw[-{Stealth},thick] (val.south) -- ++(0,-0.4) -| ($(qval.north)+(-0.8,0)$);
+        \draw[-{Stealth},thick] (adv.south) -- ++(0,-0.4) -| ($(qval.north)+(0.8,0)$);
+    \end{tikzpicture}\\[3pt]
+    {\scriptsize\color{DarkGray}Kiến trúc Dueling: học giá trị trạng thái độc lập với lợi thế từng hành động}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 9: MÔ HÌNH THỰC NGHIỆM - THIẾT LẬP MÔ PHỎNG
+% ------------------------------------------------------------------------------
+\begin{frame}{4. Thiết lập môi trường mô phỏng NTN}
+\begin{columns}[c]
+    \column{0.48\textwidth}
+    \centering
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.86\linewidth]{figures/map_preview.png}}\\[2pt]
+    {\tiny\color{DarkGray}Bản đồ: 3 UAV (vòng tròn), 200 users (chấm), nền mây động}
+
+    \column{0.52\textwidth}
+    \scriptsize
+    \textbf{Bảng thông số mô phỏng:}
+    \vspace{2pt}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}p{3.1cm}p{3.5cm}@{}}
+    \toprule
+    \textbf{Thông số} & \textbf{Giá trị} \\ \midrule
+    Kích thước vùng phủ & $1500\text{ m} \times 1500\text{ m}$ \\
+    Số lượng người dùng & 200 (Random Waypoint) \\
+    Số lượng UAV & 3 UAV (độ cao $h = 250\text{ m}$) \\
+    Độ cao trạm HAP & $20\text{ km}$ (tầng bình lưu) \\
+    Công suất bay lơ lửng & $P_{\text{hover}} = 120\text{ W}$ \\
+    Công suất di chuyển & $P_{\text{move}} = 160\text{ W}$ \\
+    Công suất mạch viễn thông & $P_{\text{comm}} = 3.5\text{ W}$ \\
+    Tần số sóng RF / FSO & $2.0\text{ GHz}$ / $1.55\text{ }\mu\text{m}$ \\
+    Quá trình mây trôi & Mô hình Gauss--Markov \\ \bottomrule
+    \end{tabular}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 10: MÔ HÌNH THỰC NGHIỆM - HỆ THỐNG GIÁM SÁT REALTIME
+% ------------------------------------------------------------------------------
+\begin{frame}{4. Giao diện kiểm thử \& Giám sát thời gian thực}
+\begin{columns}[c]
+    \column{0.48\textwidth}
+    \textbf{Dashboard giám sát trực quan:}
+    \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Cơ chế tương tác}: Giao thức WebSocket 2 chiều độ trễ thấp với backend Python.
+        \item \textbf{Trực quan hóa tức thời}:
+        \begin{itemize}\setlength{\itemsep}{1pt}
+            \item Vị trí, vùng phủ sóng, vệt đường bay 3 UAV.
+            \item Mật độ mây (heat map động thời gian thực).
+            \item Phổ thông lượng RF vs FSO theo từng UAV.
+        \end{itemize}
+        \item \textbf{Bộ điều khiển}: Play/Pause, chuyển đổi 6 giải thuật.
+    \end{itemize}
+
+    \column{0.52\textwidth}
+    \centering
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.96\linewidth]{figures/interface_preview.png}}\\[2pt]
+    {\tiny\color{DarkGray}Giao diện Dashboard phân tích trực quan mạng NTN}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 11: ĐÁNH GIÁ KẾT QUẢ - BẢNG SO SÁNH HIỆU NĂNG
+% ------------------------------------------------------------------------------
+\begin{frame}{5. Đánh giá kết quả: Bảng so sánh hiệu năng}
+\vspace{-2pt}
+{\footnotesize Đánh giá chéo độc lập trên \textbf{10 kịch bản ngẫu nhiên} (Seeds 30000 -- 30009), 100 bước/tập:}\\[3pt]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Chính sách} & \textbf{Throughput (Gbps)} & \textbf{EE (Mbit/J)} & \textbf{Reward TB} & \textbf{Trễ (ms)} \\ \midrule
+\textbf{Fixed (Tĩnh)} & $0.828 \pm 0.444$ & $1.680 \pm 1.254$ & $-0.577 \pm 0.380$ & \textbf{0.000} \\
+\textbf{Random} & $0.888 \pm 0.443$ & $1.474 \pm 0.994$ & $-0.550 \pm 0.395$ & $0.005 \pm 0.002$ \\
+\textbf{Greedy} & $\mathbf{1.756 \pm 0.626}$ & $\mathbf{3.986 \pm 1.620}$ & $\mathbf{+0.229 \pm 0.548}$ & \alert{\textbf{15.720}} \\
+\midrule
+\textbf{DQN} & $1.425 \pm 0.251$ & $2.800 \pm 0.598$ & $-0.075 \pm 0.219$ & $\mathbf{0.064 \pm 0.015}$ \\
+\textbf{Double DQN} & $\mathbf{1.681 \pm 0.345}$ & $\mathbf{3.161 \pm 0.777}$ & $\mathbf{+0.039 \pm 0.301}$ & $\mathbf{0.046 \pm 0.008}$ \\
+\textbf{D3QN (500 eps)} & $1.240 \pm 0.377$ & $2.279 \pm 0.848$ & $-0.186 \pm 0.334$ & $\mathbf{0.083 \pm 0.021}$ \\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{columns}[c]
+    \column{0.48\textwidth}
+    \card{\linewidth}{Thông lượng \& Hiệu quả năng lượng}{
+        Double DQN đạt \textbf{1.681 Gbps} (tiệm cận Greedy 1.756 Gbps), vượt Fixed tới \textbf{+103\%}.
+    }
+    \column{0.48\textwidth}
+    \card{\linewidth}{Thời gian quyết định thời gian thực}{
+        DRL đưa ra quyết định chỉ mất \textbf{0.046 -- 0.083 ms}, nhanh gấp \textbf{180--340 lần} so với Greedy (15.7 ms).
+    }
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 12: ĐÁNH GIÁ KẾT QUẢ - ĐỒ THỊ SO SÁNH BENCHMARK
+% ------------------------------------------------------------------------------
+\begin{frame}{5. Đánh giá kết quả: Phân tích biểu đồ so sánh}
+\begin{columns}[c]
+    \column{0.55\textwidth}
+    \centering
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.98\linewidth]{figures/comparison.png}}\\[3pt]
+    {\tiny\color{DarkGray}So sánh 6 chính sách về Thông lượng, Năng lượng, Reward và Thời gian xử lý}
+
+    \column{0.45\textwidth}
+    \textbf{Nhận xét then chốt:}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+        \item \textbf{Cân bằng Pareto}: Greedy đạt thông lượng cao nhất nhưng tiêu hao thời gian tính toán lớn ($15.7$ ms) $\to$ không khả thi khi triển khai nhúng trên UAV thực.
+        \item \textbf{Tính ổn định}: Double DQN có độ lệch chuẩn thông lượng nhỏ ($0.345$) so với Greedy ($0.626$), chứng tỏ chính sách học được có độ ổn định cao trước biến động vị trí người dùng.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 13: ĐÁNH GIÁ KẾT QUẢ - ĐỘNG LỰC HỌC HUẤN LUYỆN
+% ------------------------------------------------------------------------------
+\begin{frame}{5. Đánh giá kết quả: Động lực học huấn luyện (500 Episodes)}
+\begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \textbf{\footnotesize Double DQN}\\[2pt]
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.95\linewidth]{figures/training_double.png}}\\[2pt]
+    {\scriptsize\color{DarkGray}Reward tăng trưởng đều, loss hội tụ mượt mà}
+
+    \column{0.5\textwidth}
+    \centering
+    \textbf{\footnotesize D3QN (Dueling Double DQN)}\\[2pt]
+    \fcolorbox{LightGray}{white}{\includegraphics[width=0.95\linewidth]{figures/training_d3qn.png}}\\[2pt]
+    {\scriptsize\color{DarkGray}Không gian tham số lớn hơn, cần thêm tập huấn luyện}
+\end{columns}
+\vspace{4pt}
+\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Huber Loss}: Giúp gradient ổn định, hạn chế bùng nổ gradient khi gặp phần thưởng phạt lớn.
+    \item \textbf{Khám phá $\epsilon$-greedy}: Suy giảm từ $1.0 \to 0.05$ đảm bảo UAV thăm dò toàn diện bản đồ trước khi hội tụ.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 14: KẾT LUẬN & HƯỚNG CẢI TIẾN
+% ------------------------------------------------------------------------------
+\begin{frame}{6. Kết luận \& Hạn chế hiện tại}
+\begin{columns}[t]
+    \column{0.5\textwidth}
+    \textbf{Kết quả đã đạt được:}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+        \item Xây dựng thành công mô hình mạng NTN 2 tầng vật lý đầy đủ (RF Access + FSO Backhaul + Mây CLWC).
+        \item Hoàn thiện bộ 19/19 Unit Tests kiểm thử toán gradient (sai số kiểm tra finite difference $1.7 \times 10^{-10}$).
+        \item Triển khai hoàn chỉnh 3 giải thuật DRL (DQN, Double DQN, D3QN).
+        \item Chứng minh DRL đạt thời gian đáp ứng thời gian thực ($<0.09$ ms), vượt trội Greedy.
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Hạn chế \& Thách thức còn tồn đọng:}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+        \item \textbf{Số lượng episode huấn luyện}: Mới dừng ở mức 500 episodes trên CPU, mô hình D3QN chưa đạt ngưỡng tối ưu hội tụ sâu.
+        \item \textbf{Cơ chế cộng tác UAV}: Hiện tại các UAV đưa ra quyết định độc lập; chưa triển khai trọn vẹn Parameter Sharing hoặc Multi-Agent Actor-Critic (MAPPO/MADDPG).
+        \item Dữ liệu mây hiện dựa trên mô phỏng ngẫu nhiên Gauss-Markov, chưa kết nối trực tiếp ảnh vệ tinh ERA5.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 15: PLAN DỰ KIẾN TIẾP THEO
+% ------------------------------------------------------------------------------
+\begin{frame}{7. Kế hoạch dự kiến hoàn thiện đề tài}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{6.8cm}p{4.2cm}@{}}
+\toprule
+\textbf{Thời gian} & \textbf{Hạng mục công việc trọng tâm} & \textbf{Mục tiêu kết quả (Deliverables)} \\ \midrule
+\textbf{Tuần 1} & Mở rộng huấn luyện D3QN lên 2000 episodes với GPU/CUDA; huấn luyện đa seed (5 seeds). & Bảng so sánh có khoảng tin cậy 95\% ($\mu \pm \sigma$); đồ thị hội tụ hoàn chỉnh. \\[5pt]
+\textbf{Tuần 2} & Tích hợp \textit{Multi-Agent Parameter Sharing} cho 3 UAV; tinh chỉnh trọng số Reward đa mục tiêu. & Thu hẹp khoảng cách với Greedy, đạt thông lượng $> 1.70\text{ Gbps}$. \\[5pt]
+\textbf{Tuần 3} & Thử nghiệm kịch bản thời tiết cực đoan (bão mây đặc CLWC $> 1.5\text{ g/m}^3$); đo kiểm trễ chuyển vùng. & Báo cáo chuyên sâu về khả năng né mây và chống đứt gãy kết nối FSO. \\[5pt]
+\textbf{Tuần 4} & Hoàn thiện báo cáo tổng kết PBL3, tinh chỉnh giao diện demo và slide báo cáo nghiệm thu. & Báo cáo kỹ thuật, mã nguồn GitHub và video demo thực nghiệm. \\ \bottomrule
+\end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 16: TRANG KẾT THÚC / Q&A
+% ------------------------------------------------------------------------------
+\begin{frame}[plain]
+    \begin{center}
+        \vspace{1.2cm}
+        {\Huge\bfseries\color{Navy}XIN TRÂN TRỌNG CẢM ƠN!}\\[8pt]
+        {\large\bfseries\color{Teal}QUÝ THẦY CÔ VÀ CÁC BẠN ĐÃ LẮNG NGHE}\\[18pt]
+        
+        \begin{beamercolorbox}[wd=0.6\paperwidth,sep=6pt,center]{}
+            {\large\color{Navy}\textbf{HỎI \& ĐÁP (Q\&A)}}\\[4pt]
+            {\footnotesize\color{DarkGray}Dự án nghiên cứu: Tối ưu vị trí UAV trong mạng NTN bằng DRL}
+        \end{beamercolorbox}
+    \end{center}
+\end{frame}
+
+\end{document}

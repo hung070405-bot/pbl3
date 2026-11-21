@@ -1,0 +1,407 @@
+{
+  "schema": "ppt-master.pptx-postflight-report.v1",
+  "status": "passed-with-warnings",
+  "output": {
+    "path": "D:\\download\\NTN_DRL_Project_Hoan_Chinh (1)\\NTN_DRL_Project\\BaoCaoTienDo_NTN_DRL.pptx",
+    "bytes": 1064472
+  },
+  "source": {
+    "svg_slide_count": 17,
+    "layout_definition_count": 0,
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "93bc6aaf08af74ec88d41645bcd3e3e89fabcd8869a8619369bd32a13d941c71",
+      "file_count": 17,
+      "files": [
+        {
+          "file": "01_slide.svg",
+          "sha256": "bd3c636772f5ad6bf8f22eac889704323f027ca739c9ed9ca4d43258d4487b26"
+        },
+        {
+          "file": "02_slide.svg",
+          "sha256": "f13144a4dc3324d14e75b7608a0bb152312bdd068a028d8d0c3bcf3b3bbcdb0e"
+        },
+        {
+          "file": "03_slide.svg",
+          "sha256": "be08e0cdc429d28c5b531c4b5f96ba2f5624b2f18aa94e024938c684a647ea87"
+        },
+        {
+          "file": "04_slide.svg",
+          "sha256": "e4b611a6d9144397479debd994186311e45a37dfa0b79da2120be94b71fddbe2"
+        },
+        {
+          "file": "05_slide.svg",
+          "sha256": "235ed027b64568b69ca9b22be1b02aa272094fc60338941cac057cf92d6961a0"
+        },
+        {
+          "file": "06_slide.svg",
+          "sha256": "a1b16473b9feac992a642f65fb149d5eab8e7ad680dc6ee96dbebb3c7416f124"
+        },
+        {
+          "file": "07_slide.svg",
+          "sha256": "3c33bd7b2d13e57d7abc6119b310365ae62e6604f190f9aaba20a4e3b4cd52ca"
+        },
+        {
+          "file": "08_slide.svg",
+          "sha256": "76bbb71b3273f707dc279e0f178c642d993b857254df340c6336c5b30e3ff0a1"
+        },
+        {
+          "file": "09_slide.svg",
+          "sha256": "9ddc91aa54acdc9aa1e5a4835af5c11b9e428accff3fba9e4caf391aa21392d6"
+        },
+        {
+          "file": "10_slide.svg",
+          "sha256": "119a7e7911cdecd98bfe7f44cd02604301a8149c12ac9c2a29cef0f3f1db26ea"
+        },
+        {
+          "file": "11_slide.svg",
+          "sha256": "a6cba58e98c025634cd4b45bd5b0b4d5ff1ea42c587059e42b3248ba1076be50"
+        },
+        {
+          "file": "12_slide.svg",
+          "sha256": "5ee441e967e9407aea475feecde75528e43d2199aa72d418c5fdc50e50a1f107"
+        },
+        {
+          "file": "13_slide.svg",
+          "sha256": "61968e043c239c3a74f91d17916d370a9fa313ab2c739d7a5d0e1f6572afe7d8"
+        },
+        {
+          "file": "14_slide.svg",
+          "sha256": "c9e1ba3d39f79a46a897015a571b17c300356dd3b75ffb32e7081ccd5aa4e058"
+        },
+        {
+          "file": "15_slide.svg",
+          "sha256": "8a2924f5b0f0793e8b21aab4fe3c6d71a5406d490c6c53baef02b745a0be3fe1"
+        },
+        {
+          "file": "16_slide.svg",
+          "sha256": "814d13c6909fe44967f942dfa23821347a014079cd114edcdffc3e6d853bd97c"
+        },
+        {
+          "file": "17_slide.svg",
+          "sha256": "f8c1ffb9e317056db6fc27f184653378715588114b0ee0f579a4b79d60e357e7"
+        }
+      ]
+    },
+    "authoring_roundtrip": null
+  },
+  "package": {
+    "zip_integrity": "passed",
+    "corrupt_member": null,
+    "slides": 17,
+    "notes": 0,
+    "masters": 1,
+    "layouts": 1
+  },
+  "checks": {
+    "zip_integrity": "passed",
+    "slide_count": "passed",
+    "internal_relationships": "enforced-at-build",
+    "structured_package": "not-applicable",
+    "transitions": "enforced-at-build",
+    "animations": "enforced-at-build",
+    "project_svg_contract": "enforced-at-build",
+    "compatibility_normalization": "not-applicable",
+    "authoring_roundtrip": "not-applicable",
+    "quality_gate": "passed",
+    "quality_warnings": "warning",
+    "template_tokens": "passed",
+    "external_images": "passed",
+    "font_portability": "passed"
+  },
+  "quality": {
+    "status": "loaded",
+    "path": "d:\\download\\NTN_DRL_Project_Hoan_Chinh (1)\\NTN_DRL_Project\\projects\\pptx_slides_20261112\\validation\\svg_quality_report.json",
+    "schema": "ppt-master.svg-quality-report.v1",
+    "stage": "final",
+    "source_match": "passed",
+    "source_fingerprint": {
+      "algorithm": "sha256",
+      "digest": "93bc6aaf08af74ec88d41645bcd3e3e89fabcd8869a8619369bd32a13d941c71",
+      "file_count": 17,
+      "files": [
+        {
+          "file": "01_slide.svg",
+          "sha256": "bd3c636772f5ad6bf8f22eac889704323f027ca739c9ed9ca4d43258d4487b26"
+        },
+        {
+          "file": "02_slide.svg",
+          "sha256": "f13144a4dc3324d14e75b7608a0bb152312bdd068a028d8d0c3bcf3b3bbcdb0e"
+        },
+        {
+          "file": "03_slide.svg",
+          "sha256": "be08e0cdc429d28c5b531c4b5f96ba2f5624b2f18aa94e024938c684a647ea87"
+        },
+        {
+          "file": "04_slide.svg",
+          "sha256": "e4b611a6d9144397479debd994186311e45a37dfa0b79da2120be94b71fddbe2"
+        },
+        {
+          "file": "05_slide.svg",
+          "sha256": "235ed027b64568b69ca9b22be1b02aa272094fc60338941cac057cf92d6961a0"
+        },
+        {
+          "file": "06_slide.svg",
+          "sha256": "a1b16473b9feac992a642f65fb149d5eab8e7ad680dc6ee96dbebb3c7416f124"
+        },
+        {
+          "file": "07_slide.svg",
+          "sha256": "3c33bd7b2d13e57d7abc6119b310365ae62e6604f190f9aaba20a4e3b4cd52ca"
+        },
+        {
+          "file": "08_slide.svg",
+          "sha256": "76bbb71b3273f707dc279e0f178c642d993b857254df340c6336c5b30e3ff0a1"
+        },
+        {
+          "file": "09_slide.svg",
+          "sha256": "9ddc91aa54acdc9aa1e5a4835af5c11b9e428accff3fba9e4caf391aa21392d6"
+        },
+        {
+          "file": "10_slide.svg",
+          "sha256": "119a7e7911cdecd98bfe7f44cd02604301a8149c12ac9c2a29cef0f3f1db26ea"
+        },
+        {
+          "file": "11_slide.svg",
+          "sha256": "a6cba58e98c025634cd4b45bd5b0b4d5ff1ea42c587059e42b3248ba1076be50"
+        },
+        {
+          "file": "12_slide.svg",
+          "sha256": "5ee441e967e9407aea475feecde75528e43d2199aa72d418c5fdc50e50a1f107"
+        },
+        {
+          "file": "13_slide.svg",
+          "sha256": "61968e043c239c3a74f91d17916d370a9fa313ab2c739d7a5d0e1f6572afe7d8"
+        },
+        {
+          "file": "14_slide.svg",
+          "sha256": "c9e1ba3d39f79a46a897015a571b17c300356dd3b75ffb32e7081ccd5aa4e058"
+        },
+        {
+          "file": "15_slide.svg",
+          "sha256": "8a2924f5b0f0793e8b21aab4fe3c6d71a5406d490c6c53baef02b745a0be3fe1"
+        },
+        {
+          "file": "16_slide.svg",
+          "sha256": "814d13c6909fe44967f942dfa23821347a014079cd114edcdffc3e6d853bd97c"
+        },
+        {
+          "file": "17_slide.svg",
+          "sha256": "f8c1ffb9e317056db6fc27f184653378715588114b0ee0f579a4b79d60e357e7"
+        }
+      ]
+    },
+    "summary": {
+      "total": 17,
+      "passed": 0,
+      "warnings": 17,
+      "errors": 0
+    },
+    "categories": {
+      "blocking": {
+        "count": 0,
+        "issues": []
+      },
+      "introduced": {
+        "count": 34,
+        "issues": [
+          {
+            "file": "01_slide.svg",
+            "message": "18 ungrouped top-level Slide-local element(s) in svg_output (<image> #2, <image> #3, <text> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "01_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "02_slide.svg",
+            "message": "36 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "02_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "03_slide.svg",
+            "message": "19 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "03_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "04_slide.svg",
+            "message": "21 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "04_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "05_slide.svg",
+            "message": "30 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "05_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "06_slide.svg",
+            "message": "28 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "06_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "07_slide.svg",
+            "message": "39 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "07_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "08_slide.svg",
+            "message": "21 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "08_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "09_slide.svg",
+            "message": "31 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "09_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "10_slide.svg",
+            "message": "36 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "10_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "11_slide.svg",
+            "message": "23 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "11_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "12_slide.svg",
+            "message": "20 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "12_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "13_slide.svg",
+            "message": "49 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "13_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "14_slide.svg",
+            "message": "21 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "14_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "15_slide.svg",
+            "message": "24 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "15_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "16_slide.svg",
+            "message": "39 ungrouped top-level Slide-local element(s) in svg_output (<text> #2, <text> #3, <line> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "16_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          },
+          {
+            "file": "17_slide.svg",
+            "message": "7 ungrouped top-level Slide-local element(s) in svg_output (<image> #2, <image> #3, <text> #4, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "17_slide.svg",
+            "message": "page SVG is missing root data-pptx-page-role"
+          }
+        ]
+      },
+      "inherited": {
+        "count": 0,
+        "issues": []
+      },
+      "source-import": {
+        "count": 0,
+        "summary": {
+          "warning_count": 0,
+          "by_code": {}
+        }
+      }
+    }
+  },
+  "resources": {
+    "unresolved_template_tokens": [],
+    "fonts": {
+      "stacks": [
+        "Arial, Helvetica, sans-serif"
+      ],
+      "generic_only_stacks": [],
+      "unsafe_exported_faces": []
+    },
+    "images": {
+      "data_uri": 0,
+      "local": 13,
+      "external": 0,
+      "external_references": []
+    }
+  },
+  "export_policy": {
+    "project_svg_contract": "strict",
+    "dangerous_normalization_count": 0
+  },
+  "deck_motion": {
+    "transition": {
+      "effect": "fade",
+      "effect_options": {},
+      "duration": 0.4,
+      "auto_advance": null,
+      "sound": null
+    },
+    "animation": {
+      "effect": "none",
+      "effect_request": null,
+      "duration": 0.4,
+      "stagger": 0.5,
+      "trigger": "after-previous"
+    },
+    "cli_overrides": {
+      "transition": false,
+      "transition_duration": false,
+      "auto_advance": false,
+      "transition_sound": false,
+      "animation": false,
+      "animation_duration": false,
+      "animation_stagger": false,
+      "animation_trigger": false
+    },
+    "narration_timings": false
+  },
+  "backup_path": null,
+  "conversion_trace_path": null
+}

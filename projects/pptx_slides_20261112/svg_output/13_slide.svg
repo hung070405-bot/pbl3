@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="60" y="52" font-size="13" fill="#1F4E79" font-weight="bold">5. Đánh giá kết quả</text>
+  <text x="60" y="92" font-size="30" fill="#111827" font-weight="bold">Kết quả so sánh các chính sách</text>
+  <line x1="60" y1="112" x2="1220" y2="112" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="60" y="140" width="600" height="420" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+  <image href="../images/comparison.png" x="66" y="146" width="588" height="408" preserveAspectRatio="xMidYMid meet"/>
+  <text x="60" y="582" font-size="12" fill="#6B7280">So sánh 6 chính sách trên 10 kịch bản kiểm thử (giá trị trung bình)</text>
+  <text x="700" y="168" font-size="14" fill="#6B7280" font-weight="bold">Chính sách</text>
+  <text x="960" y="168" font-size="14" fill="#6B7280" font-weight="bold" text-anchor="end">Gbps</text>
+  <text x="1085" y="168" font-size="14" fill="#6B7280" font-weight="bold" text-anchor="end">Mbit/J</text>
+  <text x="1210" y="168" font-size="14" fill="#6B7280" font-weight="bold" text-anchor="end">ms</text>
+  <line x1="700" y1="184" x2="1220" y2="184" stroke="#111827" stroke-width="1.5"/>
+  <text x="710" y="220" font-size="16" fill="#374151">Fixed</text>
+  <text x="960" y="220" font-size="16" fill="#374151" text-anchor="end">0.828</text>
+  <text x="1085" y="220" font-size="16" fill="#374151" text-anchor="end">1.680</text>
+  <text x="1210" y="220" font-size="16" fill="#374151" text-anchor="end">0.000</text>
+  <line x1="700" y1="234" x2="1220" y2="234" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="710" y="270" font-size="16" fill="#374151">Random</text>
+  <text x="960" y="270" font-size="16" fill="#374151" text-anchor="end">0.888</text>
+  <text x="1085" y="270" font-size="16" fill="#374151" text-anchor="end">1.474</text>
+  <text x="1210" y="270" font-size="16" fill="#374151" text-anchor="end">0.005</text>
+  <line x1="700" y1="284" x2="1220" y2="284" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="710" y="320" font-size="16" fill="#374151">Greedy</text>
+  <text x="960" y="320" font-size="16" fill="#374151" text-anchor="end">1.756</text>
+  <text x="1085" y="320" font-size="16" fill="#374151" text-anchor="end">3.986</text>
+  <text x="1210" y="320" font-size="16" fill="#374151" text-anchor="end">15.720</text>
+  <line x1="700" y1="334" x2="1220" y2="334" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="710" y="370" font-size="16" fill="#374151">DQN</text>
+  <text x="960" y="370" font-size="16" fill="#374151" text-anchor="end">1.425</text>
+  <text x="1085" y="370" font-size="16" fill="#374151" text-anchor="end">2.800</text>
+  <text x="1210" y="370" font-size="16" fill="#374151" text-anchor="end">0.064</text>
+  <line x1="700" y1="384" x2="1220" y2="384" stroke="#D1D5DB" stroke-width="1"/>
+  <rect x="700" y="394" width="520" height="40" fill="#F3F4F6"/>
+  <text x="710" y="420" font-size="16" fill="#111827" font-weight="bold">Double DQN</text>
+  <text x="960" y="420" font-size="16" fill="#111827" font-weight="bold" text-anchor="end">1.681</text>
+  <text x="1085" y="420" font-size="16" fill="#111827" font-weight="bold" text-anchor="end">3.161</text>
+  <text x="1210" y="420" font-size="16" fill="#111827" font-weight="bold" text-anchor="end">0.046</text>
+  <line x1="700" y1="434" x2="1220" y2="434" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="710" y="470" font-size="16" fill="#374151">D3QN (500 tập)</text>
+  <text x="960" y="470" font-size="16" fill="#374151" text-anchor="end">1.240</text>
+  <text x="1085" y="470" font-size="16" fill="#374151" text-anchor="end">2.279</text>
+  <text x="1210" y="470" font-size="16" fill="#374151" text-anchor="end">0.083</text>
+  <line x1="700" y1="484" x2="1220" y2="484" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="700" y="526" font-size="16" fill="#374151">Double DQN đạt 95.7% thông lượng của Greedy,</text>
+  <text x="700" y="552" font-size="16" fill="#374151">nhưng suy luận nhanh hơn khoảng 340 lần (0.046 ms).</text>
+  <rect x="60" y="600" width="1160" height="56" fill="#F3F4F6"/><text x="80" y="634.0" font-size="17" fill="#111827">Độ lệch chuẩn Double DQN (0.345 Gbps) thấp hơn Greedy (0.626 Gbps), cho kết quả ổn định hơn.</text>
+  <line x1="60" y1="676" x2="1220" y2="676" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="60" y="698" font-size="11" fill="#6B7280">PBL3 — Tối ưu vị trí UAV trong mạng NTN bằng DRL</text>
+  <text x="1220" y="698" font-size="11" fill="#6B7280" text-anchor="end">13 / 17</text>
+</svg>

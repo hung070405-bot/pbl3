@@ -1,0 +1,48 @@
+{
+  "python": "3.12.14",
+  "os": "Linux",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "PIL": "12.3.0",
+    "torch": "2.14.1+cu130"
+  },
+  "unit_tests": "15/15 passed, including Torch/NumPy weight compatibility and corrected teacher FSO comparison",
+  "training": "DQN and Double DQN each1000episodes /120000environmentsteps, PyTorch CPU",
+  "evaluation": "10held-out scenarios30000-30009, 5policies",
+  "dom_test": {
+    "kind": "JSDOM functional + native canvas; not a real-browser layout check",
+    "checks": [
+      {
+        "policy": "fixed",
+        "network": "1.14 Gbps"
+      },
+      {
+        "policy": "random",
+        "network": "1.29 Gbps"
+      },
+      {
+        "policy": "greedy",
+        "network": "1.29 Gbps"
+      },
+      {
+        "policy": "dqn",
+        "network": "1.14 Gbps"
+      },
+      {
+        "policy": "double",
+        "network": "1.14 Gbps"
+      }
+    ],
+    "pageErrors": [],
+    "timeline": true,
+    "playPause": true,
+    "tabs": true,
+    "invalidRequests": 400,
+    "resultTableRows": 5
+  },
+  "visual_review": "Comparison and training charts reviewed; canvas map reviewed",
+  "not_verified": "Real-browser CSS layout, Windows runtime, NVIDIA CUDA runtime. Browser environment cannot reach local server; local Chromium unavailable.",
+  "study_smoke": "2training seeds x2algorithms x3episodes; evaluation2scenarios, successful. This smoke test is not scientific evidence."
+}

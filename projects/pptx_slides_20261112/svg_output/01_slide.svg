@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="vi-VN" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <image href="../images/logo_bkdn.png" x="70" y="50" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
+  <image href="../images/logo_khoa.png" x="1126" y="50" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
+  <text x="640" y="82" font-size="15" fill="#111827" font-weight="bold" text-anchor="middle">ĐẠI HỌC ĐÀ NẴNG — TRƯỜNG ĐẠI HỌC BÁCH KHOA</text>
+  <text x="640" y="110" font-size="14" fill="#6B7280" text-anchor="middle">Khoa Điện tử và Trí tuệ nhân tạo</text>
+  <text x="640" y="232" font-size="14" fill="#1F4E79" font-weight="bold" text-anchor="middle">BÁO CÁO TIẾN ĐỘ PBL3</text>
+  <text x="640" y="296" font-size="36" fill="#111827" font-weight="bold" text-anchor="middle">Tối ưu hóa vị trí UAV trong mạng phi mặt đất (NTN)</text>
+  <text x="640" y="346" font-size="30" fill="#1F4E79" text-anchor="middle">bằng học tăng cường sâu (DRL)</text>
+  <line x1="440" y1="400" x2="840" y2="400" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="200" y="460" font-size="13" fill="#6B7280">Giảng viên hướng dẫn</text>
+  <text x="200" y="492" font-size="20" fill="#111827" font-weight="bold">TS. Đào Duy Tuấn</text>
+  <text x="700" y="460" font-size="13" fill="#6B7280">Sinh viên thực hiện (Nhóm 7)</text>
+  <text x="700" y="492" font-size="18" fill="#111827">Võ Huy Hùng</text>
+  <text x="1000" y="492" font-size="18" fill="#374151">106230014</text>
+  <text x="700" y="524" font-size="18" fill="#111827">Lê Nguyễn Trường Giang</text>
+  <text x="1000" y="524" font-size="18" fill="#374151">106230009</text>
+  <text x="700" y="556" font-size="18" fill="#111827">Nguyễn Bá Minh Nhật</text>
+  <text x="1000" y="556" font-size="18" fill="#374151">106230020</text>
+  <text x="640" y="650" font-size="13" fill="#6B7280" text-anchor="middle">Đà Nẵng, tháng 11 / 2026</text>
+</svg>

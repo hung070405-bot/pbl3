@@ -1,0 +1,61 @@
+{
+  "purpose": "training",
+  "completed_episodes": 120,
+  "training_seed_start": 142,
+  "validation_seeds": [
+    10000,
+    10001,
+    10002
+  ],
+  "started_utc": "2026-10-09T05:42:57.488515+00:00",
+  "validation_reward": -0.366369960090986,
+  "selection": "max mean validation reward",
+  "format_version": 1,
+  "algorithm": "double",
+  "observe_cloud": true,
+  "config": {
+    "area_m": 1500.0,
+    "uavs": 3,
+    "users": 200,
+    "steps": 120,
+    "uav_altitude_m": 250.0,
+    "hap_altitude_m": 20000.0,
+    "radius_m": 250.0,
+    "move_m": 20.0,
+    "mobile_fraction": 0.2,
+    "cloud_speed_m": 10.0,
+    "cloud_min": 0.5,
+    "cloud_max": 7.5,
+    "cloud_grid": 10,
+    "user_grid": 6,
+    "rate_threshold_bps": 600000000.0,
+    "reward_global_weight": 0.3,
+    "overlap_penalty": 0.5,
+    "gamma": 0.99,
+    "learning_rate": 0.0003,
+    "batch_size": 64,
+    "replay_size": 30000,
+    "train_every": 4,
+    "target_every": 200,
+    "warmup_steps": 256,
+    "hidden": [
+      128,
+      64
+    ],
+    "epsilon_min": 0.05,
+    "epsilon_decay_steps": 15000,
+    "fso_samples": 200,
+    "seed": 42
+  },
+  "dims": [
+    142,
+    128,
+    64,
+    5
+  ],
+  "environment_steps": 14400,
+  "gradient_updates": 3537,
+  "backend": "torch",
+  "device": "cpu",
+  "requested_episodes": 200
+}
