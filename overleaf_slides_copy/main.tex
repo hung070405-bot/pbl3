@@ -96,7 +96,7 @@
     \begin{beamercolorbox}[wd=\paperwidth, ht=0.36cm, dp=0.12cm, leftskip=0.45cm, rightskip=0.45cm]{}
         {\color{BorderGray}\rule{\dimexpr\paperwidth-0.9cm\relax}{0.4pt}}\par
         \vspace{0.03cm}
-        {\scriptsize\color{TextMuted}PBL3 -- Nhóm 7 \textbar\ Tối ưu vị trí UAV trong mạng NTN bằng DRL}
+        {\scriptsize\color{TextMuted}PBL3 -- Nhóm 7 \textbar\ Tối ưu vị trí UAV nâng cao thông lượng mạng NTN bằng DRL}
         \hfill
         {\scriptsize\bfseries\color{SlateBlue}\insertframenumber/\inserttotalframenumber}
     \end{beamercolorbox}
@@ -148,7 +148,7 @@
 % =========================
 % THÔNG TIN ĐỀ TÀI
 % =========================
-\title{Tối ưu hóa vị trí UAV trong mạng phi mặt đất bằng Học tăng cường sâu}
+\title{Tối ưu hóa vị trí UAV nhằm nâng cao thông lượng và hiệu quả phục vụ trong mạng phi mặt đất bằng Học tăng cường sâu}
 \date{Đà Nẵng, 2026}
 
 % =========================
@@ -174,12 +174,13 @@
     \begin{center}
         \begin{tikzpicture}
             \node[fill=SoftBg, draw=BorderGray, rounded corners=6pt,
-                  minimum width=0.90\paperwidth, minimum height=1.85cm, inner sep=10pt] (tbox) {
+                  minimum width=0.90\paperwidth, minimum height=2.05cm, inner sep=12pt] (tbox) {
                 \begin{minipage}{0.84\paperwidth}
                     \centering
-                    {\fontsize{15}{21}\selectfont\bfseries\color{SlateBlue}
-                    Tối ưu hóa vị trí UAV trong mạng phi mặt đất\\
-                    bằng Học tăng cường sâu}\\[5pt]
+                    \fontsize{14}{21}\selectfont\bfseries\color{SlateBlue}%
+                    Tối ưu hóa vị trí UAV nhằm nâng cao thông lượng\\
+                    và hiệu quả phục vụ trong mạng phi mặt đất\\
+                    bằng Học tăng cường sâu\par
                 \end{minipage}
             };
             \fill[CyanDeep, rounded corners=2pt] ([xshift=0.5pt]tbox.north west) rectangle ([xshift=5pt]tbox.south west);
@@ -248,21 +249,24 @@
     \SrcNote{Kiến trúc mạng phi mặt đất}
 
 \column{0.44\textwidth}
+    \setbeamerfont{itemize/enumerate body}{size=\footnotesize}
     \begin{itemize}
-        \item \textbf{Phủ sóng linh hoạt:} 3 UAV bay ở $250\,\text{m}$ hỗ trợ 200 user di động trên vùng $1500 \times 1500\,\text{m}$.
-        \item \textbf{Điểm nghẽn FSO:} Liên kết laser lên HAP ($20\,\text{km}$) chịu suy hao mạnh khi gặp mây dày (CLWC).
-        \item \textbf{Hạn chế cổ điển:} Giải thuật tối ưu lồi/tham lam tính chậm, khó phản ứng kịp theo thời gian thực.
+        \setlength{\itemsep}{2pt}
+        \item \textbf{Phủ sóng linh hoạt:} 3 UAV bay ở $250\,\text{m}$ hỗ trợ 200 user trên vùng $1500 \times 1500\,\text{m}$.
+        \item \textbf{Điểm nghẽn FSO:} Liên kết laser lên HAP ($20\,\text{km}$) suy hao mạnh khi gặp mây dày (CLWC).
+        \item \textbf{Hạn chế cổ điển:} Giải thuật tối ưu lồi/tham lam tính chậm, khó phản ứng kịp thời gian thực.
     \end{itemize}
-    \vspace{0.08cm}
-    \begin{alertblock}{Bài toán cốt lõi}
-    {\footnotesize Tìm vị trí ngang tối ưu cho đội UAV theo thời gian thực để cân bằng \textbf{Access RF} và \textbf{Backhaul FSO}.}
+    \begin{alertblock}{Bài toán tối ưu đặt ra}
+    {\footnotesize Tìm vị trí 2D $\{\mathbf{q}_i(t)\}_{i=1}^3$ theo bước $t$ để \textbf{tối đa hóa tổng thông lượng} $\sum_i R_i(t)$, thỏa mãn ràng buộc dung lượng trục $C_i^{\mathrm{FSO}}(t)$, bán kính phủ $250\,\text{m}$ và tránh chồng lấn.}
     \end{alertblock}
 \end{columns}
 \end{frame}
 
 \begin{frame}{1.2. Mục tiêu nghiên cứu và chỉ số đánh giá}
+\setbeamerfont{itemize/enumerate body}{size=\large}
+\large
     \begin{itemize}
-        \setlength{\itemsep}{20pt}
+        \setlength{\itemsep}{14pt}
 
         \item Xây dựng mô phỏng mạng NTN gồm người dùng mặt đất, UAV và
         trạm HAP. Người dùng kết nối với UAV qua RF, còn UAV kết nối với
@@ -290,31 +294,32 @@
 
 \begin{table}
     \centering
-    \small
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{@{}p{0.31\linewidth} p{0.62\linewidth}@{}}
+    \normalsize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{@{}p{0.31\linewidth} p{0.65\linewidth}@{}}
         \toprule
         \textbf{Công trình} & \textbf{Bài toán nghiên cứu} \\
         \midrule
-        Wu và cộng sự (2018)~[1] &
-        Tối ưu đồng thời quỹ đạo nhiều UAV, phân công phục vụ người dùng
-        và công suất phát. \\
-
-        Alzenad và cộng sự (2017)~[2] &
-        Xác định vị trí 3D của một trạm gốc UAV để mở rộng vùng phủ
-        với công suất phát thấp. \\
-
-        Wang và Farooq (2023)~[3] &
-        Dùng D3QN để điều chỉnh vị trí UAV, xét cả chặng truy cập
+        Wang và Farooq (2023)~[2] &
+        Dùng D3QN điều chỉnh vị trí UAV, xét đồng thời chặng truy cập
         và chặng trục về trạm gốc mặt đất. \\
+
+        Nguyen và cộng sự (2024)~[4] &
+        Ứng dụng DRL tối ưu vị trí UAV trong mạng phi mặt đất hỗn hợp
+        FSO/RF đa chặng. \\
+
+        Park và cộng sự (2025)~[6] &
+        Điều khiển UAV động có nhận thức mây nhằm nâng cao hiệu năng
+        đường trục FSO cho mạng 6G. \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{block}{Hướng đề xuất của nhóm}
-    Dùng DRL để điều chỉnh vị trí UAV theo phân bố người dùng.
-    Khi chọn vị trí, mô hình xét cả chất lượng truy cập RF và
-    dung lượng đường truyền quang FSO từ UAV lên HAP khi có mây.
+    \normalsize
+    Dùng DRL (nền tảng từ [1, 2]) điều chỉnh vị trí UAV nhằm nâng cao
+    thông lượng và khả năng phục vụ người dùng, đồng thời cân bằng giữa
+    chặng truy cập RF và đường trục quang FSO từ UAV lên HAP khi có mây.
 \end{block}
 
 \end{frame}
@@ -324,12 +329,12 @@
 % ==================================================
 \section{Phương pháp và thuật toán đề xuất}
 
-\begin{frame}{3.1. Kiến trúc mạng NTN hai tầng}
+\begin{frame}{3.1. Kiến trúc mạng NTN hai tầng và bài toán tối ưu}
 
 \begin{columns}[T,onlytextwidth]
 \column{0.54\textwidth}
     \centering
-    \resizebox{\linewidth}{!}{%
+    \resizebox{0.72\linewidth}{!}{%
         \begin{tikzpicture}[font=\small]
             % Lớp mây nằm trên đường truyền quang UAV--HAP
             \fill[SoftAmber] (-2.45,2.35) rectangle (2.45,2.75);
@@ -367,6 +372,18 @@
         \end{tikzpicture}%
     }
 
+    \vspace{0.04cm}
+    \begin{block}{Phát biểu bài toán tối ưu}
+        \scriptsize
+        \vspace{-6pt}
+        \begin{align*}
+            \max_{\{\mathbf{q}_i(t)\}_{i=1}^{3}} &\;\; \textstyle\sum_{t=1}^{T_s}\sum_{i=1}^{3} R_i(t) \\
+            \text{s.t.}\;\; & R_i(t) \le C_i^{\mathrm{FSO}}\!\bigl(\mathbf{q}_i(t),\,\mathrm{CLWC}_t\bigr),\;\; d_{i,u}^{\mathrm{2D}} \le 250\,\mathrm{m}, \\
+            & \mathbf{q}_i(t) \in [0, 1500]^2\,\mathrm{m},\;\; \|\mathbf{q}_i(t) - \mathbf{q}_i(t{-}1)\| \le 20\,\mathrm{m}.
+        \end{align*}
+        \vspace{-10pt}
+    \end{block}
+
 \column{0.43\textwidth}
     \begin{itemize}
         \item Người dùng kết nối với UAV qua \textbf{RF}.
@@ -374,104 +391,125 @@
               \textbf{đường truyền quang FSO}.
 
         \item Đường nét đứt là liên kết RF trực tiếp tới HAP
-              dành cho người dùng ngoài vùng phủ hoặc chưa
-              được UAV phục vụ.
+              cho người dùng ngoài vùng phủ ($r_{i,u} > 250\,\mathrm{m}$)
+              hoặc khi UAV hết dung lượng đường trục.
     \end{itemize}
 
-    \begin{block}{Giới hạn tốc độ qua UAV}
+    \begin{block}{Điều kiện liên kết \& giới hạn tốc độ}
+        \footnotesize
+        Người dùng $u$ được UAV $i$ phục vụ khi $d_{i,u}^{\mathrm{2D}} \le 250\,\mathrm{m}$,
+        $R_{i,u}^{\mathrm{RF}} > R_{\mathrm{HAP},u}^{\mathrm{RF}}$ và còn quỹ dung lượng $C_i^{\mathrm{FSO}}$:
         \[
             R_i = \min\!\left(
-                \sum_{u\in\mathcal{U}_i} R_u^{\mathrm{RF}},
+                \sum_{u\in\mathcal{U}_i} R_{i,u}^{\mathrm{RF}},
                 \; C_i^{\mathrm{FSO}}
             \right)
         \]
-        {\small $\mathcal{U}_i$ là tập người dùng do UAV $i$ phục vụ.
-        Mây làm giảm dung lượng FSO, nên chặng UAV--HAP có thể
-        giới hạn tốc độ dù chặng RF vẫn tốt.}
+        Mây làm suy giảm $C_i^{\mathrm{FSO}}$, tạo nút thắt cổ chai ở chặng trục dù chặng RF tốt.
     \end{block}
 \end{columns}
 
 \end{frame}
 
-\begin{frame}{3.2. Mô hình kênh truyền RF và FSO}
+\begin{frame}{3.2. Mô hình kênh truy cập RF (UAV--User \& HAP--User)}
 
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
-    \begin{block}{Truy cập RF từ UAV đến người dùng}
-        \small
-        Góc ngẩng $\theta$ quyết định xác suất có đường truyền thẳng (LoS).
+    \begin{block}{Xác suất LoS \& suy hao đường truyền}
+        \footnotesize
+        Góc ngẩng $\theta_{i,u} = \arcsin(h_i / d_{i,u})$ quyết định xác suất đường truyền thẳng (LoS):
         \[
             P_{\mathrm{LoS}}(\theta)
             = \frac{1}{1+a\exp[-b(\theta-a)]}
         \]
-
-        Mô hình LoS/NLoS được dùng để tính suy hao và
-        $\mathrm{SNR}_u$. Với $N$ người dùng chia đều băng thông,
-        tốc độ của người dùng $u$ là
-        \[
-            R_u^{\mathrm{RF}}
-            = \frac{B_{\mathrm{RF}}}{N}
-              \log_2(1+\mathrm{SNR}_u).
-        \]
+        với $a = 9{,}61$, $b = 0{,}16$. Suy hao trung bình (dB) ở $f_c = 2\,\mathrm{GHz}$:
+        \begin{align*}
+            PL_{i,u} &= \mathrm{FSPL}(d_{i,u}, f_c) \\
+            &\quad + P_{\mathrm{LoS}}\,\eta_{\mathrm{LoS}} + (1 - P_{\mathrm{LoS}})\,\eta_{\mathrm{NLoS}}
+        \end{align*}
+        với $\eta_{\mathrm{LoS}} = 1\,\mathrm{dB}$, $\eta_{\mathrm{NLoS}} = 20\,\mathrm{dB}$, $\mathrm{FSPL} = 20\log_{10}\!\left(\frac{4\pi f_c d_{i,u}}{c}\right)$.
     \end{block}
 
 \column{0.48\textwidth}
-    \begin{block}{Đường truyền quang FSO từ UAV lên HAP}
-        \small
-        Hệ số truyền qua mây phụ thuộc vào mức suy hao
-        $\alpha_{\mathrm{mây}}$ và chiều dài đoạn tia đi trong mây
-        $d_{\mathrm{mây}}$.
+    \begin{block}{Tỷ số SNR \& tốc độ truy cập RF}
+        \footnotesize
+        Công suất phát $P_{\mathrm{UAV}} = 35\,\mathrm{dBm}$ ($P_{\mathrm{HAP}} = 40\,\mathrm{dBm}$) và tạp âm $N_0 = -80{,}4\,\mathrm{dBm}$:
         \[
-            h_c = \exp(-\alpha_{\mathrm{mây}} d_{\mathrm{mây}})
+            \mathrm{SNR}_{i,u} = 10^{(P_{\mathrm{tx}} - N_0 - PL_{i,u})/10}
         \]
-
-        Gọi $\gamma$ là SNR của liên kết quang. Dung lượng
-        kỳ vọng khi SNR thay đổi do nhiễu loạn và lệch tia là
+        Chia đều băng thông $B_{\mathrm{RF}} = 600\,\mathrm{MHz}$ cho $N = 200$ người dùng:
         \[
-            C_{\mathrm{FSO}}
-            = B_{\mathrm{FSO}}\,
-              \mathbb{E}_{\gamma}\!\left[\log_2(1+\gamma)\right].
+            R_{i,u}^{\mathrm{RF}} = \frac{B_{\mathrm{RF}}}{N}\log_2(1 + \mathrm{SNR}_{i,u})
+        \]
+    \end{block}
+\end{columns}
+
+\vspace{2pt}
+{\footnotesize\color{TextMuted}\textit{Nhận xét:} Di chuyển UAV lại gần cụm người dùng giúp giảm khoảng cách $d_{i,u}$, tăng góc ngẩng $\theta$ và xác suất $P_{\mathrm{LoS}}$, từ đó cải thiện $R_{i,u}^{\mathrm{RF}}$.}
+
+\end{frame}
+
+\begin{frame}{3.3. Mô hình kênh trục quang FSO (UAV--HAP)}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+    \begin{block}{Suy hao mây (Kim) \& nhiễu loạn khí quyển}
+        \footnotesize
+        Tại bước sóng $\lambda = 1{,}55\,\mu\mathrm{m}$, tầm nhìn $V(\mathrm{CLWC})$ xác định hệ số suy hao $\sigma_{\mathrm{dB}}$ qua mô hình Kim:
+        \begin{align*}
+            \sigma_{\mathrm{dB}} &= \frac{3{,}91}{V}\left(\frac{\lambda}{0{,}55\,\mu\mathrm{m}}\right)^{-q} \\
+            h_c &= \exp\!\left(-\sigma_{\mathrm{dB}}\frac{\ln 10}{10^4}L_{\mathrm{m\hat{a}y}}\sec\zeta\right)
+        \end{align*}
+        Nhiễu loạn khí quyển theo mô hình Hufnagel--Valley $C_n^2(h)$ tích phân từ $250\,\mathrm{m}$ lên $20\,\mathrm{km}$ tạo phương sai Rytov $\sigma_R^2$ và độ lệch tia (pointing error) đặc trưng bởi $\sigma_{\mathrm{mod}}, \phi$.
+    \end{block}
+
+\column{0.48\textwidth}
+    \begin{block}{Phân bố SNR quang \& dung lượng FSO}
+        \footnotesize
+        SNR tức thời $\gamma$ tuân theo mật độ xác suất log-normal kết hợp suy hao lệch tia $f_\gamma(\gamma)$:
+        \[
+            f_\gamma(\gamma) \propto \gamma^{\phi^2/2 - 1} \operatorname{erfc}\!\left(\frac{\ln\gamma - \mu_\gamma}{\sqrt{2}\,\sigma_{\mathrm{mod}}}\right)
+        \]
+        Dung lượng đường trục FSO được tính bằng tích phân số trên miền $\gamma \in [0{,}01;\,5]$:
+        \[
+            C_i^{\mathrm{FSO}} = B_{\mathrm{FSO}}\int_{0{,}01}^{5} f_\gamma(\gamma)\log_2(1+\gamma)\,d\gamma
         \]
     \end{block}
 \end{columns}
 
 \medskip
-\small
-Vị trí UAV ảnh hưởng đến cả góc ngẩng của chặng RF và đường đi
-của tia quang qua mây. Vì vậy, một vị trí có tín hiệu RF tốt vẫn
-có thể cho thông lượng thấp nếu dung lượng FSO giảm.
+{\small\color{TextMuted}\textit{Nhận xét:} Mật độ mây $\mathrm{CLWC}$ và góc thiên đỉnh $\zeta$ ảnh hưởng trực tiếp tới $h_c$ và $C_i^{\mathrm{FSO}}$; khi mây dày che đỉnh UAV, đường trục FSO suy giảm mạnh.}
 
 \end{frame}
 
-\begin{frame}{3.3. Mô hình quyết định và kiến trúc D3QN}
+\begin{frame}{3.4. Bài toán MDP, hàm thưởng và kiến trúc D3QN}
 
 \begin{columns}[T,onlytextwidth]
-\column{0.51\textwidth}
-    \small
+\column{0.52\textwidth}
+    \footnotesize
     \begin{itemize}
-        \setlength{\itemsep}{0.55em}
+        \setlength{\itemsep}{0.18em}
 
-        \item \textbf{Quan sát.}
-              Mỗi UAV nhận 142 giá trị gồm 6 tọa độ của 3 UAV,
-              36 ô phân bố người dùng và 100 ô biểu diễn mật độ mây.
+        \item \textbf{Trạng thái $s$ (142 chiều):} 6 tọa độ của 3 UAV, lưới $6{\times}6$ mật độ người dùng (36 ô) và lưới $10{\times}10$ mật độ mây (100 ô).
 
-        \item \textbf{Hành động.}
-              Di chuyển $20\,\mathrm{m}$ theo một trong bốn hướng
-              $+x$, $-x$, $+y$, $-y$ hoặc đứng yên.
+        \item \textbf{Hành động $a$ (5 lựa chọn):} Dịch chuyển $20\,\mathrm{m}$ theo $\{+x, -x, +y, -y\}$ hoặc đứng yên.
 
-        \item \textbf{Phần thưởng.}
-              Kết hợp $70\%$ phần thưởng của UAV và $30\%$ phần thưởng
-              toàn đội. Hàm thưởng xét tốc độ truyền và phạt khi
-              vùng phủ chồng lấn.
+        \item \textbf{Hàm thưởng $r_i = 0{,}3\,r_{\mathrm{global}} + 0{,}7\,r_{\mathrm{local},i}$} ($T = 0{,}6\,\mathrm{Gbps}$):
+        \vspace{-3pt}
+        \begin{align*}
+            r_{\mathrm{global}} &= \sqrt{\frac{\sum_k R_k \sum_k C_k^{\mathrm{FSO}}}{(3T)^2}} - \mathbb{I}(\exists k:\, R_k \le T) \\
+            r_{\mathrm{local},i} &= \sqrt{\frac{R_i}{T}\cdot\frac{C_i^{\mathrm{FSO}}}{T}} - 0{,}5\,n_i - \mathbb{I}(R_i \le T)
+        \end{align*}
+        \vspace{-6pt}
+        với $n_i$ là số UAV chồng lấn vùng phủ.
     \end{itemize}
 
-    \begin{block}{Cập nhật theo Double DQN [5]}
-        \small
-        Khi huấn luyện, mạng chính chọn hành động ở trạng thái
-        kế tiếp, còn mạng đích ước lượng giá trị của hành động đó.
+    \begin{block}{Double DQN [1, 2] \& Huber Loss}
+        \footnotesize
+        $y_t = r_t + \gamma\,Q_{\theta^-}\!\bigl(s_{t+1},\arg\max_a Q_\theta(s_{t+1},a)\bigr)$, tối ưu bằng Smooth L1 (Huber) loss và cắt gradient ($\|\nabla\| \le 10$).
     \end{block}
 
-\column{0.46\textwidth}
+\column{0.45\textwidth}
     \centering
     \resizebox{\linewidth}{!}{%
         \begin{tikzpicture}[font=\small]
@@ -507,8 +545,8 @@ có thể cho thông lượng thấp nếu dung lượng FSO giảm.
     }
 
     \smallskip
-    {\scriptsize Kiến trúc Dueling [6].
-    $\overline{A}(s)$ là lợi thế trung bình của 5 hành động.}
+    {\scriptsize Kiến trúc Dueling [2] tách $V(s)$ và $A(s,a)$;
+    $\overline{A}(s) = \frac{1}{5}\sum_{a'} A(s,a')$.}
 \end{columns}
 
 \end{frame}
@@ -713,9 +751,11 @@ Cần dùng cùng số tập để so sánh khả năng học trong cùng điề
 \section{Kế hoạch dự kiến}
 
 \begin{frame}{7. Kế hoạch triển khai}
+\setbeamerfont{itemize/enumerate body}{size=\large}
+\large
 
 \begin{itemize}
-    \setlength{\itemsep}{25pt}
+    \setlength{\itemsep}{20pt}
 
     \item Huấn luyện D3QN và so sánh với Double DQN
           ở cùng số tập huấn luyện.
@@ -739,12 +779,12 @@ Cần dùng cùng số tập để so sánh khả năng học trong cùng điề
 \begin{frame}{Tài liệu tham khảo}
 \vspace{0.10cm}
 {\footnotesize\raggedright
-\textbf{[1]} Wu, Q., Zeng, Y., \& Zhang, R. (2018). ``Joint Trajectory and Communication Design for Multi-UAV Enabled Wireless Networks.'' \textit{IEEE Transactions on Wireless Communications}, 17(3), 2109--2121.\par\vspace{5pt}
-\textbf{[2]} Alzenad, M., El-Keyi, A., Lagum, F., \& Yanikomeroglu, H. (2017). ``3-D Placement of an Unmanned Aerial Vehicle Base Station (UAV-BS) for Energy-Efficient Maximal Coverage.'' \textit{IEEE Wireless Communications Letters}, 6(4), 434--437.\par\vspace{5pt}
-\textbf{[3]} Wang, Z., \& Farooq, M. (2023). ``Deep Reinforcement Learning Based Placement for Integrated Access Backhauling in UAV-Assisted Wireless Networks.'' \textit{arXiv:2312.14247}.\par\vspace{5pt}
-\textbf{[4]} Mnih, V., et al. (2015). ``Human-level control through deep reinforcement learning.'' \textit{Nature}, 518, 529--533.\par\vspace{5pt}
-\textbf{[5]} Van Hasselt, H., Guez, A., \& Silver, D. (2016). ``Deep Reinforcement Learning with Double Q-learning.'' \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, 30(1).\par\vspace{5pt}
-\textbf{[6]} Wang, Z., Schaul, T., Hessel, M., Hasselt, H., Lanctot, M., \& Freitas, N. (2016). ``Dueling Network Architectures for Deep Reinforcement Learning.'' \textit{ICML}, 1995--2003.\par
+\textbf{[1]} Mnih, V., et al. (2015). ``Human-level control through deep reinforcement learning.'' \textit{Nature}, 518, 529--533.\par\vspace{5pt}
+\textbf{[2]} Wang, Z., \& Farooq, M. (2023). ``Deep Reinforcement Learning Based Placement for Integrated Access Backhauling in UAV-Assisted Wireless Networks.'' \textit{arXiv:2312.14247}.\par\vspace{5pt}
+\textbf{[3]} Lee, J.-H., Park, J., Bennis, M., \& Ko, Y.-C. (2023). ``Integrating LEO Satellites and Multi-UAV Reinforcement Learning for Hybrid FSO/RF Non-Terrestrial Networks.'' \textit{IEEE Transactions on Vehicular Technology}, 72(3), 3647--3662.\par\vspace{5pt}
+\textbf{[4]} Nguyen, T. V., Le, H. D., Mai, V., Swaminathan, R., \& Pham, A. T. (2024). ``Deep Reinforcement Learning for UAV Placement Over Mixed FSO/RF-Based Non-Terrestrial Networks.'' \textit{Proc. IEEE VTS APWCS}, pp. 1--5.\par\vspace{5pt}
+\textbf{[5]} Le, H. D., Nguyen, T. V., Mai, V., \& Pham, A. T. (2024). ``FSO-Based HAP-Assisted Multi-UAV Backhauling Over $\mathcal{F}$ Channels With Imperfect CSI.'' \textit{IEEE Transactions on Vehicular Technology}.\par\vspace{5pt}
+\textbf{[6]} Park, M., Choi, M., \& Chung, J.-M. (2025). ``Cloud Aware Dynamic UAV Operation for 6G FSO Backhaul Network Performance Improvement.'' \textit{IEEE Open Journal of the Communications Society}.\par
 }
 \end{frame}
 

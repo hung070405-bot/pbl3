@@ -7,13 +7,13 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 from PIL import Image
 
-LABELS={'fixed':'Fixed','random':'Random','greedy':'Greedy','dqn':'DQN','double':'Double DQN','no_cloud':'DQN no cloud'}
+LABELS={'fixed':'Fixed','random':'Random','greedy':'Greedy','dqn':'DQN','double':'Double DQN','d3qn':'D3QN','no_cloud':'DQN no cloud','ppo':'Centralized PPO'}
 
 
 def comparison_plot(rows,path):
     plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False})
-    fig,axes=plt.subplots(2,2,figsize=(12,8),layout='constrained')
-    colors=['#94a3b8','#f59e0b','#8b5cf6','#0ea5a4','#2563eb','#ec4899'][:len(rows)]
+    fig,axes=plt.subplots(2,2,figsize=(13,8.5),layout='constrained')
+    colors=['#94a3b8','#f59e0b','#8b5cf6','#0ea5a4','#2563eb','#ec4899','#10b981','#ef4444'][:len(rows)]
     for ax,(key,title) in zip(axes.flat,[('network_gbps','Total network throughput (Gbps)'),('uav_gbps','UAV throughput (Gbps)'),('uav_users','Users associated with UAVs'),('reward_mean','Mean reward per UAV / step')]):
         ax.bar([LABELS.get(r['policy'],r['policy']) for r in rows],[r[key+'_mean'] for r in rows],
                yerr=[r[key+'_std'] for r in rows],capsize=4,color=colors)

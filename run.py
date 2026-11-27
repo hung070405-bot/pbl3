@@ -17,7 +17,7 @@ def main():
     doctor=sub.add_parser('doctor',help='Kiểm tra môi trường')
     test=sub.add_parser('test',help='Chạy kiểm thử chức năng')
     train=sub.add_parser('train',help='Huấn luyện model mới')
-    train.add_argument('--algorithm',choices=['dqn','double','dueling','d3qn'],default='dqn')
+    train.add_argument('--algorithm',choices=['dqn','double','dueling','d3qn','ppo'],default='dqn')
     train.add_argument('--shared-network',action='store_true',help='Chia sẻ trọng số Q giữa các UAV')
     train.add_argument('--episodes',type=int,default=200)
     train.add_argument('--config',default=str(ROOT/'configs'/'default.json'))
@@ -35,17 +35,25 @@ def main():
     evaluate.add_argument('--dueling')
     evaluate.add_argument('--d3qn')
     evaluate.add_argument('--no-cloud-model')
+    evaluate.add_argument('--ppo')
     evaluate.add_argument('--seeds',default='20000,20001,20002,20003,20004')
     evaluate.add_argument('--steps',type=int)
     evaluate.add_argument('--out',default=str(ROOT/'outputs'/'evaluation_new'))
     evaluate.add_argument('--skip-greedy',action='store_true')
+    d3qn_default=ROOT/'models'/'d3qn_1000'/'best' if (ROOT/'models'/'d3qn_1000'/'best'/'metadata.json').is_file() else ROOT/'models'/'d3qn_demo'/'best'
+    ppo_default=ROOT/'models'/'ppo_2d_default'/'best' if (ROOT/'models'/'ppo_2d_default'/'best'/'metadata.json').is_file() else None
+    enh_double_default=ROOT/'models'/'double_enhanced'/'best' if (ROOT/'models'/'double_enhanced'/'best'/'metadata.json').is_file() else None
+    enh_ppo_default=ROOT/'models'/'ppo_3d_enhanced'/'best' if (ROOT/'models'/'ppo_3d_enhanced'/'best'/'metadata.json').is_file() else None
     demo=sub.add_parser('demo',help='Mở giao diện mô phỏng tại localhost')
     demo.add_argument('--port',type=int,default=8765)
     demo.add_argument('--no-browser',action='store_true')
     demo.add_argument('--dqn',default=str(ROOT/'models'/'dqn_demo'/'best'))
     demo.add_argument('--double',default=str(ROOT/'models'/'double_demo'/'best'))
     demo.add_argument('--dueling')
-    demo.add_argument('--d3qn',default=str(ROOT/'models'/'d3qn_demo'/'best'))
+    demo.add_argument('--d3qn',default=str(d3qn_default))
+    demo.add_argument('--ppo',default=str(ppo_default) if ppo_default else None)
+    demo.add_argument('--enhanced-double',default=str(enh_double_default) if enh_double_default else None)
+    demo.add_argument('--enhanced-ppo',default=str(enh_ppo_default) if enh_ppo_default else None)
     args=parser.parse_args()
     if args.command=='doctor':
         import importlib,platform
@@ -82,7 +90,7 @@ def main():
         cfg=Config.load(args.config)
         if args.steps is not None:cfg.steps=args.steps
         cfg.validate();models={}
-        for name,path in [('dqn',args.dqn),('double',args.double),('dueling',args.dueling),('d3qn',args.d3qn),('no_cloud',args.no_cloud_model)]:
+        for name,path in [('dqn',args.dqn),('double',args.double),('dueling',args.dueling),('d3qn',args.d3qn),('no_cloud',args.no_cloud_model),('ppo',args.ppo)]:
             if path:
                 if not (Path(path)/'metadata.json').is_file():raise ValueError(f'Không thấy model {path}. Huấn luyện trước hoặc chỉ đúng thư mục best/latest.')
                 models[name]=path
@@ -92,7 +100,11 @@ def main():
         print('Đã lưu bảng CSV, biểu đồ, GIF và manifest tại:',args.out)
     elif args.command=='demo':
         from ntn.server import serve
-        serve(ROOT,args.port,args.no_browser,{'dqn':args.dqn,'double':args.double,'dueling':args.dueling,'d3qn':args.d3qn})
+        serve(
+            ROOT,args.port,args.no_browser,
+            {'dqn':args.dqn,'double':args.double,'dueling':args.dueling,'d3qn':args.d3qn,'ppo':args.ppo},
+            {'double':args.enhanced_double,'ppo':args.enhanced_ppo},
+        )
 
 
 if __name__=='__main__':

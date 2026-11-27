@@ -133,3 +133,12 @@ class Agent:
         a.steps = meta['environment_steps']
         a.updates = meta['gradient_updates']
         return a, meta
+
+
+def load_any_agent(folder, backend='numpy', device='cpu'):
+    p = Path(folder)
+    meta = json.loads((p / 'metadata.json').read_text(encoding='utf-8'))
+    if meta.get('algorithm') == 'ppo' or meta.get('format_version') == 2:
+        from .ppo import CentralizedPPOAgent
+        return CentralizedPPOAgent.load(p, backend=backend, device=device)
+    return Agent.load(p, backend=backend, device=device)

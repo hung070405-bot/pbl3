@@ -34,6 +34,15 @@ class Config:
     epsilon_decay_steps: int = 15000
     fso_samples: int = 200
     seed: int = 42
+    use_sinr: bool = False
+    interference_factor: float = 1.0
+    smooth_overlap: bool = False
+    energy_penalty: float = 0.0
+    enable_3d: bool = False
+    uav_alt_min_m: float = 150.0
+    uav_alt_max_m: float = 400.0
+    move_z_m: float = 15.0
+    fault_prob: float = 0.0
 
     def validate(self):
         if self.uavs != 3:
@@ -44,6 +53,10 @@ class Config:
             raise ValueError("Tỉ lệ di động / khoảng CLWC không hợp lệ.")
         if self.hap_altitude_m <= self.uav_altitude_m or self.move_m <= 0:
             raise ValueError("Độ cao hoặc bước di chuyển không hợp lệ.")
+        if not (0 < self.uav_alt_min_m <= self.uav_altitude_m <= self.uav_alt_max_m < self.hap_altitude_m):
+            raise ValueError("Khoảng độ cao UAV 3D không hợp lệ.")
+        if self.move_z_m <= 0 or self.interference_factor < 0 or self.energy_penalty < 0 or not 0 <= self.fault_prob <= 1:
+            raise ValueError("Tham số môi trường nâng cấp (move_z_m / interference / energy_penalty / fault_prob) không hợp lệ.")
         if min(self.cloud_grid,self.user_grid,self.batch_size,self.train_every,self.target_every,self.fso_samples) < 1:
             raise ValueError("Kích thước lưới và tham số huấn luyện phải dương.")
         if self.replay_size < self.batch_size or self.fso_samples < 2:
