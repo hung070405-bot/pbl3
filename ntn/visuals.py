@@ -30,26 +30,31 @@ def training_plot(csv_path,path):
     axes[0].plot(ep,ret,color='#14b8a6',alpha=.35,label='Raw')
     n=min(10,len(ret));axes[0].plot(ep[n-1:],np.convolve(ret,np.ones(n)/n,'valid'),color='#0f766e',label=f'Mean {n}')
     axes[0].set_title('Episode return');axes[0].legend()
-    axes[1].plot(ep,[float(r['epsilon']) for r in rows],color='#2563eb');axes[1].set_title('Exploration epsilon')
+    is_ppo = 'ppo' in str(path).lower() or 'ppo' in str(csv_path).lower()
+    axes[1].plot(ep,[float(r['epsilon']) for r in rows],color='#2563eb')
+    axes[1].set_title('Action std' if is_ppo else 'Exploration epsilon')
     loss=[(int(r['episode']),float(r['loss'])) for r in rows if r['loss']]
     if loss:axes[2].plot(*zip(*loss),color='#8b5cf6')
-    axes[2].set_title('Huber loss')
+    axes[2].set_title('PPO loss' if is_ppo else 'Huber loss')
     for ax in axes:ax.set_xlabel('Episode');ax.grid(alpha=.2)
     fig.savefig(path,dpi=160);plt.close(fig)
 
 
 def export_gif(cfg,frames,path,max_frames=30):
-    images=[];colors=['#0d9488','#2563eb','#e11d48']
+    images=[];colors=['#0d9488','#2563eb','#e11d48','#d97706','#0e7490']
     for i in np.unique(np.linspace(0,len(frames)-1,min(max_frames,len(frames)),dtype=int)):
         frame=frames[i];fig,ax=plt.subplots(figsize=(6,5),layout='constrained')
         ax.imshow(frame['cloud'],origin='lower',extent=[0,cfg.area_m,0,cfg.area_m],cmap='Blues',vmin=.5,vmax=7.5,alpha=.6)
         users=np.asarray(frame['users']);uavs=np.asarray(frame['uavs']);assigned=np.asarray(frame['assigned'])
-        ax.scatter(users[:,0],users[:,1],s=8,c=['#64748b' if a<0 else colors[a] for a in assigned],alpha=.65)
+        ax.scatter(users[:,0],users[:,1],s=8,c=['#64748b' if a<0 else colors[a%len(colors)] for a in assigned],alpha=.65)
+        radii=frame.get('uav_radii')
         for j,(x,y) in enumerate(uavs):
-            ax.add_patch(Circle((x,y),cfg.radius_m,fill=False,color=colors[j],lw=1.4))
-            trail=np.asarray([f['uavs'][j] for f in frames[:i+1]])
-            ax.plot(trail[:,0],trail[:,1],c=colors[j],lw=1.5)
-            ax.scatter(x,y,c=colors[j],marker='^',s=100);ax.text(x+20,y+20,f'UAV {j+1}')
+            c_u=colors[j%len(colors)]
+            rad_j=float(radii[j]) if radii is not None and j<len(radii) else cfg.radius_m
+            ax.add_patch(Circle((x,y),rad_j,fill=False,color=c_u,lw=1.4))
+            trail=np.asarray([f['uavs'][j] for f in frames[:i+1] if j<len(f['uavs'])])
+            ax.plot(trail[:,0],trail[:,1],c=c_u,lw=1.5)
+            ax.scatter(x,y,c=c_u,marker='^',s=100);ax.text(x+20,y+20,f'UAV {j+1}')
         ax.scatter(cfg.area_m/2,cfg.area_m/2,c='#0f172a',marker='*',s=130,label='HAP ground projection')
         ax.set(xlim=(0,cfg.area_m),ylim=(0,cfg.area_m),xlabel='x (m)',ylabel='y (m)',aspect='equal')
         ax.set_title(f"Step {frame['t']} | UAV: {frame['uav_gbps']:.2f} Gbps | users: {frame['uav_users']}")

@@ -1,7 +1,7 @@
 {
   "purpose": "training",
-  "completed_episodes": 500,
-  "requested_episodes": 500,
+  "completed_episodes": 250,
+  "requested_episodes": 250,
   "training_seed_start": 142,
   "validation_seeds": [
     10000,
@@ -10,14 +10,14 @@
     10003,
     10004
   ],
-  "started_utc": "2026-11-25T15:38:11.824940+00:00",
+  "started_utc": "2026-12-06T12:08:57.599584+00:00",
   "status": "complete",
-  "elapsed_s": 416.52019180000207,
+  "elapsed_s": 174.0751057999878,
   "format_version": 1,
   "algorithm": "double",
   "observe_cloud": true,
   "dueling": false,
-  "shared_network": true,
+  "shared_network": false,
   "config": {
     "area_m": 1500.0,
     "uavs": 3,
@@ -35,7 +35,7 @@
     "user_grid": 6,
     "rate_threshold_bps": 600000000.0,
     "reward_global_weight": 0.3,
-    "overlap_penalty": 1.0,
+    "overlap_penalty": 2.0,
     "gamma": 0.99,
     "learning_rate": 0.0003,
     "batch_size": 64,
@@ -59,7 +59,13 @@
     "uav_alt_min_m": 150.0,
     "uav_alt_max_m": 400.0,
     "move_z_m": 15.0,
-    "fault_prob": 0.15
+    "fault_prob": 0.15,
+    "enable_relay": false,
+    "relay_range_m": 950.0,
+    "relay_capacity_bps": 1800000000.0,
+    "realistic_channel": true,
+    "beamwidth_deg": 70.0,
+    "noise_figure_db": 9.0
   },
   "dims": [
     142,
@@ -67,8 +73,8 @@
     64,
     5
   ],
-  "environment_steps": 60000,
-  "gradient_updates": 14937,
+  "environment_steps": 30000,
+  "gradient_updates": 7437,
   "backend": "numpy",
   "device": "cpu"
 }

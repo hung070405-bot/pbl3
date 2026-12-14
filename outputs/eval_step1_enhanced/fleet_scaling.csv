@@ -1,0 +1,5 @@
+uavs,network_gbps_mean,network_gbps_std,uav_gbps_mean,uav_gbps_std,backhaul_gbps_mean,backhaul_gbps_std,uav_users_mean,uav_users_std,overlap_pairs_mean,overlap_pairs_std,ee_mbpj_mean,ee_mbpj_std,reward_mean_mean,reward_mean_std,uav_outage_pct_mean,uav_outage_pct_std,prolonged_user_outage_pct_mean,prolonged_user_outage_pct_std
+2,3.8538,0.1954,1.5837,0.3677,1.9929,0.453,46.9683,12.1985,0.6375,0.3812,5.6957,1.3684,0.9637,0.5043,34.1667,19.1767,99.8,0.3496
+3,4.0673,0.233,2.1441,0.4571,3.0048,0.6872,70.3508,15.2137,1.6342,0.432,5.1631,1.1696,0.802,0.4893,37.25,18.6254,97.85,2.6983
+4,4.136,0.3139,2.4145,0.6466,3.8905,0.8424,83.9483,22.479,3.1742,0.3646,4.3784,1.1885,0.4272,0.5044,47.7917,21.5717,95.85,3.575
+5,4.1928,0.2232,2.6269,0.4668,4.7443,1.0866,94.4417,16.4575,4.7467,0.4474,3.8282,0.6774,0.1397,0.3211,59.25,16.0843,93.45,3.919

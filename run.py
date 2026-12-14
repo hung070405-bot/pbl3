@@ -17,7 +17,7 @@ def main():
     doctor=sub.add_parser('doctor',help='Kiểm tra môi trường')
     test=sub.add_parser('test',help='Chạy kiểm thử chức năng')
     train=sub.add_parser('train',help='Huấn luyện model mới')
-    train.add_argument('--algorithm',choices=['dqn','double','dueling','d3qn','ppo'],default='dqn')
+    train.add_argument('--algorithm',choices=['dqn','double','dueling','d3qn','ppo','ppo_flex'],default='dqn')
     train.add_argument('--shared-network',action='store_true',help='Chia sẻ trọng số Q giữa các UAV')
     train.add_argument('--episodes',type=int,default=200)
     train.add_argument('--config',default=str(ROOT/'configs'/'default.json'))
@@ -43,7 +43,17 @@ def main():
     d3qn_default=ROOT/'models'/'d3qn_1000'/'best' if (ROOT/'models'/'d3qn_1000'/'best'/'metadata.json').is_file() else ROOT/'models'/'d3qn_demo'/'best'
     ppo_default=ROOT/'models'/'ppo_2d_default'/'best' if (ROOT/'models'/'ppo_2d_default'/'best'/'metadata.json').is_file() else None
     enh_double_default=ROOT/'models'/'double_enhanced'/'best' if (ROOT/'models'/'double_enhanced'/'best'/'metadata.json').is_file() else None
+    enh_d3qn_default=ROOT/'models'/'d3qn_3d_enhanced'/'best' if (ROOT/'models'/'d3qn_3d_enhanced'/'best'/'metadata.json').is_file() else None
     enh_ppo_default=ROOT/'models'/'ppo_3d_enhanced'/'best' if (ROOT/'models'/'ppo_3d_enhanced'/'best'/'metadata.json').is_file() else None
+    if (ROOT/'models'/'ppo_3d_flex_300'/'best'/'metadata.json').is_file():
+        enh_ppo_flex_default=ROOT/'models'/'ppo_3d_flex_300'/'best'
+    elif (ROOT/'models'/'ppo_3d_flex'/'best'/'metadata.json').is_file():
+        enh_ppo_flex_default=ROOT/'models'/'ppo_3d_flex'/'best'
+    else:
+        enh_ppo_flex_default=None
+    def _v2_path(name):
+        p=ROOT/'models_v2'/name/'best'
+        return str(p) if (p/'metadata.json').is_file() else None
     demo=sub.add_parser('demo',help='Mở giao diện mô phỏng tại localhost')
     demo.add_argument('--port',type=int,default=8765)
     demo.add_argument('--no-browser',action='store_true')
@@ -53,7 +63,14 @@ def main():
     demo.add_argument('--d3qn',default=str(d3qn_default))
     demo.add_argument('--ppo',default=str(ppo_default) if ppo_default else None)
     demo.add_argument('--enhanced-double',default=str(enh_double_default) if enh_double_default else None)
+    demo.add_argument('--enhanced-d3qn',default=str(enh_d3qn_default) if enh_d3qn_default else None)
     demo.add_argument('--enhanced-ppo',default=str(enh_ppo_default) if enh_ppo_default else None)
+    demo.add_argument('--enhanced-ppo-flex',default=str(enh_ppo_flex_default) if enh_ppo_flex_default else None)
+    demo.add_argument('--v2-d3qn',default=_v2_path('d3qn_3d'))
+    demo.add_argument('--v2-qmix',default=_v2_path('qmix_3d'))
+    demo.add_argument('--v2-maddpg',default=_v2_path('maddpg_3d'))
+    demo.add_argument('--v2-mappo',default=_v2_path('mappo_3d'))
+    demo.add_argument('--v2-flex-mappo',default=_v2_path('flex_mappo'))
     args=parser.parse_args()
     if args.command=='doctor':
         import importlib,platform
@@ -103,7 +120,8 @@ def main():
         serve(
             ROOT,args.port,args.no_browser,
             {'dqn':args.dqn,'double':args.double,'dueling':args.dueling,'d3qn':args.d3qn,'ppo':args.ppo},
-            {'double':args.enhanced_double,'ppo':args.enhanced_ppo},
+            {'double':args.enhanced_double,'d3qn':args.enhanced_d3qn,'ppo':args.enhanced_ppo,'ppo_flex':args.enhanced_ppo_flex},
+            {'d3qn_3d':args.v2_d3qn,'qmix_3d':args.v2_qmix,'maddpg_3d':args.v2_maddpg,'mappo_3d':args.v2_mappo,'flex_mappo':args.v2_flex_mappo},
         )
 
 

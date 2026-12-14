@@ -28,13 +28,13 @@
 }
 
 % =========================
-% PALETTE RIÊNG CHO NTN-DRL (Sạch, hiện đại, không sặc sỡ)
+% PALETTE RIÊNG CHO NTN-MARL
 % =========================
-\definecolor{SlateBlue}{HTML}{1B365D}   % Tiêu đề, chữ chính
-\definecolor{CyanDeep}{HTML}{0B7285}    % Nhấn RF / điểm chính
-\definecolor{AmberDeep}{HTML}{B45309}   % Nhấn FSO / cảnh báo mây
-\definecolor{GreenDeep}{HTML}{1E6F5C}   % Kết quả đạt được
-\definecolor{Crimson}{HTML}{A62639}     % Hạn chế / nghẽn cổ chai
+\definecolor{SlateBlue}{HTML}{1B365D}
+\definecolor{CyanDeep}{HTML}{0B7285}
+\definecolor{AmberDeep}{HTML}{B45309}
+\definecolor{GreenDeep}{HTML}{1E6F5C}
+\definecolor{Crimson}{HTML}{A62639}
 
 \definecolor{TextBody}{HTML}{2B3A4A}
 \definecolor{TextMuted}{HTML}{5C6B7A}
@@ -45,14 +45,15 @@
 \definecolor{BorderGray}{HTML}{CBD5E1}
 
 % =========================
-% THEME & TYPOGRAPHY
+% THEME & TYPOGRAPHY (ĐỒNG NHẤT TOÀN BÀI)
 % =========================
 \usetheme{default}
 \setbeamertemplate{navigation symbols}{}
+\linespread{1.15}
 
 \setbeamerfont{normal text}{size=\small}
 \setbeamerfont{itemize/enumerate body}{size=\footnotesize}
-\setbeamerfont{itemize/enumerate subbody}{size=\scriptsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\footnotesize}
 \setbeamerfont{frametitle}{size=\large, series=\bfseries}
 \setbeamerfont{block title}{size=\small, series=\bfseries}
 
@@ -61,9 +62,6 @@
 \setbeamercolor{alerted text}{fg=Crimson}
 \setbeamercolor{frametitle}{fg=SlateBlue, bg=white}
 
-% =========================
-% FRAMETITLE — NHÃN MỤC + GẠCH CHÂN TINH TẾ
-% =========================
 \setbeamertemplate{frametitle}{
     \nointerlineskip
     \vspace{0.08cm}
@@ -77,12 +75,10 @@
     \vspace{0.02cm}
 }
 
-% Dấu đầu dòng gọn
 \setbeamertemplate{itemize item}{\color{CyanDeep}\scriptsize$\blacktriangleright$}
 \setbeamertemplate{itemize subitem}{\color{TextMuted}\scriptsize$\circ$}
-\setbeamertemplate{itemize/enumerate body begin}{\raggedright\setlength{\itemsep}{3pt}}
+\setbeamertemplate{itemize/enumerate body begin}{\raggedright\setlength{\itemsep}{3.5pt}}
 
-% Block colors nhẹ, chữ rõ
 \setbeamercolor{block title}{fg=white, bg=SlateBlue}
 \setbeamercolor{block body}{fg=TextBody, bg=SoftBg}
 \setbeamercolor{block title example}{fg=white, bg=GreenDeep}
@@ -90,13 +86,12 @@
 \setbeamercolor{block title alerted}{fg=white, bg=AmberDeep}
 \setbeamercolor{block body alerted}{fg=TextBody, bg=SoftAmber}
 
-% Footline mảnh có đường phân cách
 \setbeamertemplate{footline}{
     \leavevmode
     \begin{beamercolorbox}[wd=\paperwidth, ht=0.36cm, dp=0.12cm, leftskip=0.45cm, rightskip=0.45cm]{}
         {\color{BorderGray}\rule{\dimexpr\paperwidth-0.9cm\relax}{0.4pt}}\par
         \vspace{0.03cm}
-        {\scriptsize\color{TextMuted}PBL3 -- Nhóm 7 \textbar\ Tối ưu vị trí UAV nâng cao thông lượng mạng NTN bằng DRL}
+        {\scriptsize\color{TextMuted}PBL3 -- Nhóm 7 \textbar\ MADRL tối ưu vị trí 3D đội bay UAV trong mạng NTN FSO/RF}
         \hfill
         {\scriptsize\bfseries\color{SlateBlue}\insertframenumber/\inserttotalframenumber}
     \end{beamercolorbox}
@@ -120,18 +115,18 @@
   \end{tikzpicture}%
 }
 
-\newcommand{\Lead}[1]{{\footnotesize\color{TextMuted}#1\par}\vspace{0.12cm}}
-\newcommand{\SrcNote}[1]{{\scriptsize\color{TextMuted}\textit{#1}}}
+\newcommand{\Lead}[1]{{\footnotesize\color{TextMuted}#1\par}\vspace{0.10cm}}
+\newcommand{\SrcNote}[1]{{\scriptsize\color{TextMuted}\textit{#1}\par}}
 
 \newcommand{\MetricCard}[4]{%
   \begin{tikzpicture}[baseline=(c.center)]
     \node[fill=SoftBg, draw=BorderGray, rounded corners=4pt,
-          minimum width=3.65cm, minimum height=1.62cm, inner sep=6pt, align=left] (c) {
-      \begin{minipage}[c][1.35cm][c]{3.32cm}
-        \raggedright
-        {\tiny\bfseries\color{TextMuted}#1}\\[3pt]
-        {\large\bfseries\color{#4}#2}\\[3pt]
-        {\scriptsize\color{TextBody}#3}
+          minimum width=3.80cm, minimum height=1.86cm, inner sep=5pt, align=left] (c) {
+      \begin{minipage}{3.48cm}
+        \raggedright\linespread{1.04}\selectfont
+        {\tiny\bfseries\color{TextMuted}#1\par}\vspace{2pt}
+        {\large\bfseries\color{#4}#2\par}\vspace{2pt}
+        {\scriptsize\color{TextBody}#3\par}
       \end{minipage}
     };
     \fill[#4, rounded corners=1pt] ([xshift=0.5pt,yshift=-3pt]c.north west) rectangle ([xshift=3.2pt,yshift=3pt]c.south west);
@@ -140,54 +135,54 @@
 
 \tikzset{
     ntnarrow/.style={->, >=Stealth, line width=0.95pt, draw=CyanDeep},
-    fsoarrow/.style={<->, >=Stealth, line width=1pt, dashed, draw=AmberDeep},
-    rfarrow/.style={<->, >=Stealth, line width=0.95pt, dotted, draw=CyanDeep},
     layerbox/.style={rounded corners=4pt, line width=0.85pt, align=center, inner sep=4pt}
 }
 
 % =========================
 % THÔNG TIN ĐỀ TÀI
 % =========================
-\title{Tối ưu hóa vị trí UAV nhằm nâng cao thông lượng và hiệu quả phục vụ trong mạng phi mặt đất bằng Học tăng cường sâu}
+\title{Ứng dụng học tăng cường sâu đa tác tử để tối ưu vị trí 3D đội bay UAV trong mạng phi mặt đất FSO/RF có chuyển tiếp UAV--UAV}
 \date{Đà Nẵng, 2026}
 
 % =========================
 % TRANG BÌA RIÊNG
 % =========================
 \setbeamertemplate{title page}{
-    \vspace{0.15cm}
+    \vspace{0.12cm}
     \begin{columns}[c,onlytextwidth]
         \column{0.14\textwidth}
             \centering
-            \includegraphics[height=1.25cm]{figures/logo_bkdn.png}
+            \includegraphics[height=1.22cm]{logo_bkdn.png}
         \column{0.72\textwidth}
             \centering
-            {\small\bfseries\color{SlateBlue}TRƯỜNG ĐẠI HỌC BÁCH KHOA - ĐẠI HỌC ĐÀ NẴNG}\\[2pt]
+            {\small\bfseries\color{SlateBlue}TRƯỜNG ĐẠI HỌC BÁCH KHOA -- ĐẠI HỌC ĐÀ NẴNG}\\[2pt]
             {\footnotesize\bfseries\color{CyanDeep}KHOA ĐIỆN TỬ VÀ TRÍ TUỆ NHÂN TẠO}\\[2pt]
-            {\scriptsize\color{TextMuted}Báo cáo tiến độ PBL3}
+            {\scriptsize\color{TextMuted}Báo cáo tiến độ đồ án PBL3 -- Phiên bản hoàn thiện v2.0}
         \column{0.14\textwidth}
             \centering
-            \includegraphics[height=1.25cm]{figures/logo_khoa.png}
+            \includegraphics[height=1.22cm]{logo_khoa.png}
     \end{columns}
 
-    \vspace{0.32cm}
+    \vspace{0.24cm}
     \begin{center}
         \begin{tikzpicture}
             \node[fill=SoftBg, draw=BorderGray, rounded corners=6pt,
-                  minimum width=0.90\paperwidth, minimum height=2.05cm, inner sep=12pt] (tbox) {
-                \begin{minipage}{0.84\paperwidth}
+                  minimum width=0.92\paperwidth, minimum height=2.22cm, inner sep=10pt] (tbox) {
+                \begin{minipage}{0.86\paperwidth}
                     \centering
-                    \fontsize{14}{21}\selectfont\bfseries\color{SlateBlue}%
-                    Tối ưu hóa vị trí UAV nhằm nâng cao thông lượng\\
-                    và hiệu quả phục vụ trong mạng phi mặt đất\\
-                    bằng Học tăng cường sâu\par
+                    {\fontsize{12.5}{16.5}\selectfont\bfseries\color{SlateBlue}%
+                    Ứng dụng học tăng cường sâu đa tác tử để tối ưu vị trí 3D\\
+                    đội bay UAV trong mạng phi mặt đất FSO/RF có chuyển tiếp UAV--UAV\par}\vspace{4pt}
+                    {\scriptsize\color{TextMuted}\textit{Multi-Agent Deep Reinforcement Learning for 3D UAV Fleet Placement in Mixed FSO/RF Non-Terrestrial Networks with Inter-UAV Relaying}\par}\vspace{4pt}
+                    {\scriptsize\color{CyanDeep}
+                    5G NR 3,5 GHz \textbar\ Mây Stratus \& Pointing Error Relay \textbar\ Năng lượng Zeng 2019 \textbar\ MAPPO, QMIX, MADDPG, D3QN}
                 \end{minipage}
             };
             \fill[CyanDeep, rounded corners=2pt] ([xshift=0.5pt]tbox.north west) rectangle ([xshift=5pt]tbox.south west);
         \end{tikzpicture}
     \end{center}
 
-    \vspace{0.28cm}
+    \vspace{0.20cm}
     \begin{columns}[T,onlytextwidth]
         \column{0.44\textwidth}
             \hspace{0.55cm}
@@ -197,7 +192,7 @@
                 {\footnotesize\color{TextMuted}Khoa Điện tử và Trí tuệ nhân tạo}
             \end{minipage}
         \column{0.54\textwidth}
-            {\scriptsize\bfseries\color{CyanDeep}SINH VIÊN THỰC HIỆN - NHÓM 7}\\[3pt]
+            {\scriptsize\bfseries\color{CyanDeep}SINH VIÊN THỰC HIỆN -- NHÓM 7}\\[3pt]
             {\small\color{TextBody}
             \begin{tabular}{@{}l@{\hspace{0.8cm}}r@{}}
                 \textbf{Lê Nguyễn Trường Giang} & \texttt{106230009} \\[2pt]
@@ -206,13 +201,12 @@
             \end{tabular}}
     \end{columns}
 
-    \vspace{0.35cm}
+    \vspace{0.26cm}
     \begin{center}
         {\footnotesize\color{TextMuted}\insertdate}
     \end{center}
 }
 
-% Mục lục gọn cho 7 phần
 \setbeamercolor{section in toc}{fg=SlateBlue}
 \setbeamerfont{section in toc}{size=\small}
 \setbeamertemplate{section in toc}[sections numbered]
@@ -228,10 +222,10 @@
 \end{frame}
 
 % ==================================================
-% SLIDE 2: MỤC LỤC
+% SLIDE 2: NỘI DUNG BÁO CÁO
 % ==================================================
 \begin{frame}{Nội dung báo cáo}
-    \tableofcontents[hideallsubsections]
+\tableofcontents[hideallsubsections]
 \end{frame}
 
 % ==================================================
@@ -239,381 +233,447 @@
 % ==================================================
 \section{Giới thiệu và mục tiêu}
 
-\begin{frame}{1.1. Bối cảnh mạng NTN và bài toán đặt ra}
-\Lead{UAV làm trạm gốc bay linh hoạt trong kiến trúc 6G NTN, nhưng bị ràng buộc bởi đường truyền quang FSO và pin bay.}
+\begin{frame}{1.1. Bối cảnh mạng phi mặt đất (NTN) \& Bài toán điều phối 3D}
+\Lead{Trạm phát sóng trên không (HAP + đội bay 2--5 UAV) phục hồi kết nối khi hạ tầng mặt đất gián đoạn.}
 
-\begin{columns}[T,onlytextwidth]
-\column{0.53\textwidth}
+\begin{columns}[c,onlytextwidth]
+\column{0.50\textwidth}
     \centering
     \roundedimage[5pt]{width=\linewidth}{NTN.JPG}\\[3pt]
-    \SrcNote{Kiến trúc mạng phi mặt đất}
+    \SrcNote{Kiến trúc hai tầng HAP--UAV--User trong mạng NTN FSO/RF}
 
-\column{0.44\textwidth}
-    \setbeamerfont{itemize/enumerate body}{size=\footnotesize}
-    \begin{itemize}
-        \setlength{\itemsep}{2pt}
-        \item \textbf{Phủ sóng linh hoạt:} 3 UAV bay ở $250\,\text{m}$ hỗ trợ 200 user trên vùng $1500 \times 1500\,\text{m}$.
-        \item \textbf{Điểm nghẽn FSO:} Liên kết laser lên HAP ($20\,\text{km}$) suy hao mạnh khi gặp mây dày (CLWC).
-        \item \textbf{Hạn chế cổ điển:} Giải thuật tối ưu lồi/tham lam tính chậm, khó phản ứng kịp thời gian thực.
+\column{0.47\textwidth}
+    \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Cứu hộ thiên tai (SOS):} Ưu tiên OFDMA cho 12--15\% điểm SOS; tự bù phủ khi UAV hỏng hoặc cạn pin.
+        \item \textbf{Biển đảo phân tán:} Chuyển tiếp ngang \textbf{UAV--UAV Relay} dưới tầng mây giảm nghẽn backhaul FSO.
+        \item \textbf{Đô thị 3D:} Cắt tia hình học \textbf{Ray--AABB} vượt tòa nhà và tự né nhiễu đồng kênh \textbf{SINR}.
     \end{itemize}
-    \begin{alertblock}{Bài toán tối ưu đặt ra}
-    {\footnotesize Tìm vị trí 2D $\{\mathbf{q}_i(t)\}_{i=1}^3$ theo bước $t$ để \textbf{tối đa hóa tổng thông lượng} $\sum_i R_i(t)$, thỏa mãn ràng buộc dung lượng trục $C_i^{\mathrm{FSO}}(t)$, bán kính phủ $250\,\text{m}$ và tránh chồng lấn.}
+    \vspace{5pt}
+    \begin{alertblock}{Bài toán cốt lõi}
+    {\footnotesize Tối ưu vị trí 3D đội bay UAV để đồng thời tăng \textbf{thông lượng mạng}, \textbf{tỷ lệ user đạt QoS $\ge 5\,\mathrm{Mbps}$}, giảm \textbf{chuỗi gián đoạn} và tiết kiệm \textbf{năng lượng}.}
     \end{alertblock}
 \end{columns}
 \end{frame}
 
-\begin{frame}{1.2. Mục tiêu nghiên cứu và chỉ số đánh giá}
-\setbeamerfont{itemize/enumerate body}{size=\large}
-\large
-    \begin{itemize}
-        \setlength{\itemsep}{14pt}
+\begin{frame}{1.2. Mục tiêu nghiên cứu \& Kết quả nổi bật (v2.0, 10 seeds)}
+\Lead{So sánh công bằng 5 thuật toán DRL/MARL (cùng 60.000 bước train) và 3 đường cơ sở trên cùng môi trường 3D.}
 
-        \item Xây dựng mô phỏng mạng NTN gồm người dùng mặt đất, UAV và
-        trạm HAP. Người dùng kết nối với UAV qua RF, còn UAV kết nối với
-        HAP qua đường truyền quang FSO.
+\begin{columns}[c,onlytextwidth]
+\column{0.62\textwidth}
+    \MetricCard{THÔNG LƯỢNG MẠNG}{1,520 / 2,073 G}{MAPPO 3D: \textbf{1,520G} Chuẩn\\ \textbf{2,073G} Đô thị ($+5{,}1\%$ D3QN)}{CyanDeep}\hspace{0.12cm}%
+    \MetricCard{HIỆU QUẢ NĂNG LƯỢNG}{+27,1\% EE}{MAPPO \textbf{3,06} vs \textbf{2,41\,M/J}\\($p{=}0{,}0019$); Đô thị \textbf{4,03\,M/J}}{GreenDeep}\\[0.18cm]
+    \MetricCard{PHỤC VỤ SOS \& RELAY}{83,5\% QoS}{Đô thị \textbf{83,5\%} (P95 $22{,}4$B)\\SOS \textbf{75,9\%}; Relay \textbf{+25$\to$30\%}}{AmberDeep}\hspace{0.12cm}%
+    \MetricCard{LINH HOẠT 2--5 UAV}{Flex-MAPPO}{1 model 2--5 UAV (SOS $2{,}45\mathrm{G}$)\\4 UAV \textbf{54,7\%}; EE $4{,}13$ sau lỗi}{SlateBlue}
 
-        \item Áp dụng DRL để điều chỉnh vị trí
-        của UAV trên mặt phẳng ngang khi người dùng di chuyển và
-        mây làm suy hao đường truyền FSO.
-
-        \item So sánh DRL với hai phương án đối chứng:
-        giữ UAV ở vị trí cố định và điều chỉnh vị trí theo Greedy.
+\column{0.35\textwidth}
+    \begin{block}{Chuẩn hóa v2.0}
+    \footnotesize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{5G NR n78:} $3{,}5\,\mathrm{GHz}$ / $100\,\mathrm{MHz}$, OFDMA có trọng số SOS.
+        \item \textbf{Vật lý thực tế:} Mây Stratus $50\text{--}300\,\mathrm{mg/m}^3$, vận tốc $v_z\le 5\,\mathrm{m/s}$, pin Zeng 2019.
+        \item \textbf{Kiểm định chặt:} 10 seeds (\texttt{30000--30009}), t-test, Wilcoxon, \textbf{47 unit tests} (\texttt{OK}).
     \end{itemize}
-
-    \medskip
-    \textbf{Chỉ số đánh giá} gồm thông lượng mạng, hiệu quả năng lượng
-    và thời gian ra quyết định ở mỗi bước mô phỏng.
+    \end{block}
+\end{columns}
 \end{frame}
 
 % ==================================================
-% MỤC 2: TỔNG QUAN TÀI LIỆU (RELATED WORK)
+% MỤC 2: NGHIÊN CỨU LIÊN QUAN
 % ==================================================
-\section{Related Work}
+\section{Nghiên cứu liên quan}
 
-\begin{frame}{2. Nghiên cứu liên quan và hướng đề xuất}
+\begin{frame}{2. Nghiên cứu liên quan \& Đóng góp của đề tài}
+\Lead{Kế thừa mô hình kênh HAP--UAV FSO/RF [3, 9] và mở rộng sang tối ưu 3D đa tác tử công bằng.}
 
 \begin{table}
     \centering
-    \normalsize
-    \renewcommand{\arraystretch}{1.22}
-    \begin{tabular}{@{}p{0.31\linewidth} p{0.65\linewidth}@{}}
+    {\linespread{1.05}\footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}p{0.26\linewidth} p{0.39\linewidth} p{0.29\linewidth}@{}}
         \toprule
-        \textbf{Công trình} & \textbf{Bài toán nghiên cứu} \\
+        \textbf{Công trình} & \textbf{Hướng tiếp cận} & \textbf{Giới hạn còn bỏ ngỏ} \\
         \midrule
-        Wang và Farooq (2023)~[2] &
-        Dùng D3QN điều chỉnh vị trí UAV, xét đồng thời chặng truy cập
-        và chặng trục về trạm gốc mặt đất. \\
-
-        Nguyen và cộng sự (2024)~[4] &
-        Ứng dụng DRL tối ưu vị trí UAV trong mạng phi mặt đất hỗn hợp
-        FSO/RF đa chặng. \\
-
-        Park và cộng sự (2025)~[6] &
-        Điều khiển UAV động có nhận thức mây nhằm nâng cao hiệu năng
-        đường trục FSO cho mạng 6G. \\
+        Wang \& Farooq (2023)~[1] &
+        D3QN 2D định vị 3 UAV (IAB) &
+        Chưa xét bay 3D, SINR, Relay, năng lượng \\
+        Guan et al. (2024)~[2] &
+        MAPPO cứu hộ khẩn cấp RF/FSO &
+        Chưa xét mây Stratus, vật cản 3D, thả UAV \\
+        Le et al. (2024)~[3]; Huu et al. (2025)~[9] &
+        Multi-UAV FSO/RF trên kênh $\mathcal{F}$ &
+        Chưa có Relay ngang, OFDMA SOS \& pin Zeng \\
+        \rowcolor{SoftCyan}
+        \textbf{Đề xuất Nhóm 7 (v2.0)} &
+        \textbf{CTDE MARL (MAPPO, QMIX, MADDPG, D3QN, Flex) + Relay} &
+        \textbf{3,5 GHz OFDMA, 3D Ray--AABB, Zeng 2019, User P95, 10 seeds} \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
 \end{table}
 
-\begin{block}{Hướng đề xuất của nhóm}
-    \normalsize
-    Dùng DRL (nền tảng từ [1, 2]) điều chỉnh vị trí UAV nhằm nâng cao
-    thông lượng và khả năng phục vụ người dùng, đồng thời cân bằng giữa
-    chặng truy cập RF và đường trục quang FSO từ UAV lên HAP khi có mây.
+\vspace{-5pt}
+\begin{block}{Đóng góp chính}
+    {\linespread{1.05}\scriptsize
+    \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Chuẩn hóa vật lý v2.0 ($3{,}5\,\mathrm{GHz}$, $\sigma_c\;[\mathrm{km}^{-1}]$, không che khuất 2 lần, Pointing Error Relay, Zeng 2019) và đối sánh công bằng cùng \textbf{60.000 bước} giữa 5 thuật toán MARL/DRL với 3 đường cơ sở.
+    \end{itemize}\par}
 \end{block}
-
 \end{frame}
 
 % ==================================================
-% MỤC 3: PHƯƠNG PHÁP VÀ THUẬT TOÁN ĐỀ XUẤT
+% MỤC 3: CƠ SỞ LÝ THUYẾT VÀ BÀI TOÁN CẦN GIẢI
 % ==================================================
-\section{Phương pháp và thuật toán đề xuất}
+\section{Cơ sở lý thuyết và bài toán}
 
-\begin{frame}{3.1. Kiến trúc mạng NTN hai tầng và bài toán tối ưu}
+\begin{frame}{3.1. Kiến trúc mạng NTN hai tầng \& Hàm mục tiêu đa tiêu chí}
 
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
+\begin{columns}[c,onlytextwidth]
+\column{0.41\textwidth}
     \centering
-    \resizebox{0.72\linewidth}{!}{%
+    \resizebox{0.96\linewidth}{!}{%
         \begin{tikzpicture}[font=\small]
-            % Lớp mây nằm trên đường truyền quang UAV--HAP
             \fill[SoftAmber] (-2.45,2.35) rectangle (2.45,2.75);
 
             \node[layerbox, fill=SoftCyan, draw=SlateBlue,
                   minimum width=5cm, minimum height=0.72cm]
-                (hap) at (0,3.65) {\textbf{Trạm HAP} ($20\,\mathrm{km}$)};
+                (hap) at (0,3.65) {\textbf{Trạm HAP} ($20\,\mathrm{km},\; P^{\mathrm{FSO}}{=}30\,\mathrm{dBm}$)};
 
             \foreach \i/\x in {1/-1.65, 2/0, 3/1.65} {
                 \node[layerbox, fill=white, draw=CyanDeep,
-                      minimum width=1.35cm, minimum height=0.58cm]
+                      minimum width=1.30cm, minimum height=0.56cm]
                     (u\i) at (\x,1.50) {\textbf{UAV \i}};
             }
 
             \node[layerbox, fill=SoftBg, draw=BorderGray,
                   minimum width=5cm, minimum height=0.72cm]
-                (users) at (0,0) {\textbf{200 người dùng mặt đất}};
+                (users) at (0,0) {\textbf{200 MU ($w_u=2$ SOS,\; $w_u=1$ thường)}};
 
             \foreach \i in {1,2,3} {
-                \draw[AmberDeep, semithick]
-                    (u\i.north) -- (hap.south -| u\i.north);
-                \draw[CyanDeep, semithick]
-                    (u\i.south) -- (users.north -| u\i.south);
+                \draw[AmberDeep, semithick] (u\i.north) -- (hap.south -| u\i.north);
+                \draw[CyanDeep, semithick] (u\i.south) -- (users.north -| u\i.south);
             }
 
-            % Liên kết RF trực tiếp giữa người dùng và HAP
+            \draw[CyanDeep, thick, dashed, <->] (u1.east) -- (u2.west);
+            \node[font=\tiny\bfseries, text=CyanDeep] at (-0.825,1.88) {Relay (PE)};
+
             \draw[CyanDeep, semithick, dashed]
                 (users.west) -- (-2.85,0) -- (-2.85,3.65) -- (hap.west);
 
-            \node[anchor=west, text=AmberDeep] at (2.55,3.10) {FSO};
-            \node[anchor=west, text=AmberDeep] at (2.55,2.55) {Mây};
-            \node[anchor=west, text=CyanDeep] at (2.55,1.50)
-                {$250\,\mathrm{m}$};
-            \node[anchor=west, text=CyanDeep] at (2.55,0.75) {RF};
+            \node[anchor=west, text=AmberDeep] at (2.55,3.10) {FSO $1\,\mathrm{G}$};
+            \node[anchor=west, text=AmberDeep] at (2.55,2.55) {Stratus};
+            \node[anchor=west, text=CyanDeep]  at (2.55,1.50) {$150\text{--}400\,\mathrm{m}$};
+            \node[anchor=west, text=CyanDeep]  at (2.55,0.75) {RF $3{,}5\,\mathrm{G}$};
         \end{tikzpicture}%
     }
 
-    \vspace{0.04cm}
-    \begin{block}{Phát biểu bài toán tối ưu}
-        \scriptsize
-        \vspace{-6pt}
-        \begin{align*}
-            \max_{\{\mathbf{q}_i(t)\}_{i=1}^{3}} &\;\; \textstyle\sum_{t=1}^{T_s}\sum_{i=1}^{3} R_i(t) \\
-            \text{s.t.}\;\; & R_i(t) \le C_i^{\mathrm{FSO}}\!\bigl(\mathbf{q}_i(t),\,\mathrm{CLWC}_t\bigr),\;\; d_{i,u}^{\mathrm{2D}} \le 250\,\mathrm{m}, \\
-            & \mathbf{q}_i(t) \in [0, 1500]^2\,\mathrm{m},\;\; \|\mathbf{q}_i(t) - \mathbf{q}_i(t{-}1)\| \le 20\,\mathrm{m}.
-        \end{align*}
-        \vspace{-10pt}
-    \end{block}
-
-\column{0.43\textwidth}
-    \begin{itemize}
-        \item Người dùng kết nối với UAV qua \textbf{RF}.
-              UAV chuyển tiếp dữ liệu lên HAP qua
-              \textbf{đường truyền quang FSO}.
-
-        \item Đường nét đứt là liên kết RF trực tiếp tới HAP
-              cho người dùng ngoài vùng phủ ($r_{i,u} > 250\,\mathrm{m}$)
-              hoặc khi UAV hết dung lượng đường trục.
-    \end{itemize}
-
-    \begin{block}{Điều kiện liên kết \& giới hạn tốc độ}
+\column{0.56\textwidth}
+    \begin{block}{Hàm mục tiêu v2.0 (Khớp tên đề tài)}
         \footnotesize
-        Người dùng $u$ được UAV $i$ phục vụ khi $d_{i,u}^{\mathrm{2D}} \le 250\,\mathrm{m}$,
-        $R_{i,u}^{\mathrm{RF}} > R_{\mathrm{HAP},u}^{\mathrm{RF}}$ và còn quỹ dung lượng $C_i^{\mathrm{FSO}}$:
-        \[
-            R_i = \min\!\left(
-                \sum_{u\in\mathcal{U}_i} R_{i,u}^{\mathrm{RF}},
-                \; C_i^{\mathrm{FSO}}
-            \right)
-        \]
-        Mây làm suy giảm $C_i^{\mathrm{FSO}}$, tạo nút thắt cổ chai ở chặng trục dù chặng RF tốt.
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        Tối đa thông lượng có trọng số SOS, số user đạt QoS và hạn chế chuỗi gián đoạn kéo dài trên $T_s=120$ bước ($\Delta t=1\,\mathrm{s}$):
+        {\scriptsize\[\begin{aligned}
+            \max_{\{\mathbf{q}_i(t),\alpha_{i,u}(t)\}}
+            \sum_{t=1}^{T_s}\sum_{u=1}^{N} w_u\Bigl[
+                & R_u(t) + \lambda_Q\,\mathbb{I}\!\bigl(R_u(t)\ge R_{\mathrm{th}}\bigr) \\[-2pt]
+                & - \lambda_O\,\mathbb{I}\!\bigl(s_u(t)\ge W_{\mathrm{out}}\bigr)
+            \Bigr]
+        \end{aligned}\]}
+        \vspace{-4pt}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Tốc độ tức thời từng user $R_u(t)$ đã bị chặn bởi backhaul hiệu dụng $C_i^{\mathrm{eff}}(t)$ của UAV phục vụ (hoặc kênh HAP dự phòng).
+            \item $R_{\mathrm{th}}=5\,\mathrm{Mbps}$; gián đoạn kéo dài khi chuỗi $s_u(t)\ge W_{\mathrm{out}}=10$ bước liên tiếp (đo cả Mean, Bout và P95).
+        \end{itemize}
     \end{block}
 \end{columns}
 
 \end{frame}
 
-\begin{frame}{3.2. Mô hình kênh truy cập RF (UAV--User \& HAP--User)}
+\begin{frame}{3.2. Hệ ràng buộc vật lý, Động học 3D \& Năng lượng Zeng (2019)}
+\Lead{Ràng buộc khả thi thực tế về động học, an toàn va chạm và công suất tiêu thụ cánh quạt [10].}
 
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-    \begin{block}{Xác suất LoS \& suy hao đường truyền}
+\column{0.51\textwidth}
+    \begin{block}{Ràng buộc hệ thống}
         \footnotesize
-        Góc ngẩng $\theta_{i,u} = \arcsin(h_i / d_{i,u})$ quyết định xác suất đường truyền thẳng (LoS):
-        \[
-            P_{\mathrm{LoS}}(\theta)
-            = \frac{1}{1+a\exp[-b(\theta-a)]}
-        \]
-        với $a = 9{,}61$, $b = 0{,}16$. Suy hao trung bình (dB) ở $f_c = 2\,\mathrm{GHz}$:
-        \begin{align*}
-            PL_{i,u} &= \mathrm{FSPL}(d_{i,u}, f_c) \\
-            &\quad + P_{\mathrm{LoS}}\,\eta_{\mathrm{LoS}} + (1 - P_{\mathrm{LoS}})\,\eta_{\mathrm{NLoS}}
-        \end{align*}
-        với $\eta_{\mathrm{LoS}} = 1\,\mathrm{dB}$, $\eta_{\mathrm{NLoS}} = 20\,\mathrm{dB}$, $\mathrm{FSPL} = 20\log_{10}\!\left(\frac{4\pi f_c d_{i,u}}{c}\right)$.
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+            \item \textbf{(C1) Gán user \& OFDMA:} $\sum\nolimits_{i=1}^{K}\alpha_{i,u}\le 1$; băng thông cấp cho user $u$ bị chặn $B_u\le w_u\cdot 2{,}5\,\mathrm{MHz}$, $\sum\nolimits_{u\in\mathcal{U}_i} B_u \le B_{\mathrm{RF}}$ [9, (8),(24e)].
+            \item \textbf{(C2) Backhaul \& Relay:} $\sum\nolimits_{u\in\mathcal{U}_i} R_{i,u}^{\mathrm{RF}} \le C_i^{\mathrm{eff}}$ (ưu tiên SOS trước), bảo toàn $\sum\nolimits_i C_i^{\mathrm{eff}} = \sum\nolimits_i C_i^{\mathrm{FSO}}$.
+            \item \textbf{(C3) Động học 3D ($\Delta t=1\,\mathrm{s}$):} $v_{xy}\le 20\,\mathrm{m/s}$, $|v_z|\le 5\,\mathrm{m/s}$, $z_i\in[150,400]\,\mathrm{m}$.
+            \item \textbf{(C4) Chống va chạm \& Pin:} $d_{ij}(t)\ge d_{\min}=50\,\mathrm{m}$ (tách khỏi can nhiễu SINR) và pin $E_i(t) > E_{\min}=2\,\mathrm{kJ}$ ($E_{\max}=28\,\mathrm{kJ}$).
+        \end{itemize}
     \end{block}
 
-\column{0.48\textwidth}
-    \begin{block}{Tỷ số SNR \& tốc độ truy cập RF}
+\column{0.46\textwidth}
+    \begin{alertblock}{Công suất bay 3D Zeng, Xu \& Zhang (2019) [10]}
         \footnotesize
-        Công suất phát $P_{\mathrm{UAV}} = 35\,\mathrm{dBm}$ ($P_{\mathrm{HAP}} = 40\,\mathrm{dBm}$) và tạp âm $N_0 = -80{,}4\,\mathrm{dBm}$:
-        \[
-            \mathrm{SNR}_{i,u} = 10^{(P_{\mathrm{tx}} - N_0 - PL_{i,u})/10}
-        \]
-        Chia đều băng thông $B_{\mathrm{RF}} = 600\,\mathrm{MHz}$ cho $N = 200$ người dùng:
-        \[
-            R_{i,u}^{\mathrm{RF}} = \frac{B_{\mathrm{RF}}}{N}\log_2(1 + \mathrm{SNR}_{i,u})
-        \]
-    \end{block}
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        Với $P_0{=}79{,}86\,\mathrm{W}$, $P_i{=}88{,}63\,\mathrm{W}$, $U_{\mathrm{tip}}{=}120\,\mathrm{m/s}$, $v_0{=}4{,}03\,\mathrm{m/s}$, $W{=}20\,\mathrm{N}$:
+        {\scriptsize\begin{align*}
+            P_{\mathrm{prop}}(v_{xy},v_z) &= P_0\!\left(1+\frac{3v_{xy}^2}{U_{\mathrm{tip}}^2}\right) \\[-2pt]
+            &\quad + P_i\!\left(\sqrt{1+\frac{v_{xy}^4}{4v_0^4}}-\frac{v_{xy}^2}{2v_0^2}\right)^{1/2} \\[-2pt]
+            &\quad + \frac{1}{2}d_0\rho s A v_{xy}^3 + W\max(0,v_z) + P_{\mathrm{comm}}
+        \end{align*}}
+        \vspace{-4pt}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Khi $E_i(t)\le E_{\min}$, UAV ngừng phục vụ $\Rightarrow$ đội bay buộc cân bằng vùng phủ và tiêu hao năng lượng.
+        \end{itemize}
+    \end{alertblock}
 \end{columns}
-
-\vspace{2pt}
-{\footnotesize\color{TextMuted}\textit{Nhận xét:} Di chuyển UAV lại gần cụm người dùng giúp giảm khoảng cách $d_{i,u}$, tăng góc ngẩng $\theta$ và xác suất $P_{\mathrm{LoS}}$, từ đó cải thiện $R_{i,u}^{\mathrm{RF}}$.}
 
 \end{frame}
 
-\begin{frame}{3.3. Mô hình kênh trục quang FSO (UAV--HAP)}
+\begin{frame}{3.3. Kênh truy cập RF (3,5 GHz), Che khuất 3D \& Phân bổ OFDMA}
 
 \begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+    \begin{block}{Không trừ che khuất hai lần [4, 8]}
+        \footnotesize
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+            \item \textbf{Bản đồ mở (Chuẩn / SOS / Đảo):} Dùng xác suất Al-Hourani ($a{=}9{,}61,\; b{=}0{,}16$) [4, (5)]:
+        \end{itemize}
+        {\scriptsize\[
+            P_{\mathrm{LoS}}(\theta_{i,u}) = \frac{1}{1 + a\exp[-b(\theta_{i,u} - a)]}
+        \]}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+            \item \textbf{Đô thị 3D (6 tòa nhà):} Dùng cắt tia \textbf{Ray--AABB thuần hình học} ($P_{\mathrm{LoS}}\in\{0,1\}$), \textbf{không} nhân chồng thêm hàm thống kê Al-Hourani.
+            \item Đường truyền $f_c=3{,}5\,\mathrm{GHz}$ (5G NR n78), $\eta_{\mathrm{LoS}}=1\,\mathrm{dB}$, $\eta_{\mathrm{NLoS}}=20\,\mathrm{dB}$.
+        \end{itemize}
+    \end{block}
+
 \column{0.49\textwidth}
-    \begin{block}{Suy hao mây (Kim) \& nhiễu loạn khí quyển}
+    \begin{block}{Búp nón [5, (1)], SINR \& OFDMA ưu tiên SOS}
         \footnotesize
-        Tại bước sóng $\lambda = 1{,}55\,\mu\mathrm{m}$, tầm nhìn $V(\mathrm{CLWC})$ xác định hệ số suy hao $\sigma_{\mathrm{dB}}$ qua mô hình Kim:
-        \begin{align*}
-            \sigma_{\mathrm{dB}} &= \frac{3{,}91}{V}\left(\frac{\lambda}{0{,}55\,\mu\mathrm{m}}\right)^{-q} \\
-            h_c &= \exp\!\left(-\sigma_{\mathrm{dB}}\frac{\ln 10}{10^4}L_{\mathrm{m\hat{a}y}}\sec\zeta\right)
-        \end{align*}
-        Nhiễu loạn khí quyển theo mô hình Hufnagel--Valley $C_n^2(h)$ tích phân từ $250\,\mathrm{m}$ lên $20\,\mathrm{km}$ tạo phương sai Rytov $\sigma_R^2$ và độ lệch tia (pointing error) đặc trưng bởi $\sigma_{\mathrm{mod}}, \phi$.
-    \end{block}
-
-\column{0.48\textwidth}
-    \begin{block}{Phân bố SNR quang \& dung lượng FSO}
-        \footnotesize
-        SNR tức thời $\gamma$ tuân theo mật độ xác suất log-normal kết hợp suy hao lệch tia $f_\gamma(\gamma)$:
-        \[
-            f_\gamma(\gamma) \propto \gamma^{\phi^2/2 - 1} \operatorname{erfc}\!\left(\frac{\ln\gamma - \mu_\gamma}{\sqrt{2}\,\sigma_{\mathrm{mod}}}\right)
-        \]
-        Dung lượng đường trục FSO được tính bằng tích phân số trên miền $\gamma \in [0{,}01;\,5]$:
-        \[
-            C_i^{\mathrm{FSO}} = B_{\mathrm{FSO}}\int_{0{,}01}^{5} f_\gamma(\gamma)\log_2(1+\gamma)\,d\gamma
-        \]
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        {\scriptsize\[\begin{gathered}
+            \mathrm{SINR}_{i,u} = \frac{P^{\mathrm{rx}}_{i,u}\,G(\psi_{i,u})}{\sigma_n^2 + \sum_{j \neq i} P^{\mathrm{rx}}_{j,u}\,G(\psi_{j,u})}, \\[2pt]
+            B_u = \min\!\left(w_u\cdot 2{,}5\,\mathrm{MHz},\; B_{\mathrm{RF}}\frac{w_u}{\sum_{v\in\mathcal{U}_i} w_v}\right), \\[2pt]
+            R_{i,u}^{\mathrm{RF}} = B_u \log_2\bigl(1 + \mathrm{SINR}_{i,u}\bigr)
+        \end{gathered}\]}
+        \vspace{-4pt}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Băng thông $B_{\mathrm{RF}}=B_{\mathrm{HAP}}=100\,\mathrm{MHz}$, tạp âm nhiệt chuẩn $\sigma_n^2 = N_0 B_{\mathrm{RF}} F = -85{,}0\,\mathrm{dBm}$ ($F=9\,\mathrm{dB}$).
+            \item Búp nón $\Theta_B=70^\circ$ ($G_0\approx 7{,}7\,\mathrm{dBi}$, $g_s=-20\,\mathrm{dB}$) $\Rightarrow R_i(z_i)\in[105, 280]\,\mathrm{m}$.
+        \end{itemize}
     \end{block}
 \end{columns}
 
-\medskip
-{\small\color{TextMuted}\textit{Nhận xét:} Mật độ mây $\mathrm{CLWC}$ và góc thiên đỉnh $\zeta$ ảnh hưởng trực tiếp tới $h_c$ và $C_i^{\mathrm{FSO}}$; khi mây dày che đỉnh UAV, đường trục FSO suy giảm mạnh.}
+\end{frame}
+
+\begin{frame}{3.4. Kênh trục quang FSO (Stratus) \& Relay có Lệch trỏ tia}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+    \begin{block}{Suy hao mây Stratus [6, 9] \& FSO [7, 9]}
+        \footnotesize
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        Mây Stratus ($\mathrm{CLWC}\in[50,300]\,\mathrm{mg/m}^3$, $L_{\mathrm{cl}}=0{,}25\,\mathrm{km}$, $N_c=100\,\mathrm{cm}^{-3}$), $V=1{,}002(\mathrm{CLWC}\cdot N_c)^{-0{,}6473}$:
+        {\scriptsize\begin{align*}
+            \sigma_c &= \frac{3{,}91}{V}\!\left(\frac{\lambda}{0{,}55}\right)^{-q}\;(\mathrm{km}^{-1})
+            \tag*{\scriptsize[6, (10)]} \\
+            h_c &= \exp(-\sigma_c L_{\mathrm{cl}}\sec\zeta_i)
+            \tag*{\scriptsize[9, (13)]}
+        \end{align*}}
+        {\scriptsize\[
+            C_i^{\mathrm{FSO}} = B_{\mathrm{FSO}}\int_{0}^{\infty} f_\gamma(\gamma)\log_2(1+\gamma)\,d\gamma
+            \tag*{\scriptsize[9, (20)]}
+        \]}
+        \vspace{-4pt}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Chuẩn hóa $P_{\mathrm{HAP}}^{\mathrm{FSO}}=30\,\mathrm{dBm}$, $B_{\mathrm{FSO}}=1\,\mathrm{GHz}$.
+            \item Tích phân log-space $u=\ln\gamma$ bảo toàn $\int_0^\infty f_\gamma(\gamma)\,d\gamma=1$.
+        \end{itemize}
+    \end{block}
+
+\column{0.49\textwidth}
+    \begin{exampleblock}{UAV--UAV Relay có Pointing Error [6, 7]}
+        \footnotesize
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+            \item Chuyển tiếp ngang dưới mây ($d_{ij}\le 950\,\mathrm{m}$) theo phân bố $h_p^{\mathrm{rel}}\sim \mathrm{Beta}(\xi^2, A_0)$ của Farid \& Hranilovic [7, (11)]:
+            {\scriptsize\[\begin{aligned}
+                R^{\mathrm{relay}}_{j\to i}(d_{ij}) &= \min\Bigl(C_{\max}, \\[-2pt]
+                &\quad B_{\mathrm{rel}}\,\mathbb{E}_{h_p}\!\bigl[\log_2\bigl(1+\mathrm{SNR}_{\mathrm{rel}}(d_{ij}, h_p)\bigr)\bigr]\Bigr)
+            \end{aligned}\]}
+            \item \textbf{Đổi chuẩn $\mathrm{km}^{-1}$:} $\beta_{\mathrm{sub}} = 1{,}5\,\mathrm{dB/km} = \frac{1{,}5\ln 10}{10} \approx \mathbf{0{,}3454\,\mathrm{km}^{-1}}$ [6, (1)] trong $h_{\mathrm{atm}}=\exp(-\beta_{\mathrm{sub}} d_{ij})$.
+            \item Độ lệch rung tổng hợp 2 UAV $\sigma_p = \sqrt{0{,}15^2 + (1{,}5{\cdot}10^{-3}\,d_{ij})^2}\,\mathrm{m}$; $B_{\mathrm{rel}}=0{,}35\,\mathrm{GHz}$, $C_{\max}=1{,}8\,\mathrm{Gbps}$.
+        \end{itemize}
+    \end{exampleblock}
+\end{columns}
 
 \end{frame}
 
-\begin{frame}{3.4. Bài toán MDP, hàm thưởng và kiến trúc D3QN}
+\begin{frame}{3.5. Khung CTDE MARL: Đồng nhất quan sát \& Các thuật toán đối chứng}
+\Lead{Cùng quan sát 169 chiều (hoặc 179 chiều Flex bất biến hoán vị) và cùng trạng thái toàn cục 161 chiều.}
 
-\begin{columns}[T,onlytextwidth]
+\begin{columns}[c,onlytextwidth]
 \column{0.52\textwidth}
     \footnotesize
-    \begin{itemize}
-        \setlength{\itemsep}{0.18em}
-
-        \item \textbf{Trạng thái $s$ (142 chiều):} 6 tọa độ của 3 UAV, lưới $6{\times}6$ mật độ người dùng (36 ô) và lưới $10{\times}10$ mật độ mây (100 ô).
-
-        \item \textbf{Hành động $a$ (5 lựa chọn):} Dịch chuyển $20\,\mathrm{m}$ theo $\{+x, -x, +y, -y\}$ hoặc đứng yên.
-
-        \item \textbf{Hàm thưởng $r_i = 0{,}3\,r_{\mathrm{global}} + 0{,}7\,r_{\mathrm{local},i}$} ($T = 0{,}6\,\mathrm{Gbps}$):
-        \vspace{-3pt}
-        \begin{align*}
-            r_{\mathrm{global}} &= \sqrt{\frac{\sum_k R_k \sum_k C_k^{\mathrm{FSO}}}{(3T)^2}} - \mathbb{I}(\exists k:\, R_k \le T) \\
-            r_{\mathrm{local},i} &= \sqrt{\frac{R_i}{T}\cdot\frac{C_i^{\mathrm{FSO}}}{T}} - 0{,}5\,n_i - \mathbb{I}(R_i \le T)
-        \end{align*}
-        \vspace{-6pt}
-        với $n_i$ là số UAV chồng lấn vùng phủ.
+    \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{MAPPO 3D [11] (Đề xuất):} Shared Actor liên tục $(\Delta x,\Delta y,\Delta z)$ + Central Critic trên $s(t)$ + GAE ($\gamma{=}0{,}99$, $\lambda{=}0{,}95$, $\epsilon{=}0{,}2$).
+        \item \textbf{Flex-MAPPO (2--5 UAV):} Sắp 4 peer gần nhất, Pooled Mean+Max Critic (477 chiều), một mô hình cho 2--5 UAV.
+        \item \textbf{QMIX 3D [12]:} Agent Dueling Q (7 hành động) + Hypernetwork Mixer đơn điệu + VDN residual.
+        \item \textbf{MADDPG 3D [13]:} Actor xác định + Twin Centralized Critics + delayed update.
+        \item \textbf{D3QN 3D \& Cận tham chiếu:} D3QN chia sẻ cùng obs 169 chiều; Fixed, Greedy 3D và \textbf{Offline K-Means+3D}.
     \end{itemize}
-
-    \begin{block}{Double DQN [1, 2] \& Huber Loss}
-        \footnotesize
-        $y_t = r_t + \gamma\,Q_{\theta^-}\!\bigl(s_{t+1},\arg\max_a Q_\theta(s_{t+1},a)\bigr)$, tối ưu bằng Smooth L1 (Huber) loss và cắt gradient ($\|\nabla\| \le 10$).
-    \end{block}
 
 \column{0.45\textwidth}
     \centering
-    \resizebox{\linewidth}{!}{%
+    \resizebox{0.96\linewidth}{!}{%
         \begin{tikzpicture}[font=\small]
             \node[layerbox, fill=SoftBg, draw=SlateBlue,
-                  minimum width=5.4cm] (obs) at (0,4.2)
-                {\textbf{Quan sát $s$} (142 giá trị)};
+                  minimum width=6.1cm] (obs) at (0,4.35)
+                {\textbf{Quan sát đồng nhất} ($169$ / $179$ chiều)\\
+                 \scriptsize Vị trí 3D $\cdot$ Pin còn lại $\cdot$ Lực đẩy SINR $\cdot$ Mây};
 
             \node[layerbox, fill=SoftCyan, draw=CyanDeep,
-                  minimum width=5.4cm] (mlp) at (0,3.2)
-                {Các lớp dùng chung $142 \to 128 \to 64$};
+                  minimum width=2.9cm] (act) at (-1.6,2.75)
+                {\textbf{Shared Actor}\\
+                 \scriptsize $o_i(t)\to 128\to 64\to 3$\\
+                 \tiny Thực thi phi tập trung};
 
             \node[layerbox, fill=SoftGreen, draw=GreenDeep,
-                  minimum width=2.5cm] (val) at (-1.45,2)
-                {\textbf{Giá trị $V(s)$}\\
-                 \scriptsize 1 giá trị cho trạng thái};
+                  minimum width=2.9cm] (cri) at (1.6,2.75)
+                {\textbf{Central Critic / Mixer}\\
+                 \scriptsize State $s(t)$ hoặc Pool\\
+                 \tiny Chỉ dùng lúc huấn luyện};
 
-            \node[layerbox, fill=SoftAmber, draw=AmberDeep,
-                  minimum width=2.5cm] (adv) at (1.45,2)
-                {\textbf{Lợi thế $A(s,a)$}\\
-                 \scriptsize 1 giá trị mỗi hành động};
+            \node[layerbox, fill=SlateBlue, text=white,
+                  minimum width=6.1cm] (ppo) at (0,1.15)
+                {\textbf{Huấn luyện công bằng: 500 tập (60.000 bước)}\\
+                 \scriptsize Luân phiên 4 bối cảnh $\cdot$ \texttt{fault\_prob} = 0,15 $\cdot$ Relay ON};
 
-            \node[layerbox, fill=SoftBg, draw=SlateBlue,
-                  minimum width=5.4cm] (out) at (0,0.65)
-                {\textbf{5 giá trị $Q(s,a)$}\\
-                 $Q(s,a)=V(s)+A(s,a)-\overline{A}(s)$};
-
-            \draw[ntnarrow] (obs.south) -- (mlp.north);
-            \draw[ntnarrow] (mlp.south) -- (val.north);
-            \draw[ntnarrow] (mlp.south) -- (adv.north);
-            \draw[ntnarrow] (val.south) -- (out.north -| val.south);
-            \draw[ntnarrow] (adv.south) -- (out.north -| adv.south);
+            \draw[ntnarrow] (obs.south) -- (act.north);
+            \draw[ntnarrow] (obs.south) -- (cri.north);
+            \draw[ntnarrow] (act.south) -- (ppo.north -| act.south);
+            \draw[ntnarrow] (cri.south) -- (ppo.north -| cri.south);
         \end{tikzpicture}%
     }
-
-    \smallskip
-    {\scriptsize Kiến trúc Dueling [2] tách $V(s)$ và $A(s,a)$;
-    $\overline{A}(s) = \frac{1}{5}\sum_{a'} A(s,a')$.}
 \end{columns}
 
 \end{frame}
 
 % ==================================================
-% MỤC 4: MÔ HÌNH MÔ PHỎNG VÀ DEMO THỰC NGHIỆM
+% MỤC 4: HỆ THỐNG MÔ PHỎNG 3D & THÔNG SỐ
 % ==================================================
-\section{Mô hình mô phỏng và Demo thực nghiệm}
+\section{Hệ thống mô phỏng 3D và thiết lập}
 
-\begin{frame}{4.1. Thiết lập mô phỏng và quỹ đạo thích ứng của UAV}
-\Lead{Mô phỏng 120 bước trên vùng $1500 \times 1500\,\text{m}$ với mây trôi ngang $10\,\text{m}$/bước và 200 user.}
+\begin{frame}{4.1. Hệ thống mô phỏng NTN Lab 3D v2.0 \& Đấu trường}
+\Lead{Giao diện Web Three.js/Canvas đồng bộ 100\% mô hình v2.0: 3D, Pin Zeng, QoS, Relay và Đấu trường MAPPO vs D3QN.}
 
 \begin{columns}[T,onlytextwidth]
-\column{0.44\textwidth}
-    \begin{table}
+\column{0.34\textwidth}
     \centering
+    \roundedimage[4pt]{width=\linewidth}{demo_urban_3d.png}\\[2pt]
+    \SrcNote{Đô thị 3D: Heatmap SINR + Vector AI + Pin \%}
+
+\column{0.34\textwidth}
+    \centering
+    \roundedimage[4pt]{width=\linewidth}{demo_disaster_5uav.png}\\[2pt]
+    \SrcNote{SOS: Thả thêm UAV lên 5/5 qua Flex-MAPPO}
+
+\column{0.29\textwidth}
+    \begin{block}{Tính năng chính v2.0}
     \scriptsize
-    \renewcommand{\arraystretch}{1.20}
-    \begin{tabular}{@{}l r@{}}
-    \toprule
-    \textbf{Tham số} & \textbf{Giá trị} \\
-    \midrule
-    Vùng mô phỏng & $1500 \times 1500\,\text{m}$ \\
-    UAV / HAP & 3 UAV ($250\,\text{m}$), 1 HAP ($20\,\text{km}$) \\
-    Người dùng & 200 (20\% di động) \\
-    Bán kính phủ & $250\,\text{m}$ (bước $20\,\text{m}$) \\
-    Mật độ mây CLWC & $0.5\text{--}7.5\,\text{mg/m}^3$ \\
-    Công suất & Hover $120\,\text{W}$ / Bay $160\,\text{W}$ \\
-    Mạch truyền thông & $3.5\,\text{W}$ (RF + FSO) \\
-    Tập kiểm thử & 10 seeds (\texttt{30000--30009}) \\
-    \bottomrule
-    \end{tabular}
-    \end{table}
-
-\column{0.53\textwidth}
-    \vspace{0.10cm}
-    \begin{columns}[T,onlytextwidth]
-        \column{0.48\textwidth}
-            \centering
-            \roundedimage[4pt]{width=\linewidth}{sim_start.png}\\[3pt]
-            \SrcNote{Bước đầu (Step 1): phân bố ban đầu}
-        \column{0.48\textwidth}
-            \centering
-            \roundedimage[4pt]{width=\linewidth}{sim_end.png}\\[3pt]
-            \SrcNote{Bước cuối (Step 120): UAV tách vùng phủ}
-    \end{columns}
-\end{columns}
-\end{frame}
-
-\begin{frame}{4.2. Giao diện mô phỏng tương tác}
-
-\begin{columns}[T,onlytextwidth]
-\column{0.62\textwidth}
-    \centering
-    \roundedimage[5pt]{width=0.95\linewidth}{interactive_demo.png}\\[2pt]
-    \SrcNote{Thả bão mây + dời cụm user ở bước 19 (vạch đứt) $\rightarrow$ 3 UAV tự bay xuống kéo thông lượng hồi phục về $1.78\,\text{Gbps}$}
-
-\column{0.36\textwidth}
-    \begin{block}{Tính năng tương tác mới}
-    \begin{itemize}
-        \item \textbf{Tạo bão mây:} Click thả mây dày $7.5\,\text{mg/m}^3$ gây suy hao FSO tức thì.
-        \item \textbf{Dời cụm user:} Click gom $\sim 45\%$ user về điểm nóng mới.
-        \item \textbf{Xóa mây:} Làm tan mây về $0.5\,\text{mg/m}^3$.
-        \item \textbf{Đổi policy trực tiếp:} Chuyển Double DQN, D3QN, Greedy, Fixed ngay trên bản đồ.
+    \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{4 bối cảnh:} Chuẩn, SOS, Biển đảo, Đô thị 3D.
+        \item \textbf{HUD thời gian thực:} QoS $\ge 5\,\mathrm{Mbps}$, SOS QoS, \% pin từng UAV, Relay.
+        \item \textbf{Tác động sống:} Bão mây $300\,\mathrm{mg/m}^3$, Dời user, Ngắt/Thả UAV, Relay.
+        \item \textbf{Đấu trường:} MAPPO 3D vs D3QN 3D cùng seed.
     \end{itemize}
     \end{block}
 \end{columns}
+\end{frame}
+
+\begin{frame}{4.2. Thông số mô phỏng kênh truyền FSO, RF (3,5 GHz) \& Năng lượng}
+\Lead{Đồng bộ hoàn toàn với \texttt{configs/v2.json}, \texttt{ntn/physics.py} và Phụ lục Word [4--10].}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+    \centering
+    {\footnotesize\textbf{\color{SlateBlue}Bảng 1. Kênh FSO (Stratus) \& Relay\par}}\vspace{3pt}
+    {\linespread{1.02}\fontsize{5.9}{6.9}\selectfont
+    \setlength{\tabcolsep}{1.3pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular}{@{}lcr@{}}
+        \toprule
+        \textbf{Tham số} & \textbf{Ký hiệu} & \textbf{Giá trị} \\
+        \midrule
+        Độ cao trạm HAP & $H_H$ & $20\,\mathrm{km}$ \\
+        Công suất \& BW FSO & $P_{\mathrm{HAP}}^{\mathrm{FSO}}, B_{\mathrm{FSO}}$ & $30\,\mathrm{dBm},\; 1\,\mathrm{GHz}$ \\
+        Phân kỳ \& rung HAP & $\theta_{\mathrm{div}}, \theta_{Hx/y}$ & $1\,\mathrm{mrad},\; 50\,\mu\mathrm{rad}$ \\
+        Khẩu độ thu \& bước sóng & $D_r, \lambda$ & $8\,\mathrm{cm},\; 1{,}55\,\mu\mathrm{m}$ \\
+        Nhiễu loạn \& gió & $C_n^2(0), v_{\mathrm{wind}}$ & $10^{-13}\,\mathrm{m}^{-2/3},\; 21\,\mathrm{m/s}$ \\
+        Độ dày \& mật độ Stratus & $L_{\mathrm{cl}}, N_c$ & $0{,}25\,\mathrm{km},\; 100\,\mathrm{cm}^{-3}$ \\
+        Hàm lượng nước mây & $\mathrm{CLWC}$ & $50\text{--}300\,\mathrm{mg/m}^3$ \\
+        Miền tích phân FSO & $\gamma \in (0,\infty)$ & $\Theta_0{=}1,\;\int\!f_\gamma{=}1$ \\
+        \midrule
+        Tầm Relay ngang max & $d_{\mathrm{rel},\max}$ & $950\,\mathrm{m}$ \\
+        BW \& trần Relay & $B_{\mathrm{rel}}, C_{\max}$ & $0{,}35\,\mathrm{GHz},\; 1{,}8\,\mathrm{G}$ \\
+        Công suất \& khẩu độ & $P_{\mathrm{rel}}, d_t, d_r$ & $5\,\mathrm{dBm},\; 5 / 8\,\mathrm{cm}$ \\
+        Beer--Lambert ($\mathrm{km}^{-1}$) & $\beta_{\mathrm{sub}}$ & $1{,}5\,\mathrm{dB/km}\;(0{,}3454\,\mathrm{km}^{-1})$ \\
+        Pointing Error Relay & $\sigma_p(d)$ & $\sqrt{0{,}15^2+(1{,}5{\cdot}10^{-3}d)^2}$ \\
+        \bottomrule
+    \end{tabular}\par}
+
+\column{0.50\textwidth}
+    \centering
+    {\footnotesize\textbf{\color{SlateBlue}Bảng 2. Kênh RF 3,5 GHz, Động học \& Zeng 2019\par}}\vspace{3pt}
+    {\linespread{1.02}\fontsize{5.9}{6.9}\selectfont
+    \setlength{\tabcolsep}{1.3pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular}{@{}lcr@{}}
+        \toprule
+        \textbf{Tham số} & \textbf{Ký hiệu} & \textbf{Giá trị} \\
+        \midrule
+        Vùng phủ, UAV \& User & $L, K, N$ & $1500\,\mathrm{m},\; 2\text{--}5,\; 200$ \\
+        Tần số \& BW (5G NR) & $f_c, B_{\mathrm{RF}}, B_{\mathrm{HAP}}$ & $3{,}5\,\mathrm{GHz},\; 100\,\mathrm{MHz}$ \\
+        Trần BW OFDMA & $B_{\max,u}, w_u$ & $w_u{\cdot}2{,}5\,\mathrm{MHz}$ ($w_{\mathrm{SOS}}{=}2$) \\
+        Công suất HAP / UAV & $P_{\mathrm{HAP}}^{\mathrm{RF}}, P_{\mathrm{UAV}}^{\mathrm{RF}}$ & $40\,\mathrm{dBm}$ ($10\mathrm{dBi}$) / $35\,\mathrm{dBm}$ \\
+        Nhiễu nhiệt ($F{=}9\,\mathrm{dB}$) & $\sigma_n^2 = N_0 B_{\mathrm{RF}} F$ & $-85{,}0\,\mathrm{dBm}$ \\
+        Búp nón [5,(1)] \& phụ & $\Theta_B, G_0, g_s$ & $70^\circ,\; 7{,}7\,\mathrm{dBi},\; -20\,\mathrm{dB}$ \\
+        Độ cao \& bán kính 3D & $z_i, R_i(z_i)$ & $[150,400]\mathrm{m},\; [105,280]\mathrm{m}$ \\
+        Khe thời gian \& tập & $\Delta t, T_s$ & $1{,}0\,\mathrm{s}$, $120$ bước \\
+        Giới hạn vận tốc & $v_{xy,\max}, v_{z,\max}$ & $20\,\mathrm{m/s},\; 5\,\mathrm{m/s}$ \\
+        Va chạm \& Ngưỡng QoS & $d_{\min}, R_{\mathrm{th}}, W_{\mathrm{out}}$ & $50\,\mathrm{m},\; 5\,\mathrm{Mbps},\; 10\,\mathrm{B}$ \\
+        Năng lượng Zeng 2019 & $P_0, P_i, P_{\mathrm{comm}}$ & $79{,}86 / 88{,}63 / 5\,\mathrm{W}$ \\
+        Pin khởi tạo / tối thiểu & $E_{\max}, E_{\min}$ & $28\,\mathrm{kJ},\; 2\,\mathrm{kJ}$ \\
+        \bottomrule
+    \end{tabular}\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.3. Thiết lập huấn luyện công bằng \& Quy trình kiểm định 10 seeds}
+\Lead{Cùng môi trường 3D v2.0, cùng ngân sách 500 tập = 60.000 bước, kiểm định thống kê trên 10 seeds tách biệt.}
+
+\centering
+{\footnotesize\textbf{\color{SlateBlue}Bảng 3. Cấu hình huấn luyện 5 thuật toán MARL / DRL (trên cùng \texttt{configs/v2.json})\par}}\vspace{4pt}
+{\linespread{1.04}\fontsize{6.6}{7.8}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.18\linewidth} p{0.37\linewidth} p{0.40\linewidth}@{}}
+    \toprule
+    \textbf{Thuật toán} & \textbf{Kiến trúc Actor / Q \& Critic / Mixer} & \textbf{Siêu tham số tối ưu hóa (60.000 bước)} \\
+    \midrule
+    MAPPO 3D [11] & Actor $169{\to}128{\to}64{\to}3$;\; Central Critic (state $161$) & $\gamma{=}0{,}99,\; \lambda{=}0{,}95,\; \epsilon{=}0{,}2,\; \mathrm{lr}_A{=}5{\times}10^{-4},\; \mathrm{lr}_C{=}1{,}2{\times}10^{-3}$ \\
+    Flex-MAPPO & Actor $179{\to}128{\to}64{\to}3$;\; Mean+Max Pool Critic ($477$) & Train đa cỡ 2--5 UAV; cùng lịch $\gamma, \lambda, \epsilon$, 500 tập \\
+    D3QN 3D & Shared Dueling Q ($169{\to}128{\to}64{\to}7$ hành động 3D) & $\gamma{=}0{,}99,\; \mathrm{lr}{=}3{\times}10^{-4}$, Replay $40\mathrm{k}$, Target $200$, Huber \\
+    QMIX 3D [12] & Shared Dueling Q ($169{\to}7$) + Hypernet Mixer đơn điệu + VDN & $\gamma{=}0{,}99,\; \mathrm{lr}_Q{=}\mathrm{lr}_{\mathrm{mix}}{=}3{\times}10^{-4}$, Replay $40\mathrm{k}$, Batch $64$ \\
+    MADDPG 3D [13] & Actor $169{\to}3$ + Twin Critics ($170{\to}128{\to}64{\to}1$) & $\mathrm{lr}_A{=}1{,}5{\times}10^{-4},\; \mathrm{lr}_C{=}5{\times}10^{-4},\; \tau{=}0{,}01$, delayed $=2$ \\
+    Cơ sở / Offline & Fixed, Greedy 3D (1 bước), Offline K-Means+3D & Offline K-Means có trọng số SOS + tinh chỉnh 3D/mây \\
+    \midrule
+    Kiểm định & Validation: seeds \texttt{10000--10004} $\cdot$ Test: \texttt{30000--30009} & 4 bối cảnh, Mean $\pm$ Std, CI 95\%, paired t-test \& Wilcoxon \\
+    \bottomrule
+\end{tabular}\par}
+
+\vspace{4pt}
+\raggedright
+\SrcNote{Bảng \textit{Table of Notations} và toàn bộ thông số v2.0 đã đồng bộ trong phụ lục Word kèm đồ án PBL3.}
 \end{frame}
 
 % ==================================================
@@ -621,171 +681,227 @@
 % ==================================================
 \section{Đánh giá kết quả}
 
-\begin{frame}{5.1. Kết quả so sánh trên 10 lượt kiểm thử}
+\begin{frame}{5.1. So sánh 8 chính sách -- Bối cảnh Chuẩn (10 seeds v2.0)}
+\Lead{Báo cáo theo thông lượng toàn mạng: MAPPO 3D đạt 1,520 Gbps (+5,1\% vs D3QN) và vượt +27,1\% EE ($p=0{,}0019$).}
 
-\begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
+\begin{columns}[c,onlytextwidth]
+\column{0.46\textwidth}
     \centering
-    \roundedimage[5pt]{width=\linewidth}{comparison.png}\\[3pt]
-    \SrcNote{Trung bình $\pm$ độ lệch chuẩn (seed 30000--30009)}
+    \roundedimage[5pt]{width=\linewidth}{main_comparison_v2.png}\\[2pt]
+    \SrcNote{Mean $\pm$ 95\% CI (trái) và tỷ lệ QoS / gián đoạn P95 (10 seeds)}
 
+\column{0.52\textwidth}
+    \centering
+    {\linespread{1.02}\fontsize{6.3}{7.4}\selectfont
+    \setlength{\tabcolsep}{2.2pt}
+    \renewcommand{\arraystretch}{1.12}
+    \textbf{\color{SlateBlue}Bối cảnh Chuẩn (3 UAV, 10 seeds \texttt{30000--30009})}\\[3pt]
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        \textbf{Chính sách} & \textbf{Mạng (G)} & \textbf{QoS (\%)} & \textbf{EE (M/J)} & \textbf{Suy luận} & \textbf{$p$ (Net)} \\
+        \midrule
+        Fixed          & $0{,}454{\pm}0{,}244$ & $5{,}0$ & $0{,}87$ & $0{,}004$ & $<0{,}0001^*$ \\
+        Greedy 3D      & $0{,}594{\pm}0{,}374$ & $9{,}0$ & $1{,}13$ & \textcolor{Crimson}{28,43} & $0{,}0001^*$ \\
+        MADDPG 3D      & $0{,}831{\pm}0{,}251$ & $17{,}5$ & $1{,}60$ & $0{,}768$ & $0{,}0001^*$ \\
+        QMIX 3D        & $1{,}183{\pm}0{,}459$ & $24{,}9$ & $1{,}99$ & $0{,}098$ & $0{,}0030^*$ \\
+        Flex-MAPPO     & $1{,}416{\pm}0{,}481$ & $33{,}1$ & $2{,}88$ & $0{,}775$ & $0{,}140$ \\
+        D3QN 3D        & $1{,}446{\pm}0{,}403$ & $33{,}9$ & $2{,}41$ & $0{,}136$ & $0{,}276$ \\
+        \rowcolor{SoftCyan}
+        \textbf{MAPPO 3D} & $\mathbf{1{,}520{\pm}0{,}493}$ & $\mathbf{35{,}2}$ & $\mathbf{3{,}06}$ & $0{,}746$ & \textbf{Ref} \\
+        \midrule
+        Offline K-Means & $2{,}085{\pm}0{,}578$ & $58{,}7$ & $4{,}01$ & $36{,}43$ & $0{,}0007^*$ \\
+        \bottomrule
+    \end{tabular}\par}
+    \vspace{4pt}
+    {\scriptsize\color{TextBody}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{Dữ liệu:} D3QN 3D là đối thủ mạnh về thông lượng ($p=0{,}276$), nhưng \textbf{MAPPO 3D vượt trội về hiệu quả năng lượng EE} ($p=0{,}0019$) và tốc độ suy luận $0{,}75\,\mathrm{ms}$ (nhanh $38\times$ so với Greedy 3D).
+    \end{itemize}\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{5.2. Đánh giá 4 bối cảnh: User QoS \& Độ dài gián đoạn SOS P95}
+\Lead{Đo gián đoạn trực tiếp ở cấp từng người dùng ($R_u < 5\,\mathrm{Mbps}$, Mean streak \& P95 trên 10 seeds).}
+
+\begin{columns}[c,onlytextwidth]
 \column{0.51\textwidth}
     \centering
-    \scriptsize
-    \setlength{\tabcolsep}{3pt}
-    \renewcommand{\arraystretch}{1.15}
-    \begin{tabular}{@{}lrrr@{}}
+    \roundedimage[5pt]{width=\linewidth}{preset_qos_outage_v2.png}\\[2pt]
+    \SrcNote{QoS toàn mạng, SOS QoS và Chuỗi gián đoạn P95 trên 4 bối cảnh}
+
+\column{0.47\textwidth}
+    \centering
+    {\linespread{1.02}\fontsize{6.2}{7.2}\selectfont
+    \setlength{\tabcolsep}{1.8pt}
+    \renewcommand{\arraystretch}{1.10}
+    \textbf{\color{SlateBlue}Tổng hợp 4 bối cảnh (Mean trên 10 seeds)}\\[3pt]
+    \begin{tabular}{@{}llrrrr@{}}
         \toprule
-        \textbf{Phương pháp}
-        & \shortstack{\textbf{Thông lượng}\\(Gbps)}
-        & \shortstack{\textbf{Hiệu quả}\\\textbf{năng lượng}\\(Mbit/J)}
-        & \shortstack{\textbf{Thời gian}\\\textbf{quyết định}\\(ms)} \\
+        \textbf{Bối cảnh} & \textbf{Chính sách} & \textbf{Mạng} & \textbf{QoS\%} & \textbf{SOS\%} & \textbf{SOS P95} \\
         \midrule
-        Fixed          & 0.828 & 1.680 &  0.000 \\
-        Random         & 0.888 & 1.474 &  0.005 \\
-        Greedy         & 1.756 & 3.986 & 15.720 \\
-        DQN            & 1.425 & 2.800 &  0.064 \\
-        \rowcolor{SoftGreen}
-        \textbf{Double DQN} & \textbf{1.681} & \textbf{3.161} & \textbf{0.046} \\
-        D3QN (500 tập) & 1.240 & 2.279 &  0.083 \\
+        Thiên tai SOS & D3QN 3D   & \textbf{2,083} & \textbf{52,2} & $67{,}5$ & $51{,}0$ \\
+                      & MAPPO 3D  & $1{,}815$ & $46{,}9$ & \textbf{75,9} & \textbf{42,3} \\
+                      & Flex-MAPPO& $1{,}812$ & $44{,}7$ & $68{,}5$ & $55{,}2$ \\
+                      & Offline KM& $2{,}171$ & $58{,}2$ & $93{,}4$ & $5{,}6$ \\
+        \midrule
+        Biển đảo      & D3QN 3D   & \textbf{1,866} & $40{,}4$ & $59{,}4$ & $70{,}8$ \\
+                      & MAPPO 3D  & $1{,}783$ & \textbf{43,3} & \textbf{72,6} & \textbf{41,6} \\
+                      & Flex-MAPPO& $1{,}733$ & $40{,}6$ & $64{,}0$ & $60{,}3$ \\
+        \midrule
+        Đô thị 3D     & D3QN 3D   & $2{,}034$ & $53{,}9$ & $77{,}4$ & $27{,}3$ \\
+        \rowcolor{SoftCyan}
+        (Ray--AABB)   & \textbf{MAPPO 3D} & \textbf{2,073} & \textbf{56,3} & \textbf{83,5} & \textbf{22,4} \\
+                      & Flex-MAPPO& $1{,}937$ & $51{,}2$ & $79{,}2$ & $29{,}8$ \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}\par}
+    \vspace{3pt}
+    {\scriptsize\color{TextBody}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+        \item \textbf{Nhận xét:} D3QN 3D bám cụm đông đạt thông lượng tốt ở SOS/Đảo, nhưng \textbf{MAPPO 3D vượt trội rõ rệt về phục vụ khẩn cấp SOS} ở cả 3 bản đồ (Đô thị $\mathbf{83{,}5\%}$ vs $77{,}4\%$, $p=0{,}021$; SOS P95 giảm xuống $\mathbf{22{,}4}$ bước).
+    \end{itemize}\par}
 \end{columns}
-
-\medskip
-\small
-\textbf{Double DQN} đạt $95{,}7\%$ thông lượng của Greedy.
-Thời gian ra quyết định trung bình mỗi bước là $0{.}046\,\mathrm{ms}$
-với Double DQN và $15{.}720\,\mathrm{ms}$ với Greedy.
-
 \end{frame}
 
-\begin{frame}{5.2. Kết quả huấn luyện và kiểm thử phần mềm}
+\begin{frame}{5.3. Chịu lỗi UAV, Ablation Relay \& Mở rộng 2--5 UAV (10 seeds)}
+\Lead{Phân tích trung thực khả năng sống sót khi ngắt UAV 1, đóng góp Relay có pointing error và Flex-MAPPO 2--5 UAV.}
 
-\begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
+\vspace{-4pt}
+\begin{columns}[c,onlytextwidth]
+\column{0.51\textwidth}
     \centering
-    \textbf{Double DQN -- 1000 tập}\par\smallskip
-    \roundedimage[4pt]{
-        width=\linewidth,
-        height=2.55cm,
-        keepaspectratio
-    }{training_double.png}\par
-    \SrcNote{Mô hình được chọn ở tập 980}
+    \roundedimage[5pt]{width=\linewidth}{fleet_relay_v2.png}\\[2pt]
+    \SrcNote{Trái: Relay ON vs OFF (SOS) $\cdot$ Phải: Mở rộng 2--5 UAV}
 
-\column{0.49\textwidth}
-    \centering
-    \textbf{D3QN -- 500 tập}\par\smallskip
-    \roundedimage[4pt]{
-        width=\linewidth,
-        height=2.55cm,
-        keepaspectratio
-    }{training_d3qn.png}
+\column{0.47\textwidth}
+    \vspace{-8pt}
+    \begin{block}{1. Chịu lỗi ngắt UAV 1 tại bước 40 (Chuẩn)}
+    {\linespread{0.92}\fontsize{5.6}{6.2}\selectfont
+    \setlength{\tabcolsep}{1.5pt}
+    \renewcommand{\arraystretch}{0.86}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \textbf{Chính sách} & \textbf{BT $\to$ Lỗi (G)} & \textbf{$\Delta$Mạng} & \textbf{QoS\%} & \textbf{EE} \\
+        \midrule
+        Fixed        & $0{,}444{\to}0{,}406$ & $-8{,}5\%$  & $4{,}0$ & $1{,}17$ \\
+        Greedy 3D    & $0{,}582{\to}0{,}496$ & $-14{,}8\%$ & $6{,}4$ & $1{,}41$ \\
+        QMIX 3D      & $1{,}341{\to}1{,}194$ & $-11{,}0\%$ & $25{,}5$ & $3{,}15$ \\
+        MADDPG 3D    & $0{,}909{\to}0{,}766$ & $-15{,}7\%$ & $16{,}8$ & $2{,}29$ \\
+        Flex-MAPPO   & $1{,}624{\to}\mathbf{1{,}288}$ & $-20{,}7\%$ & $31{,}7$ & \textbf{4,13} \\
+        D3QN 3D      & $1{,}696{\to}\mathbf{1{,}317}$ & $-22{,}4\%$ & \textbf{33,5} & $3{,}27$ \\
+        MAPPO 3D     & $1{,}751{\to}1{,}269$ & $-27{,}6\%$ & $29{,}3$ & $3{,}93$ \\
+        \bottomrule
+    \end{tabular}\par}
+    \vspace{1.5pt}
+    {\linespread{0.92}\fontsize{5.5}{6.2}\selectfont Greedy ($-14{,}8\%$) \& QMIX ($-11{,}0\%$) sụt ít do nền thấp hơn; sau lỗi, \textbf{Flex-MAPPO} ($1{,}288\mathrm{G}$, EE $4{,}13$) \& \textbf{D3QN 3D} ($1{,}317\mathrm{G}$) dẫn đầu tuyệt đối.\par}
+    \end{block}
+
+    \vspace{-6pt}
+    \begin{exampleblock}{2. Relay (SOS) \& Mở rộng 2--5 UAV}
+    {\linespread{0.94}\fontsize{6.0}{6.8}\selectfont
+    \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \textbf{Relay ON:} D3QN $+29{,}1\%$, QMIX $+30{,}4\%$, MADDPG $+24{,}9\%$, MAPPO $+24{,}7\%$ (SOS $69{,}9{\to}75{,}9\%$).
+        \item \textbf{2--5 UAV (Flex):} SOS $1{,}356{\to}2{,}451\,\mathrm{G}$; Chuẩn $1{,}074{\to}1{,}722\,\mathrm{G}$ (4 UAV, QoS $41{,}0\%$).
+    \end{itemize}\par}
+    \end{exampleblock}
 \end{columns}
+\end{frame}
 
-\medskip
-{\small Hai mô hình được huấn luyện với số tập khác nhau.
-Cần dùng cùng số tập để so sánh khả năng học trong cùng điều kiện.}
+\begin{frame}{5.4. Đường cong huấn luyện 60.000 bước \& Kiểm định phần mềm}
+\Lead{Hội tụ ổn định của 5 thuật toán trên cùng 500 tập huấn luyện và 47 kiểm thử tự động toàn hệ thống.}
 
-\begin{block}{Kiểm thử phần mềm}
-    \small
-    20 bài kiểm thử tự động kiểm tra mô hình FSO, giới hạn dung lượng
-    đường trục, phép tính gradient và các thao tác trên giao diện mô phỏng.
-\end{block}
+\begin{columns}[c,onlytextwidth]
+\column{0.55\textwidth}
+    \centering
+    \roundedimage[5pt]{width=\linewidth}{training_curves_v2.png}\\[2pt]
+    \SrcNote{Thông lượng lúc train (trái) và Validation Reward trên 5 seeds tách biệt (phải)}
 
+\column{0.42\textwidth}
+    \begin{exampleblock}{Kiểm định kỹ thuật v2.0}
+    {\linespread{1.04}\scriptsize
+    \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{47 unit tests} (\texttt{OK}, skip 2 PyTorch):
+            \begin{itemize}\setlength{\itemsep}{1.2pt}
+                \item Không double blockage (Ray--AABB vs Al-Hourani).
+                \item Phạt va chạm $<50\,\mathrm{m}$ tách khỏi SINR.
+                \item Stratus $\int_0^\infty f_\gamma\,d\gamma=1$ \& Pointing Error Relay.
+                \item Công suất Zeng 2019 \& cạn pin $\le 2\,\mathrm{kJ}$.
+                \item Gradient finite-diff QMIX, MADDPG, MAPPO \& bất biến Flex-MAPPO.
+                \item Phiên Web Interactive \& Arena v2.0.
+            \end{itemize}
+    \end{itemize}\par}
+    \end{exampleblock}
+\end{columns}
 \end{frame}
 
 % ==================================================
-% MỤC 6: KẾT LUẬN VÀ HƯỚNG CẢI TIẾN
+% MỤC 6: KẾT LUẬN VÀ KẾ HOẠCH CUỐI
 % ==================================================
-\section{Kết luận và hướng cải tiến}
+\section{Kết luận và hướng phát triển}
 
-\begin{frame}{6. Kết luận và hướng cải tiến}
+\begin{frame}{6. Kết luận \& Kế hoạch hoàn thiện bảo vệ PBL3}
+\Lead{Đáp ứng trọn vẹn 10 điểm góp ý học thuật, nâng cấp lên hệ thống MARL 3D v2.0 và kiểm chứng thống kê.}
 
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
-    \begin{block}{Kết quả hiện tại}
-        \small
-        \begin{itemize}
-            \setlength{\itemsep}{0.5em}
-
-            \item Xây dựng mô phỏng NTN hai tầng với chặng truy cập RF
-                  và chặng FSO chịu suy hao do mây.
-
-            \item Trên 10 lượt kiểm thử, Double DQN đạt trung bình
-                  \textbf{$1{,}681\,\mathrm{Gbps}$},
-                  \textbf{$3{,}161\,\mathrm{Mbit/J}$} và ra quyết định
-                  trong \textbf{$0{,}046\,\mathrm{ms}$} mỗi bước.
-
-            \item Xây dựng giao diện mô phỏng tương tác và
-                  20 bài kiểm thử tự động.
-        \end{itemize}
-    \end{block}
+    \begin{exampleblock}{Những gì đã hoàn thành}
+    \footnotesize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Chuẩn hóa hoàn toàn mô hình v2.0 ($3{,}5\,\mathrm{GHz}$ / $100\,\mathrm{MHz}$, OFDMA SOS, không double blockage, $\beta_{\mathrm{sub}}\; [\mathrm{km}^{-1}]$, Relay Pointing Error, Zeng 2019 + Pin).
+        \item Cài đặt thuần NumPy \& huấn luyện công bằng \textbf{60.000 bước}: \textbf{MAPPO 3D}, \textbf{Flex-MAPPO}, \textbf{D3QN 3D}, \textbf{QMIX 3D}, \textbf{MADDPG 3D}, \textbf{Greedy 3D}, \textbf{Offline K-Means+3D}.
+        \item Thống kê 10 seeds + paired t-test/Wilcoxon, Web UI 3D v2.0, Phụ lục Word \& Slide PBL3.
+    \end{itemize}
+    \end{exampleblock}
 
 \column{0.48\textwidth}
-    \begin{block}{Hướng cải tiến}
-        \small
-        \begin{itemize}
-            \setlength{\itemsep}{0.5em}
-
-            \item Huấn luyện D3QN lên 1000 tập để so sánh với
-                  Double DQN ở cùng số tập.
-
-            \item Bật và tắt suy hao do mây trên cùng kịch bản để
-                  đo ảnh hưởng đến thông lượng.
-
-            \item Đưa năng lượng tiêu thụ khi UAV di chuyển
-                  vào hàm thưởng.
-
-            \item Bổ sung nhiễu đồng kênh giữa các UAV
-                  vào mô hình truy cập RF.
-        \end{itemize}
-    \end{block}
+    \begin{alertblock}{Kết luận kỹ thuật \& Hướng mở rộng}
+    \footnotesize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{Định vị vai trò thuật toán:} \textbf{MAPPO 3D} cân bằng tốt nhất giữa thông lượng ($1{,}520\mathrm{G}$ Chuẩn / $2{,}073\mathrm{G}$ Đô thị), hiệu quả năng lượng ($+27{,}1\%$ vs D3QN) và ưu tiên cứu hộ SOS ($\mathbf{83{,}5\%}$). \textbf{Flex-MAPPO} mở rộng 2--5 UAV linh hoạt trên một trọng số duy nhất.
+        \item \textbf{Hướng tiếp theo:} Tối ưu thêm độ ổn định cho đội hình 5 UAV trong kịch bản mật độ cao và ghép kiểm chứng quyển báo cáo cuối kỳ PBL3.
+    \end{itemize}
+    \end{alertblock}
 \end{columns}
-
 \end{frame}
 
 % ==================================================
-% MỤC 7: KẾ HOẠCH DỰ KIẾN
-% ==================================================
-\section{Kế hoạch dự kiến}
-
-\begin{frame}{7. Kế hoạch triển khai}
-\setbeamerfont{itemize/enumerate body}{size=\large}
-\large
-
-\begin{itemize}
-    \setlength{\itemsep}{20pt}
-
-    \item Huấn luyện D3QN và so sánh với Double DQN
-          ở cùng số tập huấn luyện.
-
-    \item Đo ảnh hưởng của mây đến thông lượng bằng cách
-          bật và tắt suy hao do mây trên cùng kịch bản.
-
-    \item Đưa chi phí di chuyển vào hàm thưởng và bổ sung
-          nhiễu đồng kênh vào mô hình RF.
-
-    \item Hoàn thiện báo cáo, mã nguồn và hướng dẫn chạy mô phỏng.
-\end{itemize}
-
-\end{frame}
-
-% ==================================================
-% TÀI LIỆU THAM KHẢO
+% TÀI LIỆU THAM KHẢO (CHỌN LỌC 13 TÀI LIỆU CỐT LÕI - 1 SLIDE)
 % ==================================================
 \section*{Tài liệu tham khảo}
 
 \begin{frame}{Tài liệu tham khảo}
-\vspace{0.10cm}
-{\footnotesize\raggedright
-\textbf{[1]} Mnih, V., et al. (2015). ``Human-level control through deep reinforcement learning.'' \textit{Nature}, 518, 529--533.\par\vspace{5pt}
-\textbf{[2]} Wang, Z., \& Farooq, M. (2023). ``Deep Reinforcement Learning Based Placement for Integrated Access Backhauling in UAV-Assisted Wireless Networks.'' \textit{arXiv:2312.14247}.\par\vspace{5pt}
-\textbf{[3]} Lee, J.-H., Park, J., Bennis, M., \& Ko, Y.-C. (2023). ``Integrating LEO Satellites and Multi-UAV Reinforcement Learning for Hybrid FSO/RF Non-Terrestrial Networks.'' \textit{IEEE Transactions on Vehicular Technology}, 72(3), 3647--3662.\par\vspace{5pt}
-\textbf{[4]} Nguyen, T. V., Le, H. D., Mai, V., Swaminathan, R., \& Pham, A. T. (2024). ``Deep Reinforcement Learning for UAV Placement Over Mixed FSO/RF-Based Non-Terrestrial Networks.'' \textit{Proc. IEEE VTS APWCS}, pp. 1--5.\par\vspace{5pt}
-\textbf{[5]} Le, H. D., Nguyen, T. V., Mai, V., \& Pham, A. T. (2024). ``FSO-Based HAP-Assisted Multi-UAV Backhauling Over $\mathcal{F}$ Channels With Imperfect CSI.'' \textit{IEEE Transactions on Vehicular Technology}.\par\vspace{5pt}
-\textbf{[6]} Park, M., Choi, M., \& Chung, J.-M. (2025). ``Cloud Aware Dynamic UAV Operation for 6G FSO Backhaul Network Performance Improvement.'' \textit{IEEE Open Journal of the Communications Society}.\par
+\vspace{0.02cm}
+{\linespread{1.00}\fontsize{5.6}{6.55}\selectfont\raggedright
+\textbf{[1]} Wang, Y., \& Farooq, J. (2023). ``Deep Reinforcement Learning Based Placement for Integrated Access Backhauling in UAV-Assisted Wireless Networks.'' \textit{arXiv:2312.14247}.\par\vspace{1.2pt}
+\textbf{[2]} Guan, Y., Zou, S., Wu, B., Li, K., Ni, W., et al. (2024). ``Cooperative UAV Trajectory Design for Disaster Area Emergency Communications: A Multiagent PPO Method.'' \textit{IEEE Internet of Things Journal}, 11(5), 8848--8859.\par\vspace{1.2pt}
+\textbf{[3]} Le, H. D., Nguyen, T. V., Mai, V., \& Pham, A. T. (2024). ``FSO-Based HAP-Assisted Multi-UAV Backhauling Over $\mathcal{F}$ Channels With Imperfect CSI.'' \textit{IEEE Trans. Veh. Technol.}, 73(12), 19597--19612.\par\vspace{1.2pt}
+\textbf{[4]} Al-Hourani, A., Kandeepan, S., \& Lardner, S. (2014). ``Optimal LAP Altitude for Maximum Coverage.'' \textit{IEEE Wireless Commun. Lett.}, 3(6), 569--572.\par\vspace{1.2pt}
+\textbf{[5]} Mozaffari, M., Saad, W., Bennis, M., \& Debbah, M. (2016). ``Efficient Deployment of Multiple Unmanned Aerial Vehicles for Optimal Wireless Coverage.'' \textit{IEEE Commun. Lett.}, 20(8), 1647--1650.\par\vspace{1.2pt}
+\textbf{[6]} Kim, I. I., McArthur, B., \& Korevaar, E. (2001). ``Comparison of laser beam propagation at 785 nm and 1550 nm in fog and haze for optical wireless communications.'' \textit{Proc. SPIE 4214}, 26--37.\par\vspace{1.2pt}
+\textbf{[7]} Farid, A. A., \& Hranilovic, S. (2007). ``Outage Capacity Optimization for Free-Space Optical Links With Pointing Errors.'' \textit{J. Lightwave Technol.}, 25(7), 1702--1710.\par\vspace{1.2pt}
+\textbf{[8]} Esrafilian, O., Gangula, R., \& Gesbert, D. (2019). ``Learning to Communicate in UAV-Aided Wireless Networks: Map-Based Approaches.'' \textit{IEEE Internet of Things Journal}, 6(2), 1791--1802.\par\vspace{1.2pt}
+\textbf{[9]} Huu, M. N., Dao, D.-T., Le, H. V., Le, H. D., \& Pham, A. T. (2025). ``LLM-Assisted Hierarchical DRL Framework for Joint Satellite Handover and UAV Placement in Mixed FSO/RF Multi-Tier SAGIN.'' \textit{IEEE Journal} (Accepted).\par\vspace{1.2pt}
+\textbf{[10]} Zeng, Y., Xu, J., \& Zhang, R. (2019). ``Energy Minimization for Wireless Communication With Rotary-Wing UAV.'' \textit{IEEE Trans. Wireless Commun.}, 18(4), 2329--2345.\par\vspace{1.2pt}
+\textbf{[11]} Yu, C., Velu, A., Vinitsky, E., Gao, J., Wang, Y., Bayen, A., \& Wu, Y. (2022). ``The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games.'' \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 35, 24611--24624.\par\vspace{1.2pt}
+\textbf{[12]} Rashid, T., Samvelyan, M., Schroeder de Witt, C., Farquhar, G., Foerster, J., \& Whiteson, S. (2018). ``QMIX: Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning.'' \textit{Proc. ICML (PMLR 80)}, 4295--4304.\par\vspace{1.2pt}
+\textbf{[13]} Lowe, R., Wu, Y., Tamar, A., Harb, J., Abbeel, P., \& Mordatch, I. (2017). ``Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments.'' \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 30, 6379--6391.\par
 }
+\end{frame}
+
+% ==================================================
+% SLIDE CUỐI: CẢM ƠN & HỎI ĐÁP
+% ==================================================
+\begin{frame}[plain]
+    \vfill
+    \begin{center}
+        \includegraphics[height=1.15cm]{logo_bkdn.png}\hspace{0.35cm}%
+        \includegraphics[height=1.15cm]{logo_khoa.png}\\[0.45cm]
+        {\fontsize{28}{34}\selectfont\bfseries\color{SlateBlue}XIN CẢM ƠN!\par}\vspace{0.22cm}
+        {\large\color{CyanDeep}Quý Thầy Cô và các bạn đã lắng nghe\par}\vspace{0.40cm}
+        {\color{BorderGray}\rule{0.55\paperwidth}{0.7pt}}\\[0.30cm]
+        {\small\color{TextBody}\textbf{Hỏi \& Đáp (Q\&A) -- Demo trực tiếp trên NTN Lab v2.0}\par}\vspace{0.22cm}
+        {\footnotesize\color{TextMuted}GVHD: TS. Đào Duy Tuấn $\cdot$ Nhóm 7: Lê Nguyễn Trường Giang, Võ Huy Hùng, Nguyễn Bá Minh Nhật\par}
+    \end{center}
+    \vfill
 \end{frame}
 
 \end{document}

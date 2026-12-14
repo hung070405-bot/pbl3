@@ -4,7 +4,7 @@ from pathlib import Path
 import importlib.util
 import numpy as np
 from ntn.config import Config
-from ntn.physics import FSOModel,rf_rates
+from ntn.physics import FSOModel, compute_building_occlusion, relay_fso_capacity, rf_rates
 from ntn.environment import Environment,make_scenario
 from ntn.network import NumpyNetwork
 from ntn.agent import Agent,td_targets,ReplayBuffer,load_any_agent
@@ -341,6 +341,199 @@ class EnhancedAndPPOTests(unittest.TestCase):
         ev_fault=arena.apply_event('toggle_uav',uav_idx=1)
         self.assertFalse(ev_fault['left']['frame']['alive_mask'][1])
         self.assertFalse(ev_fault['right']['frame']['alive_mask'][1])
+
+    def test_uav_relay_conservation_and_storm_recovery(self):
+        c_off=Config(users=60,steps=5,use_sinr=True,enable_3d=True,enable_relay=False)
+        c_on=Config(users=60,steps=5,use_sinr=True,enable_3d=True,enable_relay=True,relay_range_m=950.0,relay_capacity_bps=1.8e9)
+        sc=make_scenario(c_on,30000,preset='disaster')
+        # Mây bão dày chỉ che UAV 0 tại (520,840), còn UAV 1 ở (960,640) trời quang (d ≈ 483m <= 950m)
+        sc.clouds[0]=0.5
+        sc.clouds[0,5,3]=7.5
+        xy=np.array([[520.,840.],[960.,640.],[1350.,1350.]])
+        e_off=Environment(c_off);e_off.reset(sc)
+        e_on=Environment(c_on);e_on.reset(sc)
+        m_off=e_off.measure(xy,0)
+        m_on=e_on.measure(xy,0)
+        self.assertEqual(m_off['relay_links'],[])
+        self.assertTrue(len(m_on['relay_links'])>=1)
+        self.assertGreater(m_on['relay_gbps'],0.0)
+        np.testing.assert_allclose(m_on['cfso'].sum(),m_on['direct_cfso'].sum(),rtol=1e-6)
+        self.assertGreater(m_on['uav_gbps'],m_off['uav_gbps'])
+
+    def test_mission_presets_sos_and_urban_building_occlusion(self):
+        from ntn.physics import compute_building_occlusion
+        c=Config(users=50,steps=30,use_sinr=True,enable_3d=True,enable_relay=True)
+        for preset in ['disaster','islands','urban']:
+            sc=make_scenario(c,30000,preset=preset)
+            self.assertEqual(sc.users.shape,(31,50,2))
+            self.assertIsNotNone(sc.priority_mask)
+            self.assertGreater(int(sc.priority_mask.sum()),0)
+            env=Environment(c);env.reset(sc)
+            self.assertEqual(env.info['sos_total'],int(sc.priority_mask.sum()))
+            self.assertEqual(len(env.explain_vectors()),3)
+
+        # Kiểm tra vật cản 3D: user (260,720) bị Tháp A (460,720,w=120,h=110m) che khi UAV ở z=150m (75m<110m), thoáng khi UAV lên z=390m (195m>110m)
+        blds=[{'x':460.,'y':720.,'w':120.,'d':100.,'h':110.}]
+        u=np.array([[260.,720.]])
+        occ_low=compute_building_occlusion(u,np.array([[540.,720.,150.]]),blds)
+        occ_high=compute_building_occlusion(u,np.array([[540.,720.,390.]]),blds)
+        self.assertTrue(bool(occ_low[0,0]))
+        self.assertFalse(bool(occ_high[0,0]))
+
+    def test_interactive_and_arena_mission_relay_toggle(self):
+        c=Config(users=30,steps=25,enable_3d=True,use_sinr=True)
+        sess=InteractiveSession(c,30000,25,'greedy',{},preset='disaster',enable_relay=True)
+        self.assertEqual(sess.preset,'disaster')
+        self.assertTrue(sess.cfg.enable_relay)
+        self.assertGreater(sess.frames[0]['sos_total'],0)
+        self.assertEqual(len(sess.frames[0]['explain']),3)
+        ev_r=sess.apply_event('toggle_relay',enable_relay=False)
+        self.assertFalse(sess.cfg.enable_relay)
+        self.assertIn('Tắt UAV–UAV Relay',ev_r['event']['label'])
+        st=sess.step(10)
+        self.assertEqual(len(st['frames']),10)
+
+        arena=ArenaSession(c,30000,25,'greedy','fixed',{},profile='enhanced',preset='urban',enable_relay=True)
+        sp=arena.start_payload({})
+        self.assertEqual(sp['preset'],'urban')
+        self.assertTrue(sp['buildings'] is not None and len(sp['buildings'])==6)
+        ev_ar=arena.apply_event('toggle_relay',enable_relay=False)
+        self.assertFalse(ev_ar['enable_relay'])
+        self.assertFalse(arena.left.cfg.enable_relay)
+        self.assertFalse(arena.right.cfg.enable_relay)
+
+    def test_flex_observation_permutation_invariance_and_shape(self):
+        for n_uav in (2,3,4,5):
+            c=Config(uavs=n_uav,users=40,steps=10,enable_3d=True,use_sinr=True)
+            env=Environment(c);env.reset(make_scenario(c,2026+n_uav,preset='disaster'))
+            obs=env.central_observation_flex()
+            self.assertEqual(obs.shape,(n_uav,env.flex_obs_dim))
+            self.assertEqual(env.flex_obs_dim,179)
+
+        # Kiểm tra bất biến hoán vị: đổi thứ tự các UAV thì vector quan sát của cùng 1 UAV phải giữ nguyên
+        c=Config(uavs=4,users=40,steps=10,enable_3d=True,use_sinr=True)
+        sc=make_scenario(c,777)
+        sc.initial_uavs=np.array([[310.,410.],[890.,430.],[520.,980.],[1140.,1070.]])
+        env=Environment(c);env.reset(sc)
+        obs_orig=env.central_observation_flex()
+
+        perm=[2,0,3,1]
+        env_p=Environment(c);env_p.reset(sc)
+        env_p.uav_xy=env.uav_xy[perm].copy()
+        env_p.uav_z=np.array([180.,240.,310.,370.])[perm]
+        env.uav_z=np.array([180.,240.,310.,370.])
+        env.info=env.measure(env.uav_xy,0,env.uav_z,env.alive_mask)
+        env_p.info=env_p.measure(env_p.uav_xy,0,env_p.uav_z,env_p.alive_mask)
+        obs_a=env.central_observation_flex()
+        obs_b=env_p.central_observation_flex()
+        np.testing.assert_allclose(obs_b,obs_a[perm],atol=1e-5)
+
+    def test_spawn_uav_and_flex_ppo_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg=Config(users=30,steps=12,enable_3d=True,use_sinr=True,smooth_overlap=True,energy_penalty=0.05,fault_prob=0.2)
+            out=train(cfg,'ppo_flex',4,Path(d)/'flex',backend='numpy',device='cpu',validate_every=2)
+            loaded,meta=load_any_agent(out/'best')
+            self.assertEqual(meta['obs_mode'],'flex')
+            self.assertEqual(loaded.obs_mode,'flex')
+
+            for n_uav in (2,4,5):
+                cn=Config(**{**cfg.to_dict(),'uavs':n_uav})
+                summ,_,frames=rollout(cn,make_scenario(cn,3000+n_uav,preset='disaster'),'ppo_flex',loaded)
+                self.assertEqual(len(frames[-1]['uavs']),n_uav)
+                self.assertGreater(summ['network_gbps'],0.0)
+
+            sess=InteractiveSession(cfg,30000,20,'ppo_flex',{'ppo_flex':(loaded,meta)},preset='disaster',enable_relay=True,uavs=3)
+            sess.step(3)
+            r4=sess.apply_event('spawn_uav',x=520.,y=840.)
+            self.assertEqual(r4['uavs'],4)
+            self.assertEqual(len(r4['frame']['uavs']),4)
+            st4=sess.step(3)
+            self.assertEqual(len(st4['frames'][-1]['uavs']),4)
+            r5=sess.apply_event('spawn_uav',x=960.,y=640.)
+            self.assertEqual(r5['uavs'],5)
+            with self.assertRaises(ValueError):
+                sess.apply_event('spawn_uav',x=750.,y=750.)
+
+    def test_outage_metrics_and_flex_4presets(self):
+        c=Config(users=40,steps=20,enable_3d=True,use_sinr=True,enable_relay=True)
+        sc=make_scenario(c,30001,preset='disaster')
+        summ,_,_=rollout(c,sc,'greedy',None)
+        for key in ('uav_outage_pct','prolonged_user_outage_pct','sos_prolonged_outage_pct'):
+            self.assertGreaterEqual(summ[key],0.0)
+            self.assertLessEqual(summ[key],100.0)
+        for key in ('max_uav_outage_streak','max_user_outage_streak'):
+            self.assertGreaterEqual(summ[key],0.0)
+            self.assertLessEqual(summ[key],float(c.steps))
+
+        with tempfile.TemporaryDirectory() as d:
+            cfg=Config(users=30,steps=10,enable_3d=True,use_sinr=True,smooth_overlap=True,energy_penalty=0.05)
+            out=train(cfg,'ppo_flex',7,Path(d)/'flex4',backend='numpy',device='cpu',validate_every=7)
+            self.assertTrue((out/'best'/'metadata.json').is_file())
+
+    def test_physical_channel_fso_norm_conical_beam_and_relay(self):
+        c=Config(enable_3d=True,use_sinr=True,realistic_channel=True,beamwidth_deg=90.0,noise_figure_db=9.0)
+        fso=FSOModel(c)
+        pts=np.array([[750.,750.],[300.,750.],[750.,300.],[1200.,1200.]])
+        norms=fso.pdf_norm(pts,[0.5,2.0,5.0,7.5],uav_z=[150.,250.,320.,400.])
+        np.testing.assert_allclose(norms,np.ones(4),atol=1e-3)
+
+        env=Environment(c)
+        radii=env.uav_radii(np.array([150.,250.,400.]))
+        np.testing.assert_allclose(radii,np.array([150.,250.,400.]),atol=1e-6)
+
+        # Kiểm tra độ lợi búp sóng đối xứng (trong búp vs ngoài búp) và nhiễu SINR khi 2 UAV trùng búp
+        u_in=np.array([[750.,750.]])
+        u_out=np.array([[1200.,750.]])  # ngoài búp 250m của UAV tại (750,750,250)
+        node=np.array([[750.,750.,250.]])
+        r_in=rf_rates(u_in,node,200,use_sinr=True,realistic_channel=True,beamwidth_deg=90.,noise_figure_db=9.)[0,0]
+        r_out=rf_rates(u_out,node,200,use_sinr=True,realistic_channel=True,beamwidth_deg=90.,noise_figure_db=9.)[0,0]
+        self.assertGreater(r_in,r_out)
+
+        two_overlap=np.array([[750.,750.,250.],[760.,750.,250.]])
+        r_sinr=rf_rates(u_in,two_overlap,200,use_sinr=True,realistic_channel=True,beamwidth_deg=90.,noise_figure_db=9.)[0,0]
+        self.assertLess(r_sinr,r_in)
+
+        caps=[relay_fso_capacity(d) for d in (150.,350.,600.,950.)]
+        self.assertTrue(all(0.0<=v<=1.8e9 for v in caps))
+        self.assertTrue(all(caps[i]>=caps[i+1] for i in range(len(caps)-1)))
+        self.assertGreater(caps[1],caps[-1])
+
+    def test_d3qn_3d_discrete_actions_obs_and_roundtrip(self):
+        c2d=Config(steps=4,users=20,enable_3d=False)
+        env2d=Environment(c2d)
+        env2d.reset(make_scenario(c2d,1234))
+        with self.assertRaises(ValueError):
+            env2d.move_3d(env2d.uav_xy,env2d.uav_z,np.array([5,4,6]))
+
+        c3d=Config(steps=6,users=25,enable_3d=True,use_sinr=True,smooth_overlap=True,realistic_channel=True,beamwidth_deg=70.0,
+                   batch_size=4,warmup_steps=4,replay_size=30,train_every=1,target_every=2,hidden=(16,),epsilon_decay_steps=12,fault_prob=0.5)
+        env3d=Environment(c3d)
+        sc3d=make_scenario(c3d,1235)
+        env3d.reset(sc3d)
+        obs3d=env3d.observation_3d()
+        self.assertEqual(obs3d.shape,(c3d.uavs,154))
+        new_xy,new_z=env3d.move_3d(env3d.uav_xy,env3d.uav_z,np.array([5,6,4]))
+        np.testing.assert_allclose(new_xy,env3d.uav_xy)
+        np.testing.assert_allclose(new_z,[c3d.uav_altitude_m+c3d.move_z_m,c3d.uav_altitude_m-c3d.move_z_m,c3d.uav_altitude_m])
+        env3d.set_uav_alive(1,False)
+        obs_fault=env3d.observation_3d()
+        self.assertEqual(obs_fault[0,6+3],1.0)
+        self.assertEqual(obs_fault[0,6+4],0.0)
+
+        with tempfile.TemporaryDirectory() as d:
+            out=train(c3d,'d3qn',3,Path(d)/'d3qn3d','numpy','cpu',validate_every=3,shared_network=True)
+            loaded,meta=load_any_agent(out/'latest')
+            self.assertEqual(meta['action_dim'],7)
+            self.assertEqual(meta['obs_mode'],'3d')
+            self.assertEqual(meta['dims'][-1],7)
+            self.assertEqual(meta['dims'][0],154)
+            self.assertTrue(meta['shared_network'])
+            summ,_,frames=rollout(c3d,make_scenario(c3d,20005),'d3qn',loaded)
+            self.assertEqual(len(frames),6)
+            self.assertTrue(np.isfinite(summ['network_gbps']))
+            sess=InteractiveSession(c3d,30001,6,'d3qn',{'d3qn':(loaded,meta)})
+            res=sess.step(2)
+            self.assertEqual(res['step'],2)
 
 
 if __name__=='__main__':unittest.main()

@@ -1,7 +1,7 @@
 {
   "purpose": "training",
-  "completed_episodes": 360,
-  "requested_episodes": 360,
+  "completed_episodes": 320,
+  "requested_episodes": 320,
   "training_seed_start": 142,
   "validation_seeds": [
     10000,
@@ -10,12 +10,13 @@
     10003,
     10004
   ],
-  "started_utc": "2026-11-25T15:08:34.356571+00:00",
+  "started_utc": "2026-12-06T12:08:58.727588+00:00",
   "status": "complete",
-  "elapsed_s": 374.37290299999586,
+  "elapsed_s": 302.56594340001175,
   "format_version": 2,
   "algorithm": "ppo",
   "centralized": true,
+  "obs_mode": "legacy",
   "observe_cloud": true,
   "config": {
     "area_m": 1500.0,
@@ -34,7 +35,7 @@
     "user_grid": 6,
     "rate_threshold_bps": 600000000.0,
     "reward_global_weight": 0.3,
-    "overlap_penalty": 1.0,
+    "overlap_penalty": 2.0,
     "gamma": 0.99,
     "learning_rate": 0.0003,
     "batch_size": 64,
@@ -58,7 +59,13 @@
     "uav_alt_min_m": 150.0,
     "uav_alt_max_m": 400.0,
     "move_z_m": 15.0,
-    "fault_prob": 0.15
+    "fault_prob": 0.15,
+    "enable_relay": false,
+    "relay_range_m": 950.0,
+    "relay_capacity_bps": 1800000000.0,
+    "realistic_channel": true,
+    "beamwidth_deg": 70.0,
+    "noise_figure_db": 9.0
   },
   "central_obs_dim": 169,
   "action_dim": 3,
@@ -75,8 +82,8 @@
     64,
     1
   ],
-  "environment_steps": 43200,
-  "gradient_updates": 90,
+  "environment_steps": 38400,
+  "gradient_updates": 80,
   "backend": "numpy",
   "device": "cpu"
 }

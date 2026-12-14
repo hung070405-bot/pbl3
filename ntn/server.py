@@ -9,25 +9,35 @@ import numpy as np
 from .config import Config
 from .agent import Agent, load_any_agent
 from .environment import Environment, make_scenario, baseline_actions
-from .physics import rf_rates
-from .experiment import rollout, METRICS
+from .physics import rf_rates, rf_spectral_efficiency
+from .experiment import rollout, METRICS, _agent_obs, _offline_kmeans_step
 
 
 class InteractiveSession:
     """Phiên mô phỏng tương tác từng bước: cho phép thả mây, xóa mây và dời cụm user trực tiếp."""
 
-    def __init__(self, cfg, seed, steps, policy, loaded_models):
+    def __init__(self, cfg, seed, steps, policy, loaded_models, preset='standard', enable_relay=False, auto_schedule=True, uavs=None):
         self.id = uuid.uuid4().hex[:12]
         self.cfg = Config(**cfg.to_dict())
         self.cfg.steps = int(steps)
+        if uavs is not None:
+            self.cfg.uavs = int(uavs)
+        self.cfg.enable_relay = bool(enable_relay)
+        self.cfg.validate()
         self.seed = int(seed)
+        self.preset = str(preset or 'standard')
+        self.auto_schedule = bool(auto_schedule)
         self.loaded = loaded_models
         self.policy = policy
         self.agent = loaded_models[policy][0] if policy in loaded_models else None
-        self.scenario = make_scenario(self.cfg, self.seed)
+        self.scenario = make_scenario(self.cfg, self.seed, preset=self.preset)
+        self.scheduled_events = list(self.scenario.scheduled_events or [])
+        self._fired_sched = set()
         self.env = Environment(self.cfg, self.agent.observe_cloud if self.agent else True)
-        self.obs = self.env.reset(self.scenario)
+        self.env.reset(self.scenario)
+        self.obs = self._current_obs()
         self.rng = np.random.default_rng(self.seed + 987654)
+        self._prev_active_cnt = None
         self.distance = 0.0
         self.events = []
         self.rows = []
@@ -45,6 +55,11 @@ class InteractiveSession:
             'reward_mean': float(info['reward'].mean()),
             'distance_m': float(self.distance),
             'decision_ms': float(decision_ms),
+            'inference_ms': float(decision_ms),
+            'user_qos_pct': float(info.get('user_qos_pct', 0.0)),
+            'sos_qos_pct': float(info.get('sos_qos_pct', 0.0)),
+            'min_battery_kj': float(info.get('min_battery_kj', self.cfg.battery_max_kj)),
+            'collision_pairs': int(info.get('collision_pairs', 0)),
         }
         frame = {
             't': t,
@@ -57,6 +72,17 @@ class InteractiveSession:
             'assigned': info['assigned'].tolist(),
             'ruav_gbps': (info['ruav'] / 1e9).tolist(),
             'cfso_gbps': (info['cfso'] / 1e9).tolist(),
+            'direct_cfso_gbps': (info.get('direct_cfso', info['cfso']) / 1e9).tolist(),
+            'user_qos_ok': info.get('user_qos_ok', np.asarray(info['assigned']) >= 0).tolist(),
+            'battery_kj': info.get('battery_kj', np.full(self.cfg.uavs, self.cfg.battery_max_kj)).tolist(),
+            'battery_depleted': info.get('battery_depleted', np.zeros(self.cfg.uavs, dtype=bool)).tolist(),
+            'relay_links': info.get('relay_links', []),
+            'relay_gbps': float(info.get('relay_gbps', 0.0)),
+            'sos_total': int(info.get('sos_total', 0)),
+            'sos_uav': int(info.get('sos_uav', 0)),
+            'sos_cov_pct': float(info.get('sos_cov_pct', 0.0)),
+            'blocked_links': int(info.get('blocked_links', 0)),
+            'explain': self.env.explain_vectors(),
             'actions': np.asarray(actions).tolist(),
             **row,
         }
@@ -72,13 +98,18 @@ class InteractiveSession:
             self.frames.append(frame)
         return row, frame
 
+    def _current_obs(self):
+        if self.agent is None or getattr(self.agent, 'centralized', False):
+            return self.env.observation()
+        return _agent_obs(self.env, self.agent)
+
     def switch_policy(self, policy):
-        if policy not in ['fixed', 'random', 'greedy', *self.loaded]:
+        if policy not in ['fixed', 'random', 'greedy', 'greedy_3d', 'offline_kmeans', *self.loaded]:
             raise ValueError('Policy không hợp lệ hoặc chưa có model.')
         self.policy = policy
         self.agent = self.loaded[policy][0] if policy in self.loaded else None
         self.env.observe_cloud = self.agent.observe_cloud if self.agent else True
-        self.obs = self.env.observation()
+        self.obs = self._current_obs()
         return self.loaded[policy][1] if self.agent else None
 
     def step(self, count=1):
@@ -90,16 +121,36 @@ class InteractiveSession:
                 done = True
                 break
             t0 = time.perf_counter()
-            if self.agent is None:
-                actions = baseline_actions(self.env, self.policy, self.rng)
-            elif getattr(self.agent, 'centralized', False):
-                actions = self.agent.act(self.env.central_observation(), deterministic=True)
+            if self.policy == 'offline_kmeans' and self.agent is None:
+                eff_now = int(np.sum(self.env.alive_mask & (~self.env.battery_depleted))) if self.cfg.zeng_energy else int(np.sum(self.env.alive_mask))
+                _, _, done, info = _offline_kmeans_step(self.env, self.env.t + 1, self.rng, prev_active_count=self._prev_active_cnt)
+                self._prev_active_cnt = eff_now
+                decision_ms = (time.perf_counter() - t0) * 1000.0
+                actions = np.zeros(self.cfg.uavs, dtype=np.int64)
             else:
-                actions = self.agent.act(self.obs)
-            decision_ms = (time.perf_counter() - t0) * 1000.0
-            self.obs, _, done, info = self.env.step(actions)
+                if self.agent is None:
+                    actions = baseline_actions(self.env, self.policy, self.rng)
+                elif getattr(self.agent, 'centralized', False):
+                    actions = self.agent.act(self.env.agent_central_obs(self.agent), deterministic=True)
+                else:
+                    actions = self.agent.act(self.obs)
+                decision_ms = (time.perf_counter() - t0) * 1000.0
+                _, _, done, info = self.env.step(actions)
+            self.obs = self._current_obs()
             self.distance += float(info['distance_m'].sum())
             r, f = self._record(actions, decision_ms)
+            if self.auto_schedule and self.scheduled_events:
+                for idx_ev, sev in enumerate(self.scheduled_events):
+                    if int(sev.get('step', -1)) == self.env.t and idx_ev not in self._fired_sched:
+                        self._fired_sched.add(idx_ev)
+                        res_ev = self.apply_event(
+                            sev['kind'],
+                            x=sev.get('x', 0.0), y=sev.get('y', 0.0),
+                            radius_m=sev.get('radius_m'), intensity=sev.get('intensity'),
+                            fraction=sev.get('fraction', 0.45),
+                            uav_idx=sev.get('uav_idx'), alive=sev.get('alive'),
+                        )
+                        r, f = res_ev['row'], res_ev['frame']
             new_rows.append(r)
             new_frames.append(f)
             if done:
@@ -115,7 +166,7 @@ class InteractiveSession:
             'events': self.events,
         }
 
-    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None):
+    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None):
         c = self.cfg
         t_now = self.env.t
         ev_extra = {}
@@ -130,8 +181,8 @@ class InteractiveSession:
             centers = (np.arange(g) + 0.5) * cell
             gx, gy = np.meshgrid(centers, centers)
             for k in range(t_now, c.steps + 1):
-                # Đám mây trôi tự nhiên theo gió (cloud_speed_m mỗi bước)
-                cx = (x + (k - t_now) * c.cloud_speed_m) % c.area_m
+                # Đám mây trôi tự nhiên theo gió về hướng -x (khớp _make_cloud_strip)
+                cx = (x - (k - t_now) * c.cloud_speed_m) % c.area_m
                 dx = np.minimum(np.abs(gx - cx), c.area_m - np.abs(gx - cx))
                 dy = gy - y
                 dist2 = dx * dx + dy * dy
@@ -164,7 +215,21 @@ class InteractiveSession:
                 self.scenario.users[k, idx] = np.clip(self.scenario.users[k, idx] + shifts, 0.0, c.area_m - 1.0)
             # Cập nhật lại HAP baseline rate từ t_now trở đi
             rem_users = self.scenario.users[t_now:].reshape(-1, 2)
-            self.env.hap_rates[t_now:] = rf_rates(rem_users, self.env.hap, c.users).reshape(c.steps + 1 - t_now, c.users)
+            if c.channel_v2:
+                self.env.hap_se[t_now:] = rf_spectral_efficiency(
+                    rem_users, self.env.hap, use_sinr=False,
+                    carrier_freq_hz=c.carrier_freq_hz, rf_bandwidth_hz=c.hap_bandwidth_hz,
+                    beamwidth_deg=c.beamwidth_deg, noise_figure_db=c.noise_figure_db,
+                    hap_gain_dbi=c.hap_gain_dbi,
+                ).reshape(c.steps + 1 - t_now, c.users)
+                self.env.hap_rates[t_now:] = (c.hap_bandwidth_hz / c.users) * self.env.hap_se[t_now:]
+            else:
+                self.env.hap_rates[t_now:] = rf_rates(
+                    rem_users, self.env.hap, c.users,
+                    realistic_channel=c.realistic_channel,
+                    beamwidth_deg=c.beamwidth_deg,
+                    noise_figure_db=c.noise_figure_db,
+                ).reshape(c.steps + 1 - t_now, c.users)
             label = 'Dời cụm user'
         elif kind == 'toggle_uav':
             if uav_idx is None:
@@ -178,19 +243,57 @@ class InteractiveSession:
             y = float(self.env.uav_xy[idx, 1])
             label = f'{"Khôi phục" if next_alive else "Ngắt"} UAV {idx + 1}'
             ev_extra = {'uav_idx': idx, 'alive': next_alive}
+        elif kind == 'toggle_relay':
+            next_relay = (not bool(c.enable_relay)) if enable_relay is None else bool(enable_relay)
+            c.enable_relay = next_relay
+            x = 0.5 * c.area_m
+            y = 0.5 * c.area_m
+            label = 'Bật UAV–UAV Relay' if next_relay else 'Tắt UAV–UAV Relay'
+            ev_extra = {'enable_relay': next_relay}
+        elif kind == 'spawn_uav':
+            if self.agent is not None and getattr(self.agent, 'obs_mode', 'legacy') not in ('flex', 'flex_mappo'):
+                flex_key = 'flex_mappo' if 'flex_mappo' in self.loaded else ('ppo_flex' if 'ppo_flex' in self.loaded else None)
+                if flex_key is not None:
+                    self.policy = flex_key
+                    self.agent = self.loaded[flex_key][0]
+                    self.env.observe_cloud = self.agent.observe_cloud
+                    flex_name = 'Flex-MAPPO' if flex_key == 'flex_mappo' else 'PPO Linh hoạt'
+                    sw_note = f' (chuyển {flex_name})'
+                else:
+                    raise ValueError('Chính sách hiện tại cố định 3 UAV. Hãy chọn Flex-MAPPO hoặc Greedy để thả thêm UAV.')
+            else:
+                sw_note = ''
+            new_idx = self.env.spawn_uav(x, y)
+            x = float(self.env.uav_xy[new_idx, 0])
+            y = float(self.env.uav_xy[new_idx, 1])
+            label = f'Thả UAV cứu viện {new_idx + 1}{sw_note}'
+            ev_extra = {'uav_idx': new_idx, 'uavs': int(c.uavs), 'policy': self.policy}
         else:
             raise ValueError(f'Sự kiện không hỗ trợ: {kind}')
 
         # Đo lại trạng thái vật lý tức thì tại bước hiện tại và cập nhật frame cuối
         prev_energy_kj = self.env.info.get('energy_kj', 0.0)
         prev_dist = self.env.info.get('distance_m', np.zeros(c.uavs, dtype=np.float64))
-        self.env.info = self.env.measure(self.env.uav_xy, t_now)
+        self.env.info = self.env.measure(
+            self.env.uav_xy, t_now, self.env.uav_z, self.env.alive_mask,
+            battery_kj=self.env.battery_kj, prev_outage_streak=self.env.user_outage_streak,
+        )
         self.env.info['distance_m'] = prev_dist
         self.env.info['energy_kj'] = prev_energy_kj
         if prev_energy_kj > 0:
-            self.env.info['ee_mbpj'] = float((self.env.info['ruav'].sum() / 1e6) / (prev_energy_kj * 1000.0 + 1e-9))
-        self.obs = self.env.observation()
-        last_actions = self.frames[-1]['actions'] if self.frames else [4] * c.uavs
+            if c.channel_v2:
+                self.env.info['ee_mbpj'] = float((self.env.info['network_gbps'] * 1000.0 * c.dt_s) / (prev_energy_kj * 1000.0 + 1e-9))
+            else:
+                self.env.info['ee_mbpj'] = float((self.env.info['ruav'].sum() / 1e6) / (prev_energy_kj * 1000.0 + 1e-9))
+        self.obs = self._current_obs()
+        last_actions = list(self.frames[-1]['actions']) if self.frames else []
+        if len(last_actions) < c.uavs:
+            pad_item = [0.0, 0.0, 0.0] if (last_actions and isinstance(last_actions[0], list) and len(last_actions[0]) == 3) else (
+                [0.0, 0.0] if (last_actions and isinstance(last_actions[0], list)) else 4
+            )
+            last_actions.extend([pad_item] * (c.uavs - len(last_actions)))
+        elif len(last_actions) > c.uavs:
+            last_actions = last_actions[:c.uavs]
         last_ms = self.frames[-1]['decision_ms'] if self.frames else 0.0
         row, frame = self._build_entry(last_actions, last_ms)
         if self.frames:
@@ -200,6 +303,8 @@ class InteractiveSession:
         self.events.append(ev)
         return {
             'session_id': self.id,
+            'uavs': int(c.uavs),
+            'policy': self.policy,
             'step': t_now,
             'max_steps': c.steps,
             'event': ev,
@@ -212,25 +317,41 @@ class InteractiveSession:
 class ArenaSession:
     """Đấu trường so sánh song song 2 chính sách trên cùng kịch bản và sự kiện đồng thời."""
 
-    def __init__(self, cfg, seed, steps, policy_left, policy_right, loaded_models, profile='default'):
+    def __init__(self, cfg, seed, steps, policy_left, policy_right, loaded_models, profile='default', preset='standard', enable_relay=False, uavs=None):
         self.id = uuid.uuid4().hex[:12]
         self.profile = profile
+        self.preset = str(preset or 'standard')
         self.cfg = Config(**cfg.to_dict())
         self.cfg.steps = int(steps)
+        if uavs is not None:
+            self.cfg.uavs = int(uavs)
+        self.cfg.enable_relay = bool(enable_relay)
+        self.cfg.validate()
         self.seed = int(seed)
-        self.left = InteractiveSession(self.cfg, self.seed, self.cfg.steps, policy_left, loaded_models)
-        self.right = InteractiveSession(self.cfg, self.seed, self.cfg.steps, policy_right, loaded_models)
+        self.left = InteractiveSession(self.cfg, self.seed, self.cfg.steps, policy_left, loaded_models,
+                                       preset=self.preset, enable_relay=self.cfg.enable_relay, auto_schedule=False, uavs=self.cfg.uavs)
+        self.right = InteractiveSession(self.cfg, self.seed, self.cfg.steps, policy_right, loaded_models,
+                                        preset=self.preset, enable_relay=self.cfg.enable_relay, auto_schedule=False, uavs=self.cfg.uavs)
+        self.scheduled_events = list(self.left.scenario.scheduled_events or [])
+        self._fired_sched = set()
 
     def start_payload(self, loaded_models):
+        sc = self.left.scenario
         return {
             'arena_id': self.id,
             'profile': self.profile,
+            'preset': self.preset,
+            'enable_relay': bool(self.cfg.enable_relay),
             'config': self.cfg.to_dict(),
             'seed': self.seed,
             'step': 0,
             'max_steps': self.cfg.steps,
             'done': False,
             'events': [],
+            'priority_mask': sc.priority_mask.tolist() if sc.priority_mask is not None else None,
+            'buildings': sc.buildings,
+            'landmarks': sc.landmarks,
+            'scheduled_events': self.scheduled_events,
             'left': {
                 'policy': self.left.policy,
                 'rows': self.left.rows,
@@ -246,21 +367,49 @@ class ArenaSession:
         }
 
     def step(self, count=1):
-        res_l = self.left.step(count)
-        res_r = self.right.step(count)
+        count = max(1, min(int(count), 30))
+        rows_l, frames_l, rows_r, frames_r = [], [], [], []
+        done = self.left.env.t >= self.cfg.steps
+        for _ in range(count):
+            res_l = self.left.step(1)
+            res_r = self.right.step(1)
+            if not res_l['rows']:
+                done = True
+                break
+            r_l, f_l = res_l['rows'][-1], res_l['frames'][-1]
+            r_r, f_r = res_r['rows'][-1], res_r['frames'][-1]
+            cur_t = self.left.env.t
+            for idx_ev, sev in enumerate(self.scheduled_events):
+                if int(sev.get('step', -1)) == cur_t and idx_ev not in self._fired_sched:
+                    self._fired_sched.add(idx_ev)
+                    ev_res = self.apply_event(
+                        sev['kind'],
+                        x=sev.get('x', 0.0), y=sev.get('y', 0.0),
+                        radius_m=sev.get('radius_m'), intensity=sev.get('intensity'),
+                        fraction=sev.get('fraction', 0.45),
+                        uav_idx=sev.get('uav_idx'), alive=sev.get('alive'),
+                    )
+                    r_l, f_l = ev_res['left']['row'], ev_res['left']['frame']
+                    r_r, f_r = ev_res['right']['row'], ev_res['right']['frame']
+            rows_l.append(r_l); frames_l.append(f_l)
+            rows_r.append(r_r); frames_r.append(f_r)
+            done = res_l['done'] or res_r['done']
+            if done:
+                break
         return {
             'arena_id': self.id,
             'profile': self.profile,
-            'step': res_l['step'],
-            'max_steps': res_l['max_steps'],
-            'done': res_l['done'] or res_r['done'],
+            'step': self.left.env.t,
+            'max_steps': self.cfg.steps,
+            'done': bool(done),
             'events': self.left.events,
-            'left': {'policy': res_l['policy'], 'rows': res_l['rows'], 'frames': res_l['frames']},
-            'right': {'policy': res_r['policy'], 'rows': res_r['rows'], 'frames': res_r['frames']},
+            'left': {'policy': self.left.policy, 'rows': rows_l, 'frames': frames_l},
+            'right': {'policy': self.right.policy, 'rows': rows_r, 'frames': frames_r},
         }
 
-    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None):
+    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None):
         target_alive = alive
+        target_relay = enable_relay
         if kind == 'toggle_uav' and target_alive is None:
             if uav_idx is None:
                 raise ValueError('Thiếu chỉ số uav_idx.')
@@ -268,26 +417,47 @@ class ArenaSession:
             if not 0 <= idx < self.cfg.uavs:
                 raise ValueError(f'Chỉ số UAV không hợp lệ: {idx}')
             target_alive = not bool(self.left.env.alive_mask[idx])
-        res_l = self.left.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction, uav_idx=uav_idx, alive=target_alive)
-        res_r = self.right.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction, uav_idx=uav_idx, alive=target_alive)
+        if kind == 'toggle_relay' and target_relay is None:
+            target_relay = not bool(self.left.cfg.enable_relay)
+        if kind == 'spawn_uav':
+            if self.cfg.uavs >= 5:
+                raise ValueError('Đã đạt tối đa 5 UAV trong đội bay.')
+            for side in (self.left, self.right):
+                if (side.agent is not None
+                        and getattr(side.agent, 'obs_mode', 'legacy') not in ('flex', 'flex_mappo')
+                        and 'flex_mappo' not in side.loaded
+                        and 'ppo_flex' not in side.loaded):
+                    raise ValueError('Chính sách hai bên cần hỗ trợ thả UAV (Flex-MAPPO / PPO Linh hoạt hoặc baseline).')
+        res_l = self.left.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction,
+                                      uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay)
+        res_r = self.right.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction,
+                                       uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay)
+        self.cfg.enable_relay = bool(self.left.cfg.enable_relay)
+        self.cfg.uavs = int(self.left.cfg.uavs)
         return {
             'arena_id': self.id,
             'profile': self.profile,
+            'uavs': int(self.cfg.uavs),
+            'enable_relay': bool(self.cfg.enable_relay),
             'step': res_l['step'],
             'max_steps': res_l['max_steps'],
             'event': res_l['event'],
             'events': res_l['events'],
-            'left': {'row': res_l['row'], 'frame': res_l['frame']},
-            'right': {'row': res_r['row'], 'frame': res_r['frame']},
+            'left': {'policy': res_l['policy'], 'row': res_l['row'], 'frame': res_l['frame']},
+            'right': {'policy': res_r['policy'], 'row': res_r['row'], 'frame': res_r['frame']},
         }
 
 
-def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
+def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_model_paths=None):
     default_cfg = Config.load(root / 'configs' / 'default.json')
     enh_path = root / 'configs' / 'enhanced.json'
     enhanced_cfg = Config.load(enh_path) if enh_path.exists() else Config(
         **{**default_cfg.to_dict(), 'use_sinr': True, 'smooth_overlap': True, 'overlap_penalty': 1.2,
            'energy_penalty': 0.08, 'enable_3d': True, 'fault_prob': 0.15}
+    ).validate()
+    v2_path = root / 'configs' / 'v2.json'
+    v2_cfg = Config.load(v2_path) if v2_path.exists() else Config(
+        **{**enhanced_cfg.to_dict(), 'channel_v2': True, 'zeng_energy': True, 'relay_pointing_error': True}
     ).validate()
 
     def load_map(paths):
@@ -300,6 +470,7 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
     profiles = {
         'default': {'config': default_cfg, 'loaded': load_map(model_paths)},
         'enhanced': {'config': enhanced_cfg, 'loaded': load_map(enhanced_model_paths)},
+        'v2': {'config': v2_cfg, 'loaded': load_map(v2_model_paths)},
     }
     sessions = {}
     arenas = {}
@@ -310,16 +481,22 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
             raise ValueError(f'Môi trường không hợp lệ: {prof}')
         return prof, profiles[prof]['config'], profiles[prof]['loaded']
 
-    def check_policy(policy, prof_name='default'):
+    def check_policy(policy, prof_name='default', uavs=None):
         _, prof_cfg, prof_loaded = get_profile(prof_name)
-        if policy not in ['fixed', 'random', 'greedy', *prof_loaded]:
+        target_uavs = int(prof_cfg.uavs if uavs is None else uavs)
+        if not 2 <= target_uavs <= 5:
+            raise ValueError('Số UAV phải từ 2 đến 5.')
+        if policy not in ['fixed', 'random', 'greedy', 'greedy_3d', 'offline_kmeans', *prof_loaded]:
             raise ValueError(f'Policy "{policy}" chưa có model cho chế độ "{prof_name}".')
         agent = prof_loaded[policy][0] if policy in prof_loaded else None
         if agent:
-            for key in ['area_m', 'uavs', 'users', 'uav_altitude_m', 'hap_altitude_m', 'radius_m', 'move_m', 'cloud_grid', 'user_grid', 'use_sinr', 'enable_3d']:
+            is_flex = getattr(agent, 'obs_mode', 'legacy') in ('flex', 'flex_mappo')
+            if not is_flex and int(agent.cfg.uavs) != target_uavs:
+                raise ValueError(f'Chính sách "{policy}" cố định {agent.cfg.uavs} UAV. Hãy chọn "Flex-MAPPO / PPO Linh hoạt (2–5 UAV)" hoặc baseline để chạy {target_uavs} UAV.')
+            for key in ['area_m', 'users', 'uav_altitude_m', 'hap_altitude_m', 'radius_m', 'move_m', 'cloud_grid', 'user_grid', 'use_sinr', 'enable_3d', 'realistic_channel', 'beamwidth_deg', 'channel_v2', 'carrier_freq_hz', 'rf_bandwidth_hz']:
                 if getattr(agent.cfg, key) != getattr(prof_cfg, key):
                     raise ValueError('Model custom không khớp cấu hình giao diện. Dùng evaluate --config để chạy đúng.')
-        return agent, prof_cfg, prof_loaded
+        return agent, prof_cfg, prof_loaded, target_uavs
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, body, status=200, kind='application/json; charset=utf-8'):
@@ -349,6 +526,12 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                     if target.parent == vendor_dir and target.suffix == '.js' and target.is_file():
                         return self.reply(target.read_bytes(), kind='application/javascript; charset=utf-8')
                     return self.reply({'error': 'Không tìm thấy tệp vendor.'}, 404)
+                if route.path.startswith('/api/plots/'):
+                    eval_v2_dir = (root / 'outputs' / 'eval_v2').resolve()
+                    target = (eval_v2_dir / route.path.removeprefix('/api/plots/')).resolve()
+                    if target.parent == eval_v2_dir and target.suffix.lower() == '.png' and target.is_file():
+                        return self.reply(target.read_bytes(), kind='image/png')
+                    return self.reply({'error': 'Không tìm thấy biểu đồ.'}, 404)
                 if route.path == '/api/info':
                     return self.reply({
                         'models': {k: v[1] for k, v in profiles['default']['loaded'].items()},
@@ -372,27 +555,53 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                         p_def = root / 'outputs' / 'example_evaluation' / 'summary.csv'
                     p_enh = root / 'outputs' / 'eval_step1_enhanced' / 'summary.csv'
                     p_flt = root / 'outputs' / 'eval_step1_enhanced' / 'fault_tolerance.csv'
+                    p_rly = root / 'outputs' / 'eval_step1_enhanced' / 'relay_ablation.csv'
+                    p_fleet = root / 'outputs' / 'eval_step1_enhanced' / 'fleet_scaling.csv'
+                    p_presets = root / 'outputs' / 'eval_step1_enhanced' / 'preset_benchmark.csv'
+                    ev2 = root / 'outputs' / 'eval_v2'
                     return self.reply({
                         'default': read_csv_if(p_def),
                         'enhanced': read_csv_if(p_enh),
                         'fault': read_csv_if(p_flt),
+                        'relay': read_csv_if(p_rly),
+                        'fleet': read_csv_if(p_fleet),
+                        'presets': read_csv_if(p_presets),
+                        'v2': {
+                            'presets': read_csv_if(ev2 / 'preset_benchmark_v2.csv'),
+                            'stats': read_csv_if(ev2 / 'stats_tests_v2.csv'),
+                            'fault': read_csv_if(ev2 / 'fault_tolerance_v2.csv'),
+                            'relay': read_csv_if(ev2 / 'relay_ablation_v2.csv'),
+                            'fleet': read_csv_if(ev2 / 'fleet_scaling_v2.csv'),
+                        },
                     })
                 if route.path == '/api/simulate':
                     q = parse_qs(route.query)
                     policy = q.get('policy', ['dqn'])[0]
                     prof_name = q.get('profile', ['default'])[0]
+                    preset = q.get('preset', ['standard'])[0]
+                    enable_relay = str(q.get('enable_relay', ['0'])[0]).lower() in ('1', 'true', 'yes')
                     seed = int(q.get('seed', ['30000'])[0])
                     steps = int(q.get('steps', ['120'])[0])
+                    uavs = int(q['uavs'][0]) if 'uavs' in q else None
                     if not 1 <= steps <= 300 or not 0 <= seed <= 2**32 - 1:
                         raise ValueError('steps cần 1-300; seed không âm, tối đa 2^32-1.')
-                    agent, prof_cfg, prof_loaded = check_policy(policy, prof_name)
+                    agent, prof_cfg, prof_loaded, target_uavs = check_policy(policy, prof_name, uavs)
                     current = Config(**prof_cfg.to_dict())
                     current.steps = steps
-                    summary, rows, frames = rollout(current, make_scenario(current, seed), policy, agent)
+                    current.uavs = target_uavs
+                    current.enable_relay = enable_relay
+                    sc = make_scenario(current, seed, preset=preset)
+                    summary, rows, frames = rollout(current, sc, policy, agent)
                     return self.reply({
                         'profile': prof_name,
+                        'preset': preset,
+                        'enable_relay': enable_relay,
                         'config': current.to_dict(),
                         'policy': policy,
+                        'priority_mask': sc.priority_mask.tolist() if sc.priority_mask is not None else None,
+                        'buildings': sc.buildings,
+                        'landmarks': sc.landmarks,
+                        'scheduled_events': sc.scheduled_events,
                         'summary': summary,
                         'rows': rows,
                         'frames': frames,
@@ -409,26 +618,36 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                 if route.path == '/api/interactive/start':
                     policy = str(payload.get('policy', 'double'))
                     prof_name = str(payload.get('profile', 'default'))
+                    preset = str(payload.get('preset', 'standard'))
+                    enable_relay = bool(payload.get('enable_relay', False))
                     seed = int(payload.get('seed', 30000))
                     steps = int(payload.get('steps', 120))
+                    uavs = int(payload['uavs']) if payload.get('uavs') is not None else None
                     if not 1 <= steps <= 300 or not 0 <= seed <= 2**32 - 1:
                         raise ValueError('steps cần 1-300; seed không âm, tối đa 2^32-1.')
-                    _, prof_cfg, prof_loaded = check_policy(policy, prof_name)
+                    _, prof_cfg, prof_loaded, target_uavs = check_policy(policy, prof_name, uavs)
                     # Giới hạn bộ nhớ tối đa 16 phiên gần nhất
                     if len(sessions) >= 16:
                         sessions.pop(next(iter(sessions)))
-                    sess = InteractiveSession(prof_cfg, seed, steps, policy, prof_loaded)
+                    sess = InteractiveSession(prof_cfg, seed, steps, policy, prof_loaded, preset=preset, enable_relay=enable_relay, uavs=target_uavs)
                     sess.profile = prof_name
                     sessions[sess.id] = sess
+                    sc = sess.scenario
                     return self.reply({
                         'session_id': sess.id,
                         'profile': prof_name,
+                        'preset': preset,
+                        'enable_relay': bool(sess.cfg.enable_relay),
                         'config': sess.cfg.to_dict(),
                         'policy': sess.policy,
                         'seed': sess.seed,
                         'step': sess.env.t,
                         'max_steps': sess.cfg.steps,
                         'done': False,
+                        'priority_mask': sc.priority_mask.tolist() if sc.priority_mask is not None else None,
+                        'buildings': sc.buildings,
+                        'landmarks': sc.landmarks,
+                        'scheduled_events': sess.scheduled_events,
                         'rows': sess.rows,
                         'frames': sess.frames,
                         'events': sess.events,
@@ -436,18 +655,24 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                     })
 
                 if route.path == '/api/arena/start':
-                    prof_name = str(payload.get('profile', 'enhanced'))
-                    policy_left = str(payload.get('policy_left', 'ppo'))
-                    policy_right = str(payload.get('policy_right', 'double'))
+                    prof_name = str(payload.get('profile', 'v2'))
+                    preset = str(payload.get('preset', 'standard'))
+                    enable_relay = bool(payload.get('enable_relay', prof_name == 'v2'))
+                    default_left = 'mappo_3d' if prof_name == 'v2' else 'ppo'
+                    policy_left = str(payload.get('policy_left') or default_left)
                     seed = int(payload.get('seed', 30000))
                     steps = int(payload.get('steps', 120))
+                    uavs = int(payload['uavs']) if payload.get('uavs') is not None else None
                     if not 1 <= steps <= 300 or not 0 <= seed <= 2**32 - 1:
                         raise ValueError('steps cần 1-300; seed không âm, tối đa 2^32-1.')
-                    _, prof_cfg, prof_loaded = check_policy(policy_left, prof_name)
-                    check_policy(policy_right, prof_name)
+                    _, prof_cfg, prof_loaded, target_uavs = check_policy(policy_left, prof_name, uavs)
+                    default_right = 'd3qn_3d' if 'd3qn_3d' in prof_loaded else ('d3qn' if 'd3qn' in prof_loaded else 'double')
+                    policy_right = str(payload.get('policy_right') or default_right)
+                    check_policy(policy_right, prof_name, target_uavs)
                     if len(arenas) >= 8:
                         arenas.pop(next(iter(arenas)))
-                    arena = ArenaSession(prof_cfg, seed, steps, policy_left, policy_right, prof_loaded, profile=prof_name)
+                    arena = ArenaSession(prof_cfg, seed, steps, policy_left, policy_right, prof_loaded,
+                                         profile=prof_name, preset=preset, enable_relay=enable_relay, uavs=target_uavs)
                     arenas[arena.id] = arena
                     return self.reply(arena.start_payload(prof_loaded))
 
@@ -468,6 +693,7 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                         fraction=payload.get('fraction', 0.45),
                         uav_idx=payload.get('uav_idx'),
                         alive=payload.get('alive'),
+                        enable_relay=payload.get('enable_relay'),
                     ))
 
                 sid = str(payload.get('session_id', ''))
@@ -483,7 +709,7 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                     kind = str(payload.get('kind', ''))
                     if kind == 'switch_policy':
                         new_pol = str(payload.get('policy', ''))
-                        check_policy(new_pol, getattr(sess, 'profile', 'default'))
+                        check_policy(new_pol, getattr(sess, 'profile', 'default'), uavs=sess.cfg.uavs)
                         meta = sess.switch_policy(new_pol)
                         return self.reply({'session_id': sess.id, 'policy': sess.policy, 'model': meta})
                     x = float(payload.get('x', 0.0))
@@ -496,6 +722,7 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None):
                     return self.reply(sess.apply_event(
                         kind, x=x, y=y, radius_m=radius_m, intensity=intensity,
                         fraction=fraction, uav_idx=uav_idx, alive=alive,
+                        enable_relay=payload.get('enable_relay'),
                     ))
 
                 return self.reply({'error': 'Không tìm thấy endpoint.'}, 404)

@@ -15,7 +15,7 @@
   "user_grid": 6,
   "rate_threshold_bps": 600000000.0,
   "reward_global_weight": 0.3,
-  "overlap_penalty": 1.0,
+  "overlap_penalty": 2.0,
   "gamma": 0.99,
   "learning_rate": 0.0003,
   "batch_size": 64,
@@ -39,5 +39,11 @@
   "uav_alt_min_m": 150.0,
   "uav_alt_max_m": 400.0,
   "move_z_m": 15.0,
-  "fault_prob": 0.15
+  "fault_prob": 0.15,
+  "enable_relay": false,
+  "relay_range_m": 950.0,
+  "relay_capacity_bps": 1800000000.0,
+  "realistic_channel": true,
+  "beamwidth_deg": 70.0,
+  "noise_figure_db": 9.0
 }

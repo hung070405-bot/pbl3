@@ -1,0 +1,9 @@
+policy,policy_name,no_fault_post_network_gbps_mean,post_fault_network_gbps_mean,post_fault_network_gbps_std,post_fault_network_gbps_ci95,true_net_drop_pct,no_fault_post_uav_gbps_mean,post_fault_uav_gbps_mean,true_uav_drop_pct,no_fault_post_user_qos_pct,post_fault_user_qos_pct,post_fault_user_qos_std,post_fault_outage_p95,post_fault_reward_mean,post_fault_ee_mbpj
+fixed,Fixed,0.444,0.4061,0.1958,0.1401,-8.53,0.2469,0.209,-15.34,4.87,3.96,3.53,81.0,-0.0145,1.1703
+greedy_3d,Greedy 3D,0.5819,0.4955,0.2977,0.213,-14.84,0.3848,0.2985,-22.44,9.02,6.41,6.24,81.0,0.0508,1.4091
+offline_kmeans,Offline K-Means+3D,2.0788,1.4627,0.5544,0.3966,-29.64,1.8817,1.2656,-32.74,59.04,40.59,14.58,81.0,0.8678,4.2154
+d3qn_3d,D3QN 3D,1.6959,1.317,0.3204,0.2292,-22.35,1.4989,1.1199,-25.28,42.01,33.47,9.51,81.0,0.7008,3.2748
+qmix_3d,QMIX 3D,1.3407,1.1938,0.4972,0.3557,-10.96,1.1436,0.9967,-12.84,29.93,25.45,13.64,81.0,0.5622,3.1451
+maddpg_3d,MADDPG 3D,0.909,0.7664,0.2783,0.1991,-15.69,0.712,0.5694,-20.03,20.51,16.77,9.02,81.0,0.2871,2.2922
+mappo_3d,MAPPO 3D,1.7512,1.2686,0.5388,0.3854,-27.56,1.5542,1.0715,-31.05,42.16,29.26,14.71,81.0,0.6447,3.9255
+flex_mappo,Flex-MAPPO,1.6239,1.2883,0.4817,0.3446,-20.66,1.4269,1.0913,-23.52,40.05,31.7,12.2,81.0,0.6798,4.126

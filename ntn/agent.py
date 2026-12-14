@@ -43,12 +43,14 @@ class ReplayBuffer:
 
 
 class Agent:
-    def __init__(self, cfg, obs_dim, algorithm='dqn', observe_cloud=True, backend='numpy', device='cpu', dueling=None, shared_network=False):
+    def __init__(self, cfg, obs_dim, algorithm='dqn', observe_cloud=True, backend='numpy', device='cpu', dueling=None, shared_network=False, action_dim=5, obs_mode='2d'):
         self.cfg, self.algorithm, self.observe_cloud = cfg, algorithm, observe_cloud
         self.backend, self.device = backend, device
         self.dueling = (algorithm in ('dueling', 'd3qn')) if dueling is None else bool(dueling)
         self.shared_network = bool(shared_network)
-        self.dims = [obs_dim, *cfg.hidden, 5]
+        self.action_dim = int(action_dim)
+        self.obs_mode = str(obs_mode)
+        self.dims = [obs_dim, *cfg.hidden, self.action_dim]
 
         if self.shared_network:
             shared_on = make_network(self.dims, cfg.seed, cfg.learning_rate, backend, device, dueling=self.dueling)
@@ -76,26 +78,31 @@ class Agent:
         actions = []
         for i in range(self.cfg.uavs):
             if self.rng.random() < epsilon:
-                actions.append(int(self.rng.integers(0, 5)))
+                actions.append(int(self.rng.integers(0, self.action_dim)))
             else:
                 actions.append(int(self.online[i].predict(obs[i:i+1]).argmax()))
         return np.asarray(actions)
 
-    def learn(self, obs, actions, rewards, next_obs, done):
+    def learn(self, obs, actions, rewards, next_obs, done, alive_mask=None):
         c = self.cfg
         if self.buffers is None:
             self.buffers = [ReplayBuffer(c.replay_size, self.dims[0]) for _ in range(c.uavs)]
         for i in range(c.uavs):
-            self.buffers[i].add(obs[i], actions[i], rewards[i], next_obs[i], done)
+            if alive_mask is None or bool(alive_mask[i]):
+                self.buffers[i].add(obs[i], actions[i], rewards[i], next_obs[i], done)
         self.steps += 1
         if self.steps < max(c.warmup_steps, c.batch_size) or self.steps % c.train_every:
             return None
         losses = []
         for i in range(c.uavs):
+            if self.buffers[i].count < c.batch_size:
+                continue
             s, a, r, ns, d = self.buffers[i].sample(c.batch_size, self.rng)
             on = self.online[i].predict(ns) if (self.algorithm in ('double', 'd3qn')) else None
             target = td_targets(r, d, c.gamma, on, self.target[i].predict(ns), self.algorithm)
             losses.append(self.online[i].train_batch(s, a, target))
+        if not losses:
+            return None
         self.updates += 1
         if self.updates % c.target_every == 0:
             self.sync()
@@ -108,6 +115,7 @@ class Agent:
         np.savez_compressed(p / 'weights.npz', **arrays)
         meta = {**metadata, 'format_version': 1, 'algorithm': self.algorithm, 'observe_cloud': self.observe_cloud,
                 'dueling': self.dueling, 'shared_network': self.shared_network,
+                'action_dim': self.action_dim, 'obs_mode': self.obs_mode,
                 'config': self.cfg.to_dict(), 'dims': self.dims, 'environment_steps': self.steps, 'gradient_updates': self.updates,
                 'backend': self.backend, 'device': self.device}
         (p / 'metadata.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -122,7 +130,10 @@ class Agent:
         cfg = Config(**meta['config']).validate()
         dueling = meta.get('dueling', meta['algorithm'] in ('dueling', 'd3qn'))
         shared_network = meta.get('shared_network', False)
-        a = cls(cfg, meta['dims'][0], meta['algorithm'], meta['observe_cloud'], backend, device, dueling=dueling, shared_network=shared_network)
+        action_dim = int(meta.get('action_dim', meta['dims'][-1]))
+        obs_mode = meta.get('obs_mode', '3d' if action_dim == 7 else '2d')
+        a = cls(cfg, meta['dims'][0], meta['algorithm'], meta['observe_cloud'], backend, device,
+                dueling=dueling, shared_network=shared_network, action_dim=action_dim, obs_mode=obs_mode)
         with np.load(p / 'weights.npz', allow_pickle=False) as weights:
             if shared_network:
                 a.online[0].set_weights([weights[f'uav_0_p_{j}'] for j in range(len(a.online[0].get_weights()))])
@@ -138,7 +149,18 @@ class Agent:
 def load_any_agent(folder, backend='numpy', device='cpu'):
     p = Path(folder)
     meta = json.loads((p / 'metadata.json').read_text(encoding='utf-8'))
-    if meta.get('algorithm') == 'ppo' or meta.get('format_version') == 2:
+    algo = meta.get('algorithm')
+    fv = meta.get('format_version')
+    if algo == 'ppo' or fv == 2:
         from .ppo import CentralizedPPOAgent
         return CentralizedPPOAgent.load(p, backend=backend, device=device)
+    if algo == 'qmix' or fv == 3:
+        from .marl import QMIXAgent
+        return QMIXAgent.load(p, backend=backend, device=device)
+    if algo == 'maddpg' or fv == 4:
+        from .marl import MADDPGAgent
+        return MADDPGAgent.load(p, backend=backend, device=device)
+    if algo == 'mappo' or fv == 5:
+        from .marl import MAPPOAgent
+        return MAPPOAgent.load(p, backend=backend, device=device)
     return Agent.load(p, backend=backend, device=device)

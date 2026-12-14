@@ -1,0 +1,6 @@
+variant,preset,n_scenarios,enable_relay,network_gbps_mean,uav_gbps_mean,relay_gbps_mean,sos_cov_pct_mean,reward_mean_mean,uav_outage_pct_mean,prolonged_user_outage_pct_mean,sos_prolonged_outage_pct_mean
+ppo_no_relay,disaster,10,False,3.73,1.429,0.0,60.51,0.2607,54.89,97.1,82.33
+ppo_relay,disaster,10,True,3.7617,1.4978,0.1137,59.71,0.244,54.86,97.1,83.0
+ppo_flex_relay,disaster,10,True,3.8357,1.6268,0.1529,67.27,0.3736,51.69,95.8,75.0
+d3qn_relay,disaster,10,True,3.711,1.2634,0.2515,33.77,0.0716,62.04,99.1,94.67
+double_relay,disaster,10,True,3.258,0.4702,0.1402,7.16,-0.4394,87.57,100.0,100.0

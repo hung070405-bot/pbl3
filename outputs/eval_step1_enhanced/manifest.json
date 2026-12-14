@@ -16,7 +16,7 @@
     "user_grid": 6,
     "rate_threshold_bps": 600000000.0,
     "reward_global_weight": 0.3,
-    "overlap_penalty": 1.0,
+    "overlap_penalty": 2.0,
     "gamma": 0.99,
     "learning_rate": 0.0003,
     "batch_size": 64,
@@ -40,7 +40,13 @@
     "uav_alt_min_m": 150.0,
     "uav_alt_max_m": 400.0,
     "move_z_m": 15.0,
-    "fault_prob": 0.15
+    "fault_prob": 0.15,
+    "enable_relay": false,
+    "relay_range_m": 950.0,
+    "relay_capacity_bps": 1800000000.0,
+    "realistic_channel": true,
+    "beamwidth_deg": 70.0,
+    "noise_figure_db": 9.0
   },
   "test_seeds": [
     30000,
@@ -59,8 +65,8 @@
       "path": "models/double_enhanced/best",
       "metadata": {
         "purpose": "training",
-        "completed_episodes": 480,
-        "requested_episodes": 500,
+        "completed_episodes": 80,
+        "requested_episodes": 250,
         "training_seed_start": 142,
         "validation_seeds": [
           10000,
@@ -69,14 +75,14 @@
           10003,
           10004
         ],
-        "started_utc": "2026-11-25T15:38:11.824940+00:00",
-        "validation_reward": -0.36401750327117227,
+        "started_utc": "2026-12-06T12:08:57.599584+00:00",
+        "validation_reward": -0.3207226102310782,
         "selection": "max mean validation reward",
         "format_version": 1,
         "algorithm": "double",
         "observe_cloud": true,
         "dueling": false,
-        "shared_network": true,
+        "shared_network": false,
         "config": {
           "area_m": 1500.0,
           "uavs": 3,
@@ -94,7 +100,7 @@
           "user_grid": 6,
           "rate_threshold_bps": 600000000.0,
           "reward_global_weight": 0.3,
-          "overlap_penalty": 1.0,
+          "overlap_penalty": 2.0,
           "gamma": 0.99,
           "learning_rate": 0.0003,
           "batch_size": 64,
@@ -118,7 +124,13 @@
           "uav_alt_min_m": 150.0,
           "uav_alt_max_m": 400.0,
           "move_z_m": 15.0,
-          "fault_prob": 0.15
+          "fault_prob": 0.15,
+          "enable_relay": false,
+          "relay_range_m": 950.0,
+          "relay_capacity_bps": 1800000000.0,
+          "realistic_channel": true,
+          "beamwidth_deg": 70.0,
+          "noise_figure_db": 9.0
         },
         "dims": [
           142,
@@ -126,8 +138,98 @@
           64,
           5
         ],
-        "environment_steps": 57600,
-        "gradient_updates": 14337,
+        "environment_steps": 9600,
+        "gradient_updates": 2337,
+        "backend": "numpy",
+        "device": "cpu"
+      }
+    },
+    "d3qn": {
+      "path": "models/d3qn_3d_enhanced/best",
+      "metadata": {
+        "purpose": "training",
+        "completed_episodes": 260,
+        "requested_episodes": 500,
+        "training_seed_start": 142,
+        "validation_seeds": [
+          10000,
+          10001,
+          10002,
+          10003,
+          10004,
+          10005,
+          10006,
+          10007,
+          10008,
+          10009
+        ],
+        "started_utc": "2026-12-06T14:48:55.003192+00:00",
+        "validation_reward": -0.05804946068881556,
+        "selection": "max mean validation reward",
+        "format_version": 1,
+        "algorithm": "d3qn",
+        "observe_cloud": true,
+        "dueling": true,
+        "shared_network": true,
+        "action_dim": 7,
+        "obs_mode": "3d",
+        "config": {
+          "area_m": 1500.0,
+          "uavs": 3,
+          "users": 200,
+          "steps": 120,
+          "uav_altitude_m": 250.0,
+          "hap_altitude_m": 20000.0,
+          "radius_m": 250.0,
+          "move_m": 20.0,
+          "mobile_fraction": 0.2,
+          "cloud_speed_m": 10.0,
+          "cloud_min": 0.5,
+          "cloud_max": 7.5,
+          "cloud_grid": 10,
+          "user_grid": 6,
+          "rate_threshold_bps": 600000000.0,
+          "reward_global_weight": 0.3,
+          "overlap_penalty": 2.0,
+          "gamma": 0.99,
+          "learning_rate": 0.0003,
+          "batch_size": 64,
+          "replay_size": 30000,
+          "train_every": 4,
+          "target_every": 200,
+          "warmup_steps": 256,
+          "hidden": [
+            128,
+            64
+          ],
+          "epsilon_min": 0.05,
+          "epsilon_decay_steps": 15000,
+          "fso_samples": 200,
+          "seed": 42,
+          "use_sinr": true,
+          "interference_factor": 1.0,
+          "smooth_overlap": true,
+          "energy_penalty": 0.05,
+          "enable_3d": true,
+          "uav_alt_min_m": 150.0,
+          "uav_alt_max_m": 400.0,
+          "move_z_m": 15.0,
+          "fault_prob": 0.15,
+          "enable_relay": false,
+          "relay_range_m": 950.0,
+          "relay_capacity_bps": 1800000000.0,
+          "realistic_channel": true,
+          "beamwidth_deg": 70.0,
+          "noise_figure_db": 9.0
+        },
+        "dims": [
+          154,
+          128,
+          64,
+          7
+        ],
+        "environment_steps": 31200,
+        "gradient_updates": 7737,
         "backend": "numpy",
         "device": "cpu"
       }
@@ -136,8 +238,8 @@
       "path": "models/ppo_3d_enhanced/best",
       "metadata": {
         "purpose": "training",
-        "completed_episodes": 360,
-        "requested_episodes": 360,
+        "completed_episodes": 240,
+        "requested_episodes": 320,
         "training_seed_start": 142,
         "validation_seeds": [
           10000,
@@ -146,12 +248,13 @@
           10003,
           10004
         ],
-        "started_utc": "2026-11-25T15:08:34.356571+00:00",
-        "validation_reward": 0.501071786200446,
+        "started_utc": "2026-12-06T12:08:58.727588+00:00",
+        "validation_reward": 0.5920978476935284,
         "selection": "max mean validation reward",
         "format_version": 2,
         "algorithm": "ppo",
         "centralized": true,
+        "obs_mode": "legacy",
         "observe_cloud": true,
         "config": {
           "area_m": 1500.0,
@@ -170,7 +273,7 @@
           "user_grid": 6,
           "rate_threshold_bps": 600000000.0,
           "reward_global_weight": 0.3,
-          "overlap_penalty": 1.0,
+          "overlap_penalty": 2.0,
           "gamma": 0.99,
           "learning_rate": 0.0003,
           "batch_size": 64,
@@ -194,7 +297,13 @@
           "uav_alt_min_m": 150.0,
           "uav_alt_max_m": 400.0,
           "move_z_m": 15.0,
-          "fault_prob": 0.15
+          "fault_prob": 0.15,
+          "enable_relay": false,
+          "relay_range_m": 950.0,
+          "relay_capacity_bps": 1800000000.0,
+          "realistic_channel": true,
+          "beamwidth_deg": 70.0,
+          "noise_figure_db": 9.0
         },
         "central_obs_dim": 169,
         "action_dim": 3,
@@ -211,8 +320,8 @@
           64,
           1
         ],
-        "environment_steps": 43200,
-        "gradient_updates": 90,
+        "environment_steps": 28800,
+        "gradient_updates": 60,
         "backend": "numpy",
         "device": "cpu"
       }
@@ -223,8 +332,9 @@
     "random",
     "greedy",
     "double",
+    "d3qn",
     "ppo"
   ],
-  "created_utc": "2026-11-25T15:46:50.212690+00:00",
+  "created_utc": "2026-12-06T14:55:19.277423+00:00",
   "note": "std giữa các scenario; không phải khoảng tin cậy."
 }

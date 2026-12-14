@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>NTN Lab · Mô phỏng điều phối UAV bằng DRL</title>
+<title>NTN Lab · MADRL tối ưu vị trí 3D đội bay UAV (FSO/RF Relay)</title>
 <style>
 :root {
   --bg: #f6f8f7;
@@ -22,6 +22,8 @@
   --uav1: #0f766e;
   --uav2: #2563eb;
   --uav3: #be123c;
+  --uav4: #d97706;
+  --uav5: #0e7490;
   --hap: #64748b;
   --storm: #1d4ed8;
   --storm-bg: #eff6ff;
@@ -399,6 +401,32 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   background: var(--danger-bg);
   color: var(--danger);
 }
+.relay-chip {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #ecfeff;
+  color: #0e7490;
+}
+.sos-chip {
+  color: #b45309 !important;
+}
+.tool-btn[data-relay="true"][aria-pressed="true"] {
+  border-color: #0891b2;
+  background: #ecfeff;
+  color: #0e7490;
+}
+.arena-impact {
+  margin: 10px 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: #f2faf8;
+  border: 1px solid #cce8e3;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
 .chevron-icon {
   width: 14px;
   height: 14px;
@@ -464,6 +492,38 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   background: var(--danger-bg);
   color: var(--danger);
 }
+.batt-tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.batt-tag.is-low { color: var(--danger); font-weight: 700; }
+.plots-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.plot-card {
+  background: var(--surface);
+  border: 1px solid rgba(17, 27, 25, 0.08);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 12px;
+}
+.plot-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.plot-card figcaption {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+@media (max-width: 820px) { .plots-grid { grid-template-columns: 1fr; } }
 #trend {
   display: block;
   width: 100%;
@@ -933,21 +993,46 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
 
   <div id="sim-top-controls" class="top-controls">
     <div class="seg" role="group" aria-label="Cấu hình môi trường">
-      <button id="env-default" type="button" aria-pressed="true" title="Môi trường gốc: độ cao UAV cố định 250 m, không nhiễu SINR">Môi trường gốc</button>
-      <button id="env-enhanced" type="button" aria-pressed="false" title="Môi trường nâng cấp: điều khiển độ cao 3D (150–400 m) và nhiễu đồng kênh SINR">SINR + 3D</button>
+      <button id="env-default" type="button" aria-pressed="false" title="Môi trường gốc 2D: độ cao cố định 250 m, không SINR">Gốc 2D</button>
+      <button id="env-v2" type="button" aria-pressed="true" title="Mô hình 3D v2.0: 3,5 GHz (100 MHz), mây Stratus, năng lượng Zeng 2019 &amp; Relay">3D v2.0</button>
     </div>
 
+    <select id="mission" class="control control-pill" aria-label="Bối cảnh ứng dụng thực tế">
+      <option value="standard" selected>Chuẩn (Benchmark)</option>
+      <option value="disaster">Cứu hộ thiên tai (SOS)</option>
+      <option value="islands">Biển đảo phân tán (3 cụm)</option>
+      <option value="urban">Đô thị 3D (Tòa nhà LoS)</option>
+    </select>
+
+    <select id="uav-count" class="control control-pill" aria-label="Số lượng UAV trong đội bay">
+      <option value="2">2 UAV</option>
+      <option value="3" selected>3 UAV</option>
+      <option value="4">4 UAV</option>
+      <option value="5">5 UAV</option>
+    </select>
+
     <select id="policy" class="control control-pill" aria-label="Chính sách điều khiển">
-      <optgroup label="Học tăng cường sâu">
-        <option value="ppo">Centralized PPO (Đề xuất)</option>
-        <option value="double">Double DQN</option>
-        <option value="dqn">DQN</option>
-        <option value="d3qn">D3QN (Dueling Double DQN)</option>
+      <optgroup label="MARL / DRL (3D v2.0)">
+        <option value="mappo_3d" selected>MAPPO 3D (Đề xuất)</option>
+        <option value="flex_mappo">Flex-MAPPO (2–5 UAV)</option>
+        <option value="d3qn_3d">D3QN 3D</option>
+        <option value="qmix_3d">QMIX 3D</option>
+        <option value="maddpg_3d">MADDPG 3D</option>
       </optgroup>
-      <optgroup label="Đường cơ sở">
-        <option value="greedy">Greedy một bước</option>
+      <optgroup label="Đường cơ sở &amp; Cận tối ưu (3D v2.0)">
+        <option value="offline_kmeans">Offline K-Means+3D</option>
+        <option value="greedy_3d">Greedy 3D</option>
+      </optgroup>
+      <optgroup label="Môi trường gốc 2D">
+        <option value="ppo">Centralized PPO (2D)</option>
+        <option value="d3qn">D3QN (2D)</option>
+        <option value="double">Double DQN (2D)</option>
+        <option value="dqn">DQN (2D)</option>
+        <option value="greedy">Greedy (2D)</option>
+      </optgroup>
+      <optgroup label="Chung">
+        <option value="fixed">Đứng yên (Fixed)</option>
         <option value="random">Ngẫu nhiên</option>
-        <option value="fixed">Đứng yên</option>
       </optgroup>
     </select>
 
@@ -969,7 +1054,7 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     <canvas id="map" class="interactive-tool hidden" role="img" aria-label="Bản đồ 1500 m × 1500 m: vị trí UAV, vùng phủ, người dùng và mây"></canvas>
   </div>
 
-  <!-- Top-left 3-metric KPI strip -->
+  <!-- Top-left 3/4-metric KPI strip -->
   <div class="hud-card hud-kpi" aria-label="Chỉ số toàn mạng">
     <div class="kpi-item">
       <span>Toàn mạng</span>
@@ -978,6 +1063,14 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     <div class="kpi-item">
       <span>User UAV / HAP</span>
       <strong id="users" class="num">0 / 0</strong>
+    </div>
+    <div id="kpi-qos" class="kpi-item">
+      <span>Đạt QoS ≥5M</span>
+      <strong id="user-qos" class="num">0.0%</strong>
+    </div>
+    <div id="kpi-sos" class="kpi-item hidden">
+      <span>QoS SOS</span>
+      <strong id="sos-cov" class="num sos-chip">0%</strong>
     </div>
     <div class="kpi-item">
       <span>Hiệu quả NL</span>
@@ -997,6 +1090,7 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     <button id="uav-card-toggle" class="uav-card-head" type="button" aria-expanded="true" aria-controls="uav-card-body">
       <span class="uav-card-title">Đội bay UAV</span>
       <span class="uav-card-meta">
+        <span id="relay-chip" class="relay-chip hidden num">Relay 0G</span>
         <span id="overlap-count" class="overlap-chip num">0 cặp</span>
         <svg class="chevron-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 6l4 4 4-4"/>
@@ -1049,6 +1143,30 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
       </button>
       <button class="tool-btn" type="button" data-tool="none" aria-pressed="false">
         <span class="tool-dot" style="background:var(--ink-3)"></span>Xem
+      </button>
+
+      <button id="relay-toggle" class="tool-btn" type="button" data-relay="true" aria-pressed="false" title="Bật/tắt chuyển tiếp ngang UAV–UAV xuyên mây">
+        <span class="tool-dot" style="background:#0891b2"></span>Relay
+      </button>
+
+      <div class="fault-menu-wrap">
+        <button id="overlay-menu-btn" class="btn fault-trigger" type="button" aria-expanded="false" aria-controls="overlay-popover" title="Lớp trực quan Heatmap SINR & Vector AI">
+          <span>Lớp phủ</span>
+        </button>
+        <div id="overlay-popover" class="fault-popover hidden" role="dialog" aria-label="Bật tắt lớp trực quan">
+          <button id="toggle-sinr-heat" class="fault-btn" type="button" aria-pressed="false">
+            <span class="fault-btn-name"><span class="tool-dot" style="background:#059669"></span>Heatmap SINR</span>
+            <span class="fault-btn-state">Tắt</span>
+          </button>
+          <button id="toggle-explain" class="fault-btn" type="button" aria-pressed="false" title="Vector lực môi trường (hút user · đẩy SINR · né mây — đầu vào trực tiếp của PPO)">
+            <span class="fault-btn-name"><span class="tool-dot" style="background:#2563eb"></span>Vector AI</span>
+            <span class="fault-btn-state">Tắt</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="spawn-uav-btn" class="tool-btn" type="button" title="Thả thêm 1 UAV cứu viện vào vùng thiếu sóng / điểm SOS (tối đa 5 UAV)">
+        <span class="tool-dot" style="background:#d97706"></span><span id="spawn-uav-label">+ Thả UAV</span>
       </button>
 
       <div class="fault-menu-wrap">
@@ -1118,10 +1236,10 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
   </div>
 
   <div class="drawer-group">
-    <h3>Tương tác & Chú giải</h3>
-    <p id="tool-desc" class="hint">Nhấn lên bản đồ để thả đám mây dày (7,5 mg/m³) vào đường truyền FSO của UAV.</p>
+    <h3>Tương tác &amp; Chú giải</h3>
+    <p id="tool-desc" class="hint">Nhấn lên bản đồ để thả đám mây Stratus dày (300 mg/m³) vào đường truyền FSO của UAV.</p>
     <div class="cloudbar" aria-hidden="true"></div>
-    <div class="cloudscale num"><span>Mây mỏng 0,5 mg/m³</span><span>Mây dày 7,5 mg/m³</span></div>
+    <div id="cloud-scale" class="cloudscale num"><span>Mây mỏng 50 mg/m³</span><span>Mây dày 300 mg/m³</span></div>
     <div class="fso-key">
       <span>Tia FSO:</span>
       <span class="fso-chip"><span class="tool-dot" style="background:#10b981"></span>≥1,2 Gbps</span>
@@ -1153,29 +1271,61 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     <div class="field">
       <label for="arena-profile">Môi trường</label>
       <select id="arena-profile" class="control">
-        <option value="enhanced" selected>Nâng cấp 3D + SINR + NL</option>
+        <option value="v2" selected>3D v2.0 (3,5 GHz + Zeng + Relay)</option>
         <option value="default">Cơ bản 2D (Gốc)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="arena-mission">Bối cảnh</label>
+      <select id="arena-mission" class="control">
+        <option value="standard" selected>Chuẩn (Benchmark)</option>
+        <option value="disaster">Cứu hộ thiên tai (SOS)</option>
+        <option value="islands">Biển đảo phân tán</option>
+        <option value="urban">Đô thị 3D (Tòa nhà LoS)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="arena-uav-count">Số UAV</label>
+      <select id="arena-uav-count" class="control">
+        <option value="2">2 UAV</option>
+        <option value="3" selected>3 UAV</option>
+        <option value="4">4 UAV</option>
+        <option value="5">5 UAV</option>
       </select>
     </div>
     <div class="field">
       <label for="arena-left-policy">Chính sách Trái</label>
       <select id="arena-left-policy" class="control">
-        <option value="ppo" selected>Centralized PPO (Đề xuất)</option>
-        <option value="d3qn">D3QN</option>
-        <option value="double">Double DQN</option>
-        <option value="dqn">DQN</option>
-        <option value="greedy">Greedy một bước</option>
+        <option value="mappo_3d" selected>MAPPO 3D (Đề xuất)</option>
+        <option value="flex_mappo">Flex-MAPPO (2–5 UAV)</option>
+        <option value="d3qn_3d">D3QN 3D</option>
+        <option value="qmix_3d">QMIX 3D</option>
+        <option value="maddpg_3d">MADDPG 3D</option>
+        <option value="offline_kmeans">Offline K-Means+3D</option>
+        <option value="greedy_3d">Greedy 3D</option>
+        <option value="ppo">Centralized PPO (2D)</option>
+        <option value="d3qn">D3QN (2D)</option>
+        <option value="double">Double DQN (2D)</option>
+        <option value="dqn">DQN (2D)</option>
+        <option value="greedy">Greedy (2D)</option>
         <option value="fixed">Đứng yên</option>
       </select>
     </div>
     <div class="field">
       <label for="arena-right-policy">Chính sách Phải</label>
       <select id="arena-right-policy" class="control">
-        <option value="double" selected>Double DQN</option>
-        <option value="ppo">Centralized PPO (Đề xuất)</option>
-        <option value="d3qn">D3QN</option>
-        <option value="dqn">DQN</option>
-        <option value="greedy">Greedy một bước</option>
+        <option value="d3qn_3d" selected>D3QN 3D</option>
+        <option value="mappo_3d">MAPPO 3D (Đề xuất)</option>
+        <option value="flex_mappo">Flex-MAPPO (2–5 UAV)</option>
+        <option value="qmix_3d">QMIX 3D</option>
+        <option value="maddpg_3d">MADDPG 3D</option>
+        <option value="offline_kmeans">Offline K-Means+3D</option>
+        <option value="greedy_3d">Greedy 3D</option>
+        <option value="double">Double DQN (2D)</option>
+        <option value="ppo">Centralized PPO (2D)</option>
+        <option value="d3qn">D3QN (2D)</option>
+        <option value="dqn">DQN (2D)</option>
+        <option value="greedy">Greedy (2D)</option>
         <option value="fixed">Đứng yên</option>
       </select>
     </div>
@@ -1206,9 +1356,15 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
       <button class="tool-btn arena-tool-btn" type="button" data-atool="cloud_storm" aria-pressed="true"><span class="tool-dot" style="background:var(--storm)"></span>Bão mây</button>
       <button class="tool-btn arena-tool-btn" type="button" data-atool="move_hotspot" aria-pressed="false"><span class="tool-dot" style="background:var(--hotspot)"></span>Dời user</button>
       <button class="tool-btn arena-tool-btn" type="button" data-atool="cloud_clear" aria-pressed="false"><span class="tool-dot" style="background:#0ea5e9"></span>Xóa mây</button>
-      <button class="fault-btn arena-fault-btn" type="button" data-auav="0"><span class="tool-dot" style="background:var(--uav1)"></span>UAV 1</button>
-      <button class="fault-btn arena-fault-btn" type="button" data-auav="1"><span class="tool-dot" style="background:var(--uav2)"></span>UAV 2</button>
-      <button class="fault-btn arena-fault-btn" type="button" data-auav="2"><span class="tool-dot" style="background:var(--uav3)"></span>UAV 3</button>
+      <span id="arena-fault-wrap" style="display:inline-flex;gap:6px;flex-wrap:wrap">
+        <button class="fault-btn arena-fault-btn" type="button" data-auav="0"><span class="tool-dot" style="background:var(--uav1)"></span>UAV 1</button>
+        <button class="fault-btn arena-fault-btn" type="button" data-auav="1"><span class="tool-dot" style="background:var(--uav2)"></span>UAV 2</button>
+        <button class="fault-btn arena-fault-btn" type="button" data-auav="2"><span class="tool-dot" style="background:var(--uav3)"></span>UAV 3</button>
+      </span>
+      <button id="arena-spawn-btn" class="tool-btn" type="button" title="Thả thêm UAV cứu viện cho cả hai bên (tối đa 5 UAV)"><span class="tool-dot" style="background:#d97706"></span>+ Thả UAV</button>
+      <button id="arena-relay-btn" class="tool-btn" type="button" data-relay="true" aria-pressed="false"><span class="tool-dot" style="background:#0891b2"></span>Relay</button>
+      <button id="arena-sinr-btn" class="tool-btn" type="button" aria-pressed="false"><span class="tool-dot" style="background:#059669"></span>SINR</button>
+      <button id="arena-explain-btn" class="tool-btn" type="button" aria-pressed="false" title="Vector lực môi trường (hút user · đẩy SINR · né mây — đầu vào trực tiếp của PPO)"><span class="tool-dot" style="background:#2563eb"></span>Vector AI</button>
     </div>
     <input id="arena-timeline" class="scrub" style="margin-left:auto" type="range" min="0" max="0" value="0" disabled aria-label="Tiến độ đấu trường">
   </div>
@@ -1218,8 +1374,10 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     <span>Thông lượng: <b id="delta-net" class="delta-pill num">0.00 Gbps</b></span>
     <span>Hiệu quả NL: <b id="delta-ee" class="delta-pill num">0.00 Mbit/J</b></span>
     <span>Chồng lấn: <b id="delta-ov" class="num">0 vs 0</b></span>
+    <span id="delta-sos-wrap" class="hidden">SOS: <b id="delta-sos" class="num">0% vs 0%</b></span>
     <span id="arena-status" style="margin-left:auto;color:var(--ink-3);font-size:0.75rem">Chọn tab Đấu trường để bắt đầu.</span>
   </div>
+  <div id="arena-impact" class="arena-impact hidden"></div>
 
   <div class="arena-grid">
     <div class="arena-card">
@@ -1254,69 +1412,124 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
 </section>
 
 <section id="results" class="view hidden" aria-label="Kết quả thực nghiệm">
-  <h2>Kết quả thực nghiệm (10 kịch bản kiểm thử độc lập, seed 30000–30009)</h2>
-  <p>Tách riêng khỏi seed huấn luyện và validation. Giá trị biểu diễn trung bình ± độ lệch chuẩn mẫu giữa các kịch bản.</p>
+  <h2>Kết quả thực nghiệm công bằng trên 3D v2.0 (10 seed độc lập: 30000–30009)</h2>
+  <p>Tất cả 5 mô hình học tăng cường đều huấn luyện cùng ngân sách <strong>500 tập × 120 bước = 60.000 bước</strong> trên cấu hình <code>configs/v2.json</code> (3,5 GHz / 100 MHz, Stratus CLWC 50–300 mg/m³, năng lượng Zeng 2019, Relay pointing error) và đánh giá cùng 10 seed kiểm thử.</p>
 
-  <h3>Môi trường chuẩn 2D (<code>configs/default.json</code>)</h3>
+  <h3>1. So sánh 8 chính sách trên bối cảnh Chuẩn (3 UAV, Mean ± Std)</h3>
   <div class="table-card">
-    <table id="results-table" class="grid">
+    <table id="results-v2-main-table" class="grid">
       <thead><tr>
         <th scope="col">Chính sách</th>
         <th scope="col" class="r">Toàn mạng (Gbps)</th>
-        <th scope="col" class="r">Qua UAV (Gbps)</th>
-        <th scope="col" class="r">Backhaul FSO (Gbps)</th>
-        <th scope="col" class="r">User UAV</th>
+        <th scope="col" class="r">User QoS ≥5M (%)</th>
+        <th scope="col" class="r">Gián đoạn TB (bước)</th>
         <th scope="col" class="r">NL (Mbit/J)</th>
-        <th scope="col" class="r">Reward</th>
+        <th scope="col" class="r">Thời gian suy luận (ms)</th>
+        <th scope="col" class="r">p-value vs MAPPO</th>
       </tr></thead>
       <tbody><tr><td colspan="7" class="empty">Đang tải…</td></tr></tbody>
     </table>
+    <p class="hint" style="margin:8px 0 4px">Kiểm định t-test bắt cặp trên 10 seed: MAPPO 3D đạt thông lượng toàn mạng cao nhất trong nhóm trực tuyến (1,520 Gbps, +5,1% vs D3QN 3D) và vượt D3QN 3D có ý nghĩa thống kê về hiệu quả năng lượng (+27,1%, p = 0,0019). Offline K-Means+3D là cận tối ưu tham chiếu offline (không ràng buộc suy luận thời gian thực).</p>
   </div>
 
-  <h3>Môi trường nâng cấp 3D + SINR + NL (<code>configs/enhanced.json</code>)</h3>
+  <h3>2. Đánh giá 4 bối cảnh: Thông lượng, User QoS và Độ dài gián đoạn SOS P95</h3>
   <div class="table-card">
-    <table id="results-enhanced-table" class="grid">
+    <table id="results-v2-preset-table" class="grid">
       <thead><tr>
+        <th scope="col">Bối cảnh</th>
         <th scope="col">Chính sách</th>
         <th scope="col" class="r">Toàn mạng (Gbps)</th>
-        <th scope="col" class="r">Qua UAV (Gbps)</th>
-        <th scope="col" class="r">Backhaul FSO (Gbps)</th>
-        <th scope="col" class="r">Cặp chồng lấn</th>
+        <th scope="col" class="r">User QoS ≥5M (%)</th>
+        <th scope="col" class="r">Gián đoạn TB (B)</th>
+        <th scope="col" class="r">SOS QoS (%)</th>
+        <th scope="col" class="r">SOS P95 (B)</th>
         <th scope="col" class="r">NL (Mbit/J)</th>
-        <th scope="col" class="r">Quyết định (ms)</th>
       </tr></thead>
-      <tbody><tr><td colspan="7" class="empty">Đang tải…</td></tr></tbody>
+      <tbody><tr><td colspan="8" class="empty">Đang tải…</td></tr></tbody>
     </table>
   </div>
 
-  <h3>Kịch bản Chịu lỗi · Ngắt UAV 1 tại bước 40 (<code>configs/enhanced.json</code>, 10 seed)</h3>
+  <h3>3. Thử nghiệm Chịu lỗi · Ngắt UAV 1 tại bước 40 (Bối cảnh Chuẩn, 10 seed)</h3>
   <div class="table-card">
-    <table id="results-fault-table" class="grid">
+    <table id="results-v2-fault-table" class="grid">
       <thead><tr>
         <th scope="col">Chính sách</th>
-        <th scope="col" class="r">Trước sự cố (Gbps)</th>
-        <th scope="col" class="r">Sau sự cố B40–120 (Gbps)</th>
-        <th scope="col" class="r">Reward sau sự cố</th>
-        <th scope="col" class="r">TB cả phiên (Gbps)</th>
+        <th scope="col" class="r">Không lỗi B40–120 (G)</th>
+        <th scope="col" class="r">Sau sự cố B40–120 (G)</th>
+        <th scope="col" class="r">Mức giảm mạng (%)</th>
+        <th scope="col" class="r">QoS sau lỗi (%)</th>
         <th scope="col" class="r">NL (Mbit/J)</th>
       </tr></thead>
       <tbody><tr><td colspan="6" class="empty">Đang tải…</td></tr></tbody>
     </table>
+    <p class="hint" style="margin:8px 0 4px">Lưu ý trung thực: Greedy 3D (−14,8%) và QMIX 3D (−11,0%) có tỷ lệ sụt giảm tương đối nhỏ hơn do xuất phát từ nền trước lỗi thấp hơn; về giá trị tuyệt đối sau lỗi, Flex-MAPPO (1,288 G / 4,13 Mbit/J) và D3QN 3D (1,317 G) vẫn phục vụ vượt trội.</p>
+  </div>
+
+  <h3>4. Đối chứng Chuyển tiếp ngang UAV–UAV Relay (Cứu hộ thiên tai SOS, 10 seed)</h3>
+  <div class="table-card">
+    <table id="results-v2-relay-table" class="grid">
+      <thead><tr>
+        <th scope="col">Thuật toán</th>
+        <th scope="col" class="r">Tắt Relay (Gbps)</th>
+        <th scope="col" class="r">Bật Relay (Gbps)</th>
+        <th scope="col" class="r">Tăng trưởng (%)</th>
+        <th scope="col" class="r">Lưu lượng Relay (Gbps)</th>
+        <th scope="col" class="r">SOS QoS ON (%)</th>
+      </tr></thead>
+      <tbody><tr><td colspan="6" class="empty">Đang tải…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3>5. Mở rộng đội bay linh hoạt 2–5 UAV (Flex-MAPPO vs Baseline, 10 seed)</h3>
+  <div class="table-card">
+    <table id="results-v2-fleet-table" class="grid">
+      <thead><tr>
+        <th scope="col">Bối cảnh</th>
+        <th scope="col">Số UAV</th>
+        <th scope="col" class="r">Flex-MAPPO Net (G)</th>
+        <th scope="col" class="r">Flex-MAPPO QoS (%)</th>
+        <th scope="col" class="r">Greedy 3D Net (G)</th>
+        <th scope="col" class="r">Offline K-Means Net (G)</th>
+        <th scope="col" class="r">Flex-MAPPO NL (M/J)</th>
+      </tr></thead>
+      <tbody><tr><td colspan="7" class="empty">Đang tải…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3>6. Biểu đồ thực nghiệm &amp; Đường cong huấn luyện (10 seed, v2.0)</h3>
+  <div class="plots-grid">
+    <figure class="plot-card">
+      <img src="/api/plots/main_comparison_v2.png" alt="So sánh 8 chính sách trên bối cảnh Chuẩn">
+      <figcaption>Hình 1. So sánh 8 chính sách về thông lượng toàn mạng, User QoS ≥ 5 Mbps, hiệu quả năng lượng và thời gian suy luận.</figcaption>
+    </figure>
+    <figure class="plot-card">
+      <img src="/api/plots/preset_qos_outage_v2.png" alt="Đánh giá 4 bối cảnh và gián đoạn kéo dài">
+      <figcaption>Hình 2. So sánh trên 4 bối cảnh (Chuẩn, SOS, Biển đảo, Đô thị 3D) về tỷ lệ đạt QoS và độ dài chuỗi gián đoạn.</figcaption>
+    </figure>
+    <figure class="plot-card">
+      <img src="/api/plots/fleet_relay_v2.png" alt="Ablation Relay và mở rộng 2–5 UAV">
+      <figcaption>Hình 3. Trái: Đóng góp của UAV–UAV Relay (+21% đến +30%). Phải: Khả năng mở rộng Flex-MAPPO từ 2 đến 5 UAV.</figcaption>
+    </figure>
+    <figure class="plot-card">
+      <img src="/api/plots/training_curves_v2.png" alt="Đường cong huấn luyện 500 tập">
+      <figcaption>Hình 4. Đường cong hội tụ validation của 5 thuật toán DRL/MARL trên cùng 500 tập (60.000 bước).</figcaption>
+    </figure>
   </div>
 </section>
 
 <section id="learn" class="view hidden" aria-label="Mô hình">
-  <h2>Mô hình bài toán & Các điểm cải tiến</h2>
-  <p>Ba UAV điều phối vùng phủ cho 200 người dùng trên vùng 1500 m × 1500 m, kết hợp đường truy cập RF và đường trục quang FSO lên trạm HAP ở độ cao 20 km.</p>
+  <h2>Ứng dụng học tăng cường sâu đa tác tử để tối ưu vị trí 3D đội bay UAV trong mạng phi mặt đất FSO/RF có chuyển tiếp UAV–UAV</h2>
+  <p>Hệ thống điều phối đội bay <strong>2–5 UAV</strong> trong không gian 3D (<em>z</em> ∈ [150, 400] m) phục vụ 200 người dùng (gồm 12–15% điểm cứu hộ SOS) trên vùng 1500 m × 1500 m, kết hợp đường truy cập RF (3,5 GHz) và đường trục quang FSO lên trạm HAP ở độ cao 20 km.</p>
 
-  <h3>Hai chặng liên kết & Nút thắt FSO</h3>
-  <p>User nối UAV bằng RF (2 GHz, băng thông 600 MHz). UAV nối lên HAP bằng FSO (bước sóng 1,55 µm, băng thông 3 GHz) chịu suy hao mây theo mô hình Kim và nhiễu loạn Hufnagel–Valley. UAV ngừng nhận thêm user khi dung lượng FSO cạn.</p>
+  <h3>Kênh vật lý v2.0 &amp; OFDMA ưu tiên SOS</h3>
+  <p><strong>Truy cập RF (5G NR n78):</strong> Tần số 3,5 GHz, băng thông chia sẻ 100 MHz với tạp âm nhiệt chuẩn σ_n² = N₀ B_RF F = −85,0 dBm (F = 9 dB), ăng-ten búp nón 70° (G₀ ≈ 7,7 dBi, búp phụ −20 dB) và phân bổ băng thông OFDMA giới hạn đỉnh có trọng số SOS (w_u = 2 cho SOS, B_max,u = w_u · 2,5 MHz). Không trừ che khuất hai lần: bản đồ mở dùng P_LoS Al-Hourani, còn Đô thị 3D dùng cắt tia hình học Ray–AABB thuần túy.</p>
+  <p><strong>Đường trục FSO &amp; Relay có lệch trỏ tia:</strong> Mây tầng thấp Stratus với CLWC ∈ [50, 300] mg/m³, chiều dày L_cl = 0,25 km, N_c = 100 cm⁻³, P_HAP^FSO = 30 dBm, B_FSO = 1 GHz, tích phân log-space toàn miền (∫₀^∞ f_γ dγ = 1). Chuyển tiếp ngang UAV–UAV Relay dưới mây (≤ 950 m) xét cả suy hao Beer–Lambert (β_sub = 1,5 dB/km = 0,3454 km⁻¹) và lệch trỏ tia Farid &amp; Hranilovic [10].</p>
 
-  <h3>Nâng cấp 3D + SINR + Chịu lỗi</h3>
-  <p><strong>Nhiễu đồng kênh (SINR):</strong> Chuyển từ SNR lý tưởng sang SINR tính nhiễu giữa các UAV, buộc các UAV giữ khoảng cách hợp lý. <strong>Độ cao 3D (150–400 m):</strong> Cho phép mỗi UAV điều chỉnh độ cao, tạo đánh đổi giữa suy hao RF, góc ngẩng LoS và chiều dài tia xuyên mây FSO. <strong>Phạt chồng lấn trơn & Tối ưu năng lượng:</strong> Phạt trơn theo khoảng cách kết hợp phạt công suất bay/leo cao (120 W treo, 160 W bay, +20 W leo). <strong>Chịu lỗi:</strong> Hỗ trợ ngắt một UAV giữa chừng để đội hình còn lại tái bố trí bù vùng phủ.</p>
+  <h3>Động học thực tế, Năng lượng Zeng (2019) &amp; Chỉ số gián đoạn cấp User</h3>
+  <p>Với bước thời gian Δt = 1,0 s, vận tốc ngang tối đa 20 m/s và leo/hạ tối đa 5 m/s; ràng buộc chống va chạm d_ij ≥ 50 m tách riêng khỏi can nhiễu SINR; tiêu thụ năng lượng cánh quạt theo Zeng, Xu &amp; Zhang (IEEE TWC 2019) kèm ngưỡng pin tối thiểu 2 kJ (tổng dung lượng 28 kJ). Mục tiêu tối ưu hóa trực tiếp thông lượng trọng số SOS, tỷ lệ user đạt QoS R_u ≥ 5 Mbps và phạt chuỗi gián đoạn kéo dài W_out ≥ 10 bước (Mean &amp; P95).</p>
 
-  <h3>CTDE-HAP Centralized PPO vs. D3QN / Double DQN</h3>
-  <p><strong>DQN / Double DQN / D3QN:</strong> Học Q-value rời rạc trên 5 hướng (20 m) bằng mạng độc lập từng UAV. <strong>Centralized PPO (Đề xuất):</strong> Đặt Actor-Critic tập trung tại trạm HAP, nhận trạng thái toàn cục định tâm (167 chiều) và xuất vector hành động liên tục mượt (dx, dy, dz), phối hợp chia vùng phủ và né mây vượt trội.</p>
+  <h3>Bộ thuật toán CTDE MARL &amp; Đối chứng</h3>
+  <p>Tất cả thuật toán dùng chung quan sát tập trung 169 chiều (hoặc 179 chiều bất biến hoán vị cho Flex-MAPPO) và huấn luyện công bằng 500 tập: <strong>MAPPO 3D</strong> (Global-State Critic), <strong>Flex-MAPPO</strong> (Pooling Critic 2–5 UAV), <strong>D3QN 3D</strong>, <strong>QMIX 3D</strong> (Monotonic Mixing), <strong>MADDPG 3D</strong> (Twin Critics), cùng 3 baseline <strong>Fixed</strong>, <strong>Greedy 3D</strong> và cận tham chiếu <strong>Offline K-Means+3D</strong>.</p>
 </section>
 </main>
 
@@ -1325,17 +1538,40 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
 <script>
 const $ = id => document.getElementById(id);
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-const COLORS = ['#0f766e', '#2563eb', '#be123c'];
+const COLORS = ['#0f766e', '#2563eb', '#be123c', '#d97706', '#0e7490'];
+const UAV_HEX = [0x0f766e, 0x2563eb, 0xbe123c, 0xd97706, 0x0e7490];
 const INK = '#17211f', INK3 = '#5b6865', LINE = '#d5dcd9', HAP = '#64748b';
-const NAMES = { ppo: 'Centralized PPO', double: 'Double DQN', dqn: 'DQN', d3qn: 'D3QN', no_cloud: 'DQN no cloud', greedy: 'Greedy một bước', random: 'Ngẫu nhiên', fixed: 'Đứng yên' };
+const NAMES = {
+  mappo_3d: 'MAPPO 3D',
+  flex_mappo: 'Flex-MAPPO (2–5 UAV)',
+  d3qn_3d: 'D3QN 3D',
+  qmix_3d: 'QMIX 3D',
+  maddpg_3d: 'MADDPG 3D',
+  offline_kmeans: 'Offline K-Means+3D',
+  greedy_3d: 'Greedy 3D',
+  ppo: 'Centralized PPO',
+  ppo_flex: 'PPO Linh hoạt (2–5 UAV)',
+  double: 'Double DQN',
+  dqn: 'DQN',
+  d3qn: 'D3QN',
+  no_cloud: 'DQN no cloud',
+  greedy: 'Greedy một bước',
+  random: 'Ngẫu nhiên',
+  fixed: 'Fixed',
+};
 const TOOL_INFO = {
-  cloud_storm: { desc: 'Nhấn lên bản đồ để thả đám mây dày (7,5 mg/m³) vào đường truyền FSO của UAV.', radius: 340, color: '#1d4ed8' },
+  cloud_storm: { desc: 'Nhấn lên bản đồ để thả đám mây Stratus dày vào đường truyền FSO của UAV.', radius: 340, color: '#1d4ed8' },
   move_hotspot: { desc: 'Nhấn lên bản đồ để gom ~45% người dùng về một cụm điểm nóng mới tại vị trí chọn.', radius: 180, color: '#b45309' },
-  cloud_clear: { desc: 'Nhấn lên bản đồ để làm tan mây (0,5 mg/m³) quanh khu vực chọn.', radius: 380, color: '#0ea5e9' },
+  cloud_clear: { desc: 'Nhấn lên bản đồ để làm tan mây quanh khu vực chọn.', radius: 380, color: '#0ea5e9' },
   none: { desc: 'Chế độ chỉ xem. Chọn công cụ bên trên để tác động lên mây hoặc cụm người dùng.', radius: 0, color: '#5b6865' },
 };
 
-let envProfile = 'default'; // 'default' | 'enhanced'
+let envProfile = 'v2'; // 'v2' | 'default'
+let missionPreset = 'standard'; // 'standard' | 'disaster' | 'islands' | 'urban'
+let uavCount = 3;
+let enableRelay = true;
+let showSinrHeat = false;
+let showExplain = false;
 let profilesInfo = {};
 let mode = 'live'; // 'live' | 'replay'
 let viewMode = '3d'; // '3d' | '2d'
@@ -1346,9 +1582,128 @@ let hoverMap = null; // {x, y} in meters
 let mapGeom = null;  // 2D {ox, oy, size, area}
 let pulse = null;    // {x, y, color, t0}
 let arena = {
-  id: null, profile: 'enhanced', data: null, index: 0, timer: null, busy: false, done: false,
+  id: null, profile: 'v2', preset: 'standard', uavs: 3, enableRelay: true, showSinr: false, showExplain: false,
+  data: null, index: 0, timer: null, busy: false, done: false,
   tool: 'cloud_storm', geomLeft: null, geomRight: null, hoverSide: null, hoverPos: null, pulse: null,
 };
+
+function computeSinrGrid(f, cfg, buildings, n = 22) {
+  const area = cfg.area_m || 1500;
+  const grid = Array.from({ length: n }, () => new Float32Array(n));
+  const isV2 = Boolean(cfg && cfg.channel_v2);
+  const isRealistic = isV2 || Boolean(cfg && cfg.realistic_channel);
+  const bwHz = isV2 ? (cfg.rf_bandwidth_hz || 100e6) : (600e6 / (cfg.users || 200));
+  const freqHz = isV2 ? (cfg.carrier_freq_hz || 3.5e9) : 2e9;
+  const nfDb = cfg.noise_figure_db != null ? Number(cfg.noise_figure_db) : 9.0;
+  const noiseMw = isRealistic
+    ? Math.pow(10, (-174.0 + 10.0 * Math.log10(bwHz) + nfDb) / 10.0)
+    : Math.pow(10, -8.04);
+  const bwDeg = cfg.beamwidth_deg != null ? Number(cfg.beamwidth_deg) : 90.0;
+  const halfBwRad = (0.5 * bwDeg) * Math.PI / 180.0;
+  const gMain = 29000.0 / (bwDeg * bwDeg);
+  const gSide = 0.01;
+  const interfFactor = cfg.interference_factor != null ? Number(cfg.interference_factor) : 1.0;
+  const aliveArr = f.uavs.map((_, i) => !f.alive_mask || f.alive_mask[i] !== false);
+  const fConst = Math.log10(4 * Math.PI * freqHz / 3e8);
+  const hasBld = buildings && buildings.length > 0;
+  for (let iy = 0; iy < n; iy++) {
+    const uy = (iy + 0.5) / n * area;
+    for (let ix = 0; ix < n; ix++) {
+      const ux = (ix + 0.5) / n * area;
+      let sumInterf = 0;
+      const rxList = new Float64Array(f.uavs.length), beamList = new Float64Array(f.uavs.length);
+      for (let i = 0; i < f.uavs.length; i++) {
+        if (!aliveArr[i]) continue;
+        const dx = ux - f.uavs[i][0], dy = uy - f.uavs[i][1];
+        const dh = Math.hypot(dx, dy);
+        const uz = f.uav_z ? f.uav_z[i] : (cfg.uav_altitude_m || 250);
+        const rad = f.uav_radii ? f.uav_radii[i] : (cfg.radius_m || 250);
+        const d3 = Math.max(1, Math.hypot(dh, uz));
+        const ang = Math.asin(Math.min(1, uz / d3)) * 180 / Math.PI;
+        let pLos = 1 / (1 + 9.61 * Math.exp(-0.16 * (ang - 9.61)));
+        if (hasBld) {
+          let blocked = false;
+          for (const b of buildings) {
+            const xmin = b.x - b.w * 0.5, xmax = b.x + b.w * 0.5;
+            const ymin = b.y - b.d * 0.5, ymax = b.y + b.d * 0.5;
+            const ddx = f.uavs[i][0] - ux, ddy = f.uavs[i][1] - uy;
+            let tx0 = -Infinity, tx1 = Infinity, ty0 = -Infinity, ty1 = Infinity;
+            if (Math.abs(ddx) > 1e-6) {
+              const a = (xmin - ux) / ddx, c = (xmax - ux) / ddx;
+              tx0 = Math.min(a, c); tx1 = Math.max(a, c);
+            } else if (ux < xmin || ux > xmax) { continue; }
+            if (Math.abs(ddy) > 1e-6) {
+              const a = (ymin - uy) / ddy, c = (ymax - uy) / ddy;
+              ty0 = Math.min(a, c); ty1 = Math.max(a, c);
+            } else if (uy < ymin || uy > ymax) { continue; }
+            const te = Math.max(0, tx0, ty0), tx = Math.min(1, tx1, ty1);
+            if (te <= tx && tx > 1e-6 && te * uz < b.h) { blocked = true; break; }
+          }
+          pLos = isV2 ? (blocked ? 0.0 : 1.0) : (blocked ? 0.0 : pLos);
+        }
+        const loss = 20 * (fConst + Math.log10(d3)) + pLos * 1 + (1 - pLos) * 20;
+        const rx = Math.pow(10, (35 - loss) / 10);
+        if (isRealistic) {
+          const psi = Math.atan2(dh, Math.max(uz, 1.0));
+          const gAnt = psi <= halfBwRad ? gMain : gSide;
+          const rxEff = rx * gAnt;
+          rxList[i] = rxEff;
+          beamList[i] = rxEff;
+          sumInterf += rxEff;
+        } else {
+          const off = Math.max(0, dh - 0.85 * rad) / Math.max(0.5 * rad, 1);
+          const gain = cfg.use_sinr ? (0.005 + 0.995 * Math.exp(-3.5 * off * off)) : 0;
+          rxList[i] = rx;
+          beamList[i] = rx * gain;
+          sumInterf += rx * gain;
+        }
+      }
+      let bestSinr = 0;
+      for (let i = 0; i < f.uavs.length; i++) {
+        if (rxList[i] <= 0) continue;
+        const interf = cfg.use_sinr ? Math.max(0, sumInterf - beamList[i]) * interfFactor : 0;
+        const s = rxList[i] / (noiseMw + interf);
+        if (s > bestSinr) bestSinr = s;
+      }
+      grid[iy][ix] = bestSinr > 1e-9 ? 10 * Math.log10(bestSinr) : -10;
+    }
+  }
+  return grid;
+}
+
+function sinrDbToRgb(db) {
+  if (db >= 16) return [16, 185, 129]; // Strong green
+  if (db >= 8) {
+    const t = (db - 8) / 8;
+    return [Math.round(234 - t * 218), Math.round(179 + t * 6), Math.round(8 + t * 121)];
+  }
+  const t = Math.max(0, Math.min(1, (db + 2) / 10));
+  return [Math.round(239 - t * 5), Math.round(68 + t * 111), Math.round(68 - t * 60)];
+}
+
+function drawDiamond2D(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x + r, y);
+  ctx.lineTo(x, y + r);
+  ctx.lineTo(x - r, y);
+  ctx.closePath();
+}
+
+function drawArrow2D(ctx, x0, y0, dx, dy, color) {
+  const len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.0;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + dy); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x0 + dx, y0 + dy);
+  ctx.lineTo(x0 + dx - 7 * Math.cos(ang - 0.45), y0 + dy - 7 * Math.sin(ang - 0.45));
+  ctx.lineTo(x0 + dx - 7 * Math.cos(ang + 0.45), y0 + dy - 7 * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 
 function setupCanvas(canvas) {
   const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -1445,7 +1800,7 @@ function drawStar(ctx, cx, cy, r) {
   ctx.fill();
 }
 
-function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, activeTool, isInteractive, redrawCb, insetPad = 26) {
+function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, activeTool, isInteractive, redrawCb, insetPad = 26, extras = {}) {
   const [ctx, w, h] = setupCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
   if (!framesList || !framesList.length) {
@@ -1466,11 +1821,70 @@ function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, active
   const xy = ([x, y]) => [ox + x / cfg.area_m * size, oy + size - y / cfg.area_m * size];
 
   const g = f.cloud.length, cell = size / g;
+  const cMin = cfg.cloud_min != null ? Number(cfg.cloud_min) : 0.5;
+  const cMax = cfg.cloud_max != null ? Number(cfg.cloud_max) : 7.5;
+  const cLo = cMin + 0.14 * (cMax - cMin);
+  const cSpan = Math.max(1e-6, cMax - cLo);
   for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) {
-    const v = Math.min(1, Math.max(0, (f.cloud[y][x] - 0.5) / 7));
+    const v = Math.pow(Math.min(1, Math.max(0, (f.cloud[y][x] - cLo) / cSpan)), 1.45);
     const [px, py] = xy([x / g * cfg.area_m, (y + 1) / g * cfg.area_m]);
-    ctx.fillStyle = `rgb(${Math.round(242 - v * 140)},${Math.round(248 - v * 95)},${Math.round(254 - v * 35)})`;
+    ctx.fillStyle = `rgb(${Math.round(250 - v * 150)},${Math.round(252 - v * 100)},${Math.round(255 - v * 36)})`;
     ctx.fillRect(px, py, cell + 0.5, cell + 0.5);
+  }
+
+  // Lớp Heatmap SINR phủ trực tiếp trên mặt đất (khi bật)
+  if (extras.showSinr) {
+    const sg = computeSinrGrid(f, cfg, extras.buildings, 22);
+    const sCell = size / 22;
+    for (let iy = 0; iy < 22; iy++) for (let ix = 0; ix < 22; ix++) {
+      const [r, gr, b] = sinrDbToRgb(sg[iy][ix]);
+      const [px, py] = xy([ix / 22 * cfg.area_m, (iy + 1) / 22 * cfg.area_m]);
+      ctx.fillStyle = `rgba(${r},${gr},${b},0.32)`;
+      ctx.fillRect(px, py, sCell + 0.5, sCell + 0.5);
+    }
+  }
+
+  // Địa cảnh bối cảnh (đảo / BTS hỏng / hướng di chuyển đám đông)
+  if (extras.landmarks && extras.landmarks.length) {
+    for (const lm of extras.landmarks) {
+      const [lx, ly] = xy([lm.x, lm.y]);
+      ctx.save();
+      if (lm.kind === 'island') {
+        const lr = (lm.r || 250) / cfg.area_m * size;
+        ctx.strokeStyle = 'rgba(15,118,110,0.34)'; ctx.fillStyle = 'rgba(20,184,166,0.06)';
+        ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = '#0f766e'; ctx.font = `600 10.5px ${FONT}`; ctx.textAlign = 'center';
+        ctx.fillText(lm.label || '', lx, ly - lr - 5);
+      } else if (lm.kind === 'bts_down') {
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(lx - 5, ly - 5); ctx.lineTo(lx + 5, ly + 5);
+        ctx.moveTo(lx + 5, ly - 5); ctx.lineTo(lx - 5, ly + 5); ctx.stroke();
+        ctx.fillStyle = '#b91c1c'; ctx.font = `700 10px ${FONT}`; ctx.textAlign = 'center';
+        ctx.fillText(lm.label || 'BTS HỎNG', lx, ly + 15);
+      } else if (lm.kind === 'evac_zone' && lm.tx != null) {
+        const [tx, ty] = xy([lm.tx, lm.ty]);
+        drawArrow2D(ctx, lx, ly, tx - lx, ty - ly, 'rgba(180, 83, 9, 0.55)');
+      }
+      ctx.restore();
+    }
+  }
+
+  // Tòa nhà đô thị 3D che khuất tầm nhìn LoS
+  if (extras.buildings && extras.buildings.length) {
+    for (const b of extras.buildings) {
+      const [bx, by] = xy([b.x, b.y]);
+      const bw = b.w / cfg.area_m * size, bd = b.d / cfg.area_m * size;
+      ctx.save();
+      ctx.fillStyle = 'rgba(71, 85, 105, 0.28)';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(bx - bw / 2, by - bd / 2, bw, bd);
+      ctx.strokeRect(bx - bw / 2, by - bd / 2, bw, bd);
+      ctx.fillStyle = '#1e293b'; ctx.font = `600 9.5px ${FONT}`; ctx.textAlign = 'center';
+      ctx.fillText(`${Math.round(b.h)}m`, bx, by + 3);
+      ctx.restore();
+    }
   }
 
   ctx.strokeStyle = 'rgba(23,33,31,.18)'; ctx.lineWidth = 1;
@@ -1487,12 +1901,47 @@ function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, active
   for (let k = 0; k <= 3; k++) ctx.fillText(k * 500, ox - 6, xy([0, k * 500])[1] + 4);
   ctx.fillText('m', ox - 6, oy - 10);
 
+  const prio = extras.priorityMask;
   f.users.forEach((p, i) => {
-    ctx.fillStyle = f.assigned[i] < 0 ? HAP : COLORS[f.assigned[i]];
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath(); ctx.arc(...xy(p), 2.3, 0, Math.PI * 2); ctx.fill();
+    const isSos = !!(prio && prio[i]);
+    const [ux, uy] = xy(p);
+    if (isSos) {
+      ctx.save();
+      ctx.fillStyle = f.assigned[i] < 0 ? '#dc2626' : '#f59e0b';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.1;
+      drawDiamond2D(ctx, ux, uy, 4.6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = f.assigned[i] < 0 ? HAP : COLORS[f.assigned[i]];
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(ux, uy, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
   });
   ctx.globalAlpha = 1;
+
+  // Tia chuyển tiếp ngang UAV–UAV Relay xuyên mây
+  if (f.relay_links && f.relay_links.length) {
+    for (const rl of f.relay_links) {
+      const p1 = xy(f.uavs[rl.from]), p2 = xy(f.uavs[rl.to]);
+      ctx.save();
+      ctx.strokeStyle = '#0891b2';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 4]);
+      ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.stroke();
+      ctx.setLineDash([]);
+      const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+      ctx.fillStyle = '#ecfeff';
+      ctx.strokeStyle = '#0891b2';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(mx - 28, my - 9, 56, 17, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0e7490'; ctx.font = `700 9.5px ${FONT}`; ctx.textAlign = 'center';
+      ctx.fillText(`R +${rl.gbps.toFixed(2)}G`, mx, my + 3);
+      ctx.restore();
+    }
+  }
 
   // Vạch cảnh báo chồng lấn / nhiễu đồng kênh SINR giữa các UAV đang hoạt động
   const aliveArr = f.uavs.map((_, i) => !f.alive_mask || f.alive_mask[i] !== false);
@@ -1514,20 +1963,36 @@ function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, active
     }
   }
 
+  const trailStart = Math.max(0, curIdx - 50);
   f.uavs.forEach((p, i) => {
     const alive = aliveArr[i];
     const [x, y] = xy(p);
     const radM = f.uav_radii ? f.uav_radii[i] : cfg.radius_m;
     ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, size, size); ctx.clip();
     ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.4;
     if (!alive) { ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.35; }
     ctx.beginPath(); ctx.arc(x, y, radM / cfg.area_m * size, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 2; ctx.lineJoin = 'round';
     ctx.beginPath();
-    framesList.slice(0, curIdx + 1).forEach((fr, j) => { const q = xy(fr.uavs[i]); j ? ctx.lineTo(...q) : ctx.moveTo(...q); });
+    let trailStarted = false;
+    framesList.slice(trailStart, curIdx + 1).forEach(fr => {
+      if (!fr.uavs || fr.uavs.length <= i) return;
+      const q = xy(fr.uavs[i]);
+      trailStarted ? ctx.lineTo(...q) : ctx.moveTo(...q);
+      trailStarted = true;
+    });
     ctx.stroke();
+    ctx.restore();
+    ctx.save();
     if (alive) {
+      if (extras.showExplain && f.explain && f.explain[i]) {
+        const ex = f.explain[i], sc = 32;
+        drawArrow2D(ctx, x, y, ex.user[0] * sc, -ex.user[1] * sc, '#059669');
+        drawArrow2D(ctx, x, y, ex.rep[0] * sc, -ex.rep[1] * sc, '#dc2626');
+        drawArrow2D(ctx, x, y, ex.cloud[0] * sc, -ex.cloud[1] * sc, '#0284c7');
+      }
       ctx.fillStyle = COLORS[i];
       ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x - 7, y + 6); ctx.lineTo(x + 7, y + 6); ctx.closePath(); ctx.fill();
       ctx.font = `600 11.5px ${FONT}`; ctx.textAlign = 'left';
@@ -1584,7 +2049,13 @@ function drawMap() {
     mapGeom = renderMap2D($('map'), null, 0, null, null, null, tool, false, null, pad2d);
     return;
   }
-  mapGeom = renderMap2D($('map'), data.frames, index, data.config, hoverMap, pulse, tool, mode === 'live', drawMap, pad2d);
+  mapGeom = renderMap2D($('map'), data.frames, index, data.config, hoverMap, pulse, tool, mode === 'live', drawMap, pad2d, {
+    priorityMask: data.priority_mask,
+    buildings: data.buildings,
+    landmarks: data.landmarks,
+    showSinr: showSinrHeat,
+    showExplain: showExplain,
+  });
 }
 
 let s3d = null; // Three.js WebGL state
@@ -1763,8 +2234,8 @@ function initThree() {
 
   // Mặt đất isometric 1500x1500m mảnh gọn, không khối bệ dày
   const cloudCanvas = document.createElement('canvas');
-  cloudCanvas.width = 64;
-  cloudCanvas.height = 64;
+  cloudCanvas.width = 128;
+  cloudCanvas.height = 128;
   const cloudTex = new THREE.CanvasTexture(cloudCanvas);
   const groundMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(30, 30),
@@ -1799,6 +2270,23 @@ function initThree() {
   userMesh.count = 0;
   scene.add(userMesh);
 
+  // Điểm ưu tiên SOS (khối bát diện nổi bật màu cam/đỏ)
+  const sosMesh = new THREE.InstancedMesh(
+    new THREE.OctahedronGeometry(0.36, 0),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    80
+  );
+  sosMesh.setColorAt(0, new THREE.Color(0xf59e0b));
+  if (sosMesh.instanceColor) sosMesh.instanceColor.needsUpdate = true;
+  sosMesh.count = 0;
+  scene.add(sosMesh);
+
+  // Tòa nhà đô thị 3D & địa cảnh bối cảnh
+  const buildingGroup = new THREE.Group();
+  scene.add(buildingGroup);
+  const landmarkGroup = new THREE.Group();
+  scene.add(landmarkGroup);
+
   // Khí cầu HAP trắng phong cách kiến trúc tại độ cao 14.0
   const hapPos = new THREE.Vector3(0, 14.0, 0);
   const hapGroup = makeHapAirship();
@@ -1808,10 +2296,9 @@ function initThree() {
   const coneGradTex = makeConeGradientTex();
   const cloudSpriteTex = makeCloudSpriteTex();
 
-  // 3 UAV + nón RF gradient trong suốt + đĩa đáy + vòng phủ + tâm + quỹ đạo + tia FSO phát sáng 2 lớp
+  // Tối đa 5 UAV + nón RF gradient trong suốt + đĩa đáy + vòng phủ + tâm + quỹ đạo + tia FSO phát sáng 2 lớp
   const Z_UAV = 4.8;
-  const uavColorsHex = [0x0f766e, 0x2563eb, 0xbe123c];
-  const uavs3d = uavColorsHex.map(hex => {
+  const uavs3d = UAV_HEX.map(hex => {
     const drone = makeDroneMesh(hex);
     drone.position.y = Z_UAV;
     scene.add(drone);
@@ -1866,8 +2353,10 @@ function initThree() {
     return { drone, cone, fillDisc, ring, centerDot, trail, beam, beamMat, beamGlow, beamGlowMat };
   });
 
-  // Đường cảnh báo nhiễu đồng kênh SINR / chồng lấn giữa các cặp UAV
-  const interfLines = [[0, 1], [0, 2], [1, 2]].map(pair => {
+  // Đường cảnh báo nhiễu đồng kênh SINR / chồng lấn giữa các cặp UAV (0<=a<b<5)
+  const pairs5 = [];
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) pairs5.push([a, b]);
+  const interfLines = pairs5.map(pair => {
     const line = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
       new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.85 })
@@ -1876,6 +2365,27 @@ function initThree() {
     scene.add(line);
     return { pair, line };
   });
+
+  // Tia chuyển tiếp ngang UAV–UAV Relay xuyên mây (cyan quang học phát sáng 2 lớp)
+  const relayBeams = [0, 1, 2, 3, 4].map(() => {
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.08, 1, 10),
+      new THREE.MeshBasicMaterial({ color: 0x0891b2, transparent: true, opacity: 0.96 })
+    );
+    const glow = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 1, 12),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.36, depthWrite: false })
+    );
+    core.visible = false; glow.visible = false;
+    core.renderOrder = 3; glow.renderOrder = 3;
+    scene.add(core, glow);
+    return { core, glow };
+  });
+
+  // Vector giải thích AI (hút user = xanh lá, đẩy SINR = đỏ, né mây = xanh dương)
+  const explainGroup = new THREE.Group();
+  explainGroup.renderOrder = 5;
+  scene.add(explainGroup);
 
   // Cụm mây sprite mềm xuyên thấu
   const cloudGroup = new THREE.Group();
@@ -1911,7 +2421,8 @@ function initThree() {
 
   s3d = {
     renderer, scene, camera, controls,
-    cloudCanvas, cloudTex, cloudSpriteTex, userMesh,
+    cloudCanvas, cloudTex, cloudSpriteTex, userMesh, sosMesh,
+    buildingGroup, landmarkGroup, relayBeams, explainGroup, lastEnvTag: '',
     hapGroup, hapPos, uavs3d, interfLines, cloudGroup,
     previewRing, pulseRing, hapLbl, uavLbls, dimLblL, dimLblR,
     raycaster: new THREE.Raycaster(),
@@ -1978,9 +2489,11 @@ function updateLabels3D() {
 
   const f = data.frames[index];
   const cfg = data.config || {};
+  const uCnt = f ? f.uavs.length : 3;
   s3d.uavs3d.forEach((u, i) => {
-    const alive = !f || !f.alive_mask || f.alive_mask[i] !== false;
     const lbl = s3d.uavLbls[i];
+    if (i >= uCnt) { lbl.style.display = 'none'; return; }
+    const alive = !f || !f.alive_mask || f.alive_mask[i] !== false;
     lbl.classList.toggle('is-fault', !alive);
     if (alive) {
       const p = proj(new THREE.Vector3(u.drone.position.x, 0.08, u.drone.position.z));
@@ -2011,43 +2524,136 @@ function syncThree() {
   if (!data) return;
   const f = data.frames[index], cfg = data.config, area = cfg.area_m;
 
-  // 1. Vẽ bản đồ mây rõ nét lên mặt đất
+  // 1. Vẽ bản đồ mây rõ nét lên mặt đất (kèm Heatmap SINR khi bật)
   const ctx = s3d.cloudCanvas.getContext('2d');
   const g = f.cloud.length;
+  const cMin = cfg.cloud_min != null ? Number(cfg.cloud_min) : 0.5;
+  const cMax = cfg.cloud_max != null ? Number(cfg.cloud_max) : 7.5;
+  const cLo = cMin + 0.14 * (cMax - cMin);
+  const cSpan = Math.max(1e-6, cMax - cLo);
   const small = document.createElement('canvas');
   small.width = g; small.height = g;
   const sctx = small.getContext('2d');
   for (let iy = 0; iy < g; iy++) for (let ix = 0; ix < g; ix++) {
-    const v = Math.min(1, Math.max(0, (f.cloud[iy][ix] - 0.5) / 7));
-    sctx.fillStyle = `rgb(${Math.round(252 - v * 115)},${Math.round(253 - v * 75)},${Math.round(255 - v * 18)})`;
+    const v = Math.pow(Math.min(1, Math.max(0, (f.cloud[iy][ix] - cLo) / cSpan)), 1.45);
+    sctx.fillStyle = `rgb(${Math.round(252 - v * 125)},${Math.round(253 - v * 80)},${Math.round(255 - v * 20)})`;
     sctx.fillRect(ix, g - 1 - iy, 1, 1);
   }
-  ctx.clearRect(0, 0, 64, 64);
-  ctx.drawImage(small, 0, 0, 64, 64);
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.drawImage(small, 0, 0, 128, 128);
+  if (showSinrHeat) {
+    const sn = 22;
+    const sg = computeSinrGrid(f, cfg, data.buildings, sn);
+    const sc = document.createElement('canvas');
+    sc.width = sn; sc.height = sn;
+    const scCtx = sc.getContext('2d');
+    for (let iy = 0; iy < sn; iy++) for (let ix = 0; ix < sn; ix++) {
+      const [r, gr, b] = sinrDbToRgb(sg[iy][ix]);
+      scCtx.fillStyle = `rgba(${r},${gr},${b},0.36)`;
+      scCtx.fillRect(ix, sn - 1 - iy, 1, 1);
+    }
+    ctx.drawImage(sc, 0, 0, 128, 128);
+  }
   s3d.cloudTex.needsUpdate = true;
 
-  // 2. 200 Người dùng (màu rõ nét)
+  // 1b. Tòa nhà 3D & địa cảnh bối cảnh (cập nhật khi đổi bối cảnh/seed)
+  const envTag = `${data.preset || 'standard'}|${(data.buildings || []).length}|${(data.landmarks || []).length}|${data.summary ? data.summary.scenario_seed : data.seed}`;
+  if (s3d.lastEnvTag !== envTag) {
+    s3d.lastEnvTag = envTag;
+    const clearGrp = grp => {
+      while (grp.children.length) {
+        const ch = grp.children.pop();
+        if (ch.geometry) ch.geometry.dispose();
+        if (ch.material) ch.material.dispose();
+      }
+    };
+    clearGrp(s3d.buildingGroup);
+    clearGrp(s3d.landmarkGroup);
+    if (data.buildings && data.buildings.length) {
+      for (const b of data.buildings) {
+        const [bx, bz] = to3DCoords(b.x, b.y, area);
+        const bw = (b.w / area) * 30, bd = (b.d / area) * 30;
+        const bh = Math.max(0.45, (b.h / 400) * 3.0);
+        const boxGeo = new THREE.BoxGeometry(bw, bh, bd);
+        const box = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
+          color: 0xcbd5e1, roughness: 0.45, metalness: 0.12, transparent: true, opacity: 0.84,
+        }));
+        box.position.set(bx, bh / 2, bz);
+        s3d.buildingGroup.add(box);
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(boxGeo),
+          new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.65 })
+        );
+        edge.position.copy(box.position);
+        s3d.buildingGroup.add(edge);
+      }
+    }
+    if (data.landmarks && data.landmarks.length) {
+      for (const lm of data.landmarks) {
+        const [lx, lz] = to3DCoords(lm.x, lm.y, area);
+        if (lm.kind === 'island') {
+          const lr = ((lm.r || 250) / area) * 30;
+          const ring = makeRingLine(lr, 48, 0x0f766e, 0.45);
+          ring.position.set(lx, 0.03, lz);
+          s3d.landmarkGroup.add(ring);
+        } else if (lm.kind === 'bts_down') {
+          const xGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(lx - 0.45, 0.08, lz - 0.45), new THREE.Vector3(lx + 0.45, 0.08, lz + 0.45),
+            new THREE.Vector3(lx + 0.45, 0.08, lz - 0.45), new THREE.Vector3(lx - 0.45, 0.08, lz + 0.45),
+          ]);
+          s3d.landmarkGroup.add(new THREE.LineSegments(xGeo, new THREE.LineBasicMaterial({ color: 0xdc2626 })));
+        }
+      }
+    }
+  }
+
+  // 2. 200 Người dùng (phân tách user thường và điểm SOS ưu tiên)
   const dummy = new THREE.Object3D();
   const colObj = new THREE.Color();
-  const hexColors = [0x0f766e, 0x2563eb, 0xbe123c];
-  s3d.userMesh.count = f.users.length;
+  const prio = data.priority_mask;
+  let regIdx = 0, sosIdx = 0;
   for (let i = 0; i < f.users.length; i++) {
     const [wx, wz] = to3DCoords(f.users[i][0], f.users[i][1], area);
-    dummy.position.set(wx, 0.07, wz);
-    dummy.updateMatrix();
-    s3d.userMesh.setMatrixAt(i, dummy.matrix);
-    colObj.setHex(f.assigned[i] < 0 ? 0x64748b : hexColors[f.assigned[i]]);
-    s3d.userMesh.setColorAt(i, colObj);
+    if (prio && prio[i] && sosIdx < 80) {
+      dummy.position.set(wx, 0.30, wz);
+      dummy.updateMatrix();
+      s3d.sosMesh.setMatrixAt(sosIdx, dummy.matrix);
+      colObj.setHex(f.assigned[i] < 0 ? 0xdc2626 : 0xf59e0b);
+      s3d.sosMesh.setColorAt(sosIdx, colObj);
+      sosIdx++;
+    } else if (regIdx < 300) {
+      dummy.position.set(wx, 0.07, wz);
+      dummy.updateMatrix();
+      s3d.userMesh.setMatrixAt(regIdx, dummy.matrix);
+      colObj.setHex(f.assigned[i] < 0 ? 0x64748b : (UAV_HEX[f.assigned[i]] ?? 0x0f766e));
+      s3d.userMesh.setColorAt(regIdx, colObj);
+      regIdx++;
+    }
   }
+  s3d.userMesh.count = regIdx;
+  s3d.sosMesh.count = sosIdx;
   s3d.userMesh.instanceMatrix.needsUpdate = true;
   if (s3d.userMesh.instanceColor) s3d.userMesh.instanceColor.needsUpdate = true;
+  s3d.sosMesh.instanceMatrix.needsUpdate = true;
+  if (s3d.sosMesh.instanceColor) s3d.sosMesh.instanceColor.needsUpdate = true;
 
-  // 3. 3 UAV + nón RF gradient (bán kính co giãn theo độ cao 3D) + đĩa đáy + tia FSO 2 lớp phát sáng + trạng thái hỏng
+  // 3. 2–5 UAV + nón RF gradient (bán kính co giãn theo độ cao 3D) + đĩa đáy + tia FSO 2 lớp phát sáng + trạng thái hỏng
   const UP = new THREE.Vector3(0, 1, 0);
   const hapEmitter = s3d.hapPos.clone().add(new THREE.Vector3(0, -1.15, 0));
   const aliveArr = f.uavs.map((_, i) => !f.alive_mask || f.alive_mask[i] !== false);
-  f.uavs.forEach((u, i) => {
-    const obj = s3d.uavs3d[i];
+  s3d.uavs3d.forEach((obj, i) => {
+    if (i >= f.uavs.length) {
+      obj.drone.visible = false;
+      obj.cone.visible = false;
+      obj.fillDisc.visible = false;
+      obj.ring.visible = false;
+      obj.centerDot.visible = false;
+      obj.beam.visible = false;
+      obj.beamGlow.visible = false;
+      obj.trail.visible = false;
+      return;
+    }
+    const u = f.uavs[i];
     const alive = aliveArr[i];
     const [wx, wz] = to3DCoords(u[0], u[1], area);
     const zMeters = f.uav_z ? f.uav_z[i] : (cfg.uav_altitude_m || 250);
@@ -2055,6 +2661,7 @@ function syncThree() {
     const radM = f.uav_radii ? f.uav_radii[i] : cfg.radius_m;
     const scaleRad = ((radM / area) * 30) / 5.0;
 
+    obj.drone.visible = true;
     obj.drone.position.set(wx, z3d, wz);
     obj.drone.rotation.set(alive ? 0 : 0.3, alive ? 0 : 0.2, alive ? 0 : -0.26);
     obj.cone.visible = alive;
@@ -2063,6 +2670,7 @@ function syncThree() {
     obj.centerDot.visible = alive;
     obj.beam.visible = alive;
     obj.beamGlow.visible = alive;
+    obj.trail.visible = true;
 
     if (alive) {
       obj.cone.position.set(wx, z3d / 2, wz);
@@ -2085,7 +2693,7 @@ function syncThree() {
       obj.beamGlow.scale.set(1, len, 1);
       obj.beamGlow.quaternion.copy(quat);
 
-      const cap = f.cfso_gbps[i];
+      const cap = (f.direct_cfso_gbps && f.direct_cfso_gbps[i] != null) ? f.direct_cfso_gbps[i] : f.cfso_gbps[i];
       if (cap >= 1.2) {
         obj.beamMat.color.setHex(0x5eead4);
         obj.beamGlowMat.color.setHex(0x14b8a6);
@@ -2098,20 +2706,21 @@ function syncThree() {
       }
     }
 
-    // Đường bay lịch sử 3D
-    const tPts = data.frames.slice(0, index + 1).map(fr => {
+    // Đường bay lịch sử 3D (50 bước gần nhất để tránh rối khi chạy dài)
+    const tStart3d = Math.max(0, index - 50);
+    const tPts = data.frames.slice(tStart3d, index + 1).filter(fr => fr.uavs && fr.uavs.length > i).map(fr => {
       const [tx, tz] = to3DCoords(fr.uavs[i][0], fr.uavs[i][1], area);
       const tz3d = (!fr.alive_mask || fr.alive_mask[i] !== false) ? altTo3D(fr.uav_z ? fr.uav_z[i] : 250) : 0.42;
       return new THREE.Vector3(tx, tz3d, tz);
     });
     obj.trail.geometry.dispose();
-    obj.trail.geometry = new THREE.BufferGeometry().setFromPoints(tPts);
+    obj.trail.geometry = tPts.length >= 2 ? new THREE.BufferGeometry().setFromPoints(tPts) : new THREE.BufferGeometry();
   });
 
   // Cảnh báo SINR / chồng lấn trong không gian 3D
   for (const item of s3d.interfLines) {
     const [a, b] = item.pair;
-    if (!aliveArr[a] || !aliveArr[b]) { item.line.visible = false; continue; }
+    if (a >= f.uavs.length || b >= f.uavs.length || !aliveArr[a] || !aliveArr[b]) { item.line.visible = false; continue; }
     const distM = Math.hypot(f.uavs[a][0] - f.uavs[b][0], f.uavs[a][1] - f.uavs[b][1]);
     const radA = f.uav_radii ? f.uav_radii[a] : cfg.radius_m;
     const radB = f.uav_radii ? f.uav_radii[b] : cfg.radius_m;
@@ -2127,23 +2736,64 @@ function syncThree() {
     }
   }
 
-  // 4. Cụm mây sprite tầng trung (CLWC >= 3.0 mg/m3) để phân biệt rõ vùng suy hao FSO
+  // Tia chuyển tiếp ngang UAV–UAV Relay xuyên mây (3D)
+  const rLinks = f.relay_links || [];
+  s3d.relayBeams.forEach((rb, idxR) => {
+    const rl = rLinks[idxR];
+    if (!rl || !aliveArr[rl.from] || !aliveArr[rl.to]) {
+      rb.core.visible = false; rb.glow.visible = false;
+      return;
+    }
+    const pA = s3d.uavs3d[rl.from].drone.position;
+    const pB = s3d.uavs3d[rl.to].drone.position;
+    const dir = pB.clone().sub(pA);
+    const len = Math.max(0.05, dir.length());
+    const quat = new THREE.Quaternion().setFromUnitVectors(UP, dir.normalize());
+    const mid = pA.clone().addScaledVector(pB.clone().sub(pA), 0.5);
+    rb.core.position.copy(mid); rb.core.scale.set(1, len, 1); rb.core.quaternion.copy(quat);
+    rb.glow.position.copy(mid); rb.glow.scale.set(1, len, 1); rb.glow.quaternion.copy(quat);
+    rb.core.visible = true; rb.glow.visible = true;
+  });
+
+  // Vector giải thích AI (3D)
+  while (s3d.explainGroup.children.length) {
+    s3d.explainGroup.remove(s3d.explainGroup.children.pop());
+  }
+  if (showExplain && f.explain) {
+    f.uavs.forEach((_, i) => {
+      if (!aliveArr[i] || !f.explain[i]) return;
+      const origin = s3d.uavs3d[i].drone.position.clone().add(new THREE.Vector3(0, 0.25, 0));
+      const ex = f.explain[i];
+      for (const [vec, colorHex] of [[ex.user, 0x059669], [ex.rep, 0xdc2626], [ex.cloud, 0x0284c7]]) {
+        const mag = Math.hypot(vec[0], vec[1]);
+        if (mag < 0.08) continue;
+        const d3 = new THREE.Vector3(vec[0], 0, -vec[1]).normalize();
+        const len = Math.min(2.8, Math.max(0.8, mag * 2.2));
+        s3d.explainGroup.add(new THREE.ArrowHelper(d3, origin, len, colorHex, 0.45, 0.28));
+      }
+    });
+  }
+
+  // 4. Cụm mây sprite tầng trung để chỉ làm nổi bật vùng suy hao FSO dày
   while (s3d.cloudGroup.children.length) {
     const m = s3d.cloudGroup.children.pop();
     if (m.material) m.material.dispose();
   }
   const cellW = 30 / g;
+  const spThresh = cMin + 0.56 * (cMax - cMin);
+  const spBase = cMin + 0.52 * (cMax - cMin);
+  const spSpan = Math.max(1e-6, cMax - spBase);
   for (let iy = 0; iy < g; iy++) for (let ix = 0; ix < g; ix++) {
     const clwc = f.cloud[iy][ix];
-    if (clwc < 3.0) continue;
-    const strength = Math.min(1, (clwc - 2.8) / 4.7);
+    if (clwc < spThresh) continue;
+    const strength = Math.min(1, (clwc - spBase) / spSpan);
     const wx = -15 + (ix + 0.5) * cellW;
     const wz = 15 - (iy + 0.5) * cellW;
     for (const [ox, oy, oz, sx, sy] of [[0, 0.25, 0, 5.6, 2.7], [1.35, -0.15, -0.7, 4.6, 2.2]]) {
       const mat = new THREE.SpriteMaterial({
         map: s3d.cloudSpriteTex,
         transparent: true,
-        opacity: 0.24 + strength * 0.34,
+        opacity: 0.22 + strength * 0.34,
         depthWrite: false,
       });
       const sp = new THREE.Sprite(mat);
@@ -2263,6 +2913,17 @@ function renderEventLog() {
   ).join('');
 }
 
+function ensureFaultButtons(container, isArena, count, onClickFn) {
+  if (!container) return;
+  const n = Math.max(2, Math.min(5, count || 3));
+  if (container.children.length === n) return;
+  container.innerHTML = Array.from({ length: n }, (_, i) => isArena
+    ? `<button class="fault-btn arena-fault-btn" type="button" data-auav="${i}"><span class="tool-dot" style="background:${COLORS[i]}"></span>UAV ${i + 1}</button>`
+    : `<button class="fault-btn" type="button" data-uav="${i}"><span class="fault-btn-name"><span class="tool-dot" style="background:${COLORS[i]}"></span>UAV ${i + 1}</span><span class="fault-btn-state">Hoạt động</span></button>`
+  ).join('');
+  Array.from(container.children).forEach((btn, i) => btn.addEventListener('click', () => onClickFn(i)));
+}
+
 function syncFaultButtons(selector, attr, aliveMask, enabled) {
   document.querySelectorAll(selector).forEach(btn => {
     const idx = +btn.dataset[attr];
@@ -2276,60 +2937,115 @@ function syncFaultButtons(selector, attr, aliveMask, enabled) {
   });
 }
 
-function syncPolicySelect(selectEl, profName, preferredOrder) {
+function syncPolicySelect(selectEl, profName, preferredOrder, fleetN = 3) {
   const profModels = (profilesInfo[profName] && profilesInfo[profName].models) || models || {};
-  for (const p of ['ppo', 'double', 'dqn', 'd3qn']) {
-    const opt = selectEl.querySelector(`option[value="${p}"]`);
-    if (opt) opt.disabled = !profModels[p];
+  const v2Models = ['mappo_3d', 'flex_mappo', 'd3qn_3d', 'qmix_3d', 'maddpg_3d'];
+  const v2Base = ['offline_kmeans', 'greedy_3d'];
+  const legacyModels = ['ppo_flex', 'ppo', 'double', 'dqn', 'd3qn'];
+  const legacyBase = ['greedy', 'random'];
+  if (profName === 'v2') {
+    for (const p of v2Models) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = !profModels[p] || (fleetN !== 3 && p !== 'flex_mappo');
+    }
+    for (const p of v2Base) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = false;
+    }
+    for (const p of [...legacyModels, ...legacyBase]) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = true;
+    }
+  } else {
+    for (const p of [...v2Models, ...v2Base]) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = true;
+    }
+    for (const p of legacyModels) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = !profModels[p] || (fleetN !== 3 && p !== 'ppo_flex');
+    }
+    for (const p of legacyBase) {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      if (opt) opt.disabled = false;
+    }
   }
   const curOpt = selectEl.querySelector(`option[value="${selectEl.value}"]`);
   if (!curOpt || curOpt.disabled) {
-    const pick = preferredOrder.find(p => profModels[p] || ['greedy', 'random', 'fixed'].includes(p));
+    const pick = preferredOrder.find(p => {
+      const opt = selectEl.querySelector(`option[value="${p}"]`);
+      return opt && !opt.disabled;
+    });
     if (pick) selectEl.value = pick;
   }
 }
 
 function readout() {
   const f = data.frames[index];
+  const cfg = data.config || {};
+  const isV2 = Boolean(cfg.channel_v2);
   $('network').textContent = f.network_gbps.toFixed(2) + ' Gbps';
   $('uavrate').textContent = f.uav_gbps.toFixed(2) + ' Gbps';
   $('users').textContent = `${f.uav_users} / ${f.hap_users}`;
+  $('kpi-qos').classList.toggle('hidden', !isV2 && f.user_qos_pct == null);
+  if (f.user_qos_pct != null) $('user-qos').textContent = `${(+f.user_qos_pct).toFixed(1)}%`;
   $('ee').textContent = f.ee_mbpj != null && f.ee_mbpj > 0 ? f.ee_mbpj.toFixed(2) + ' Mbit/J' : '—';
-  const ov = f.overlap_pairs != null ? f.overlap_pairs : 0;
-  const sinrTag = data.config && data.config.use_sinr ? 'SINR' : '2D';
+  const ov = isV2 && f.collision_pairs != null ? f.collision_pairs : (f.overlap_pairs != null ? f.overlap_pairs : 0);
   const ovEl = $('overlap-count');
-  ovEl.textContent = `${ov} cặp · ${sinrTag}`;
+  ovEl.textContent = isV2 ? `${ov} va chạm` : `${ov} cặp · ${cfg.use_sinr ? 'SINR' : '2D'}`;
   ovEl.classList.toggle('has-overlap', ov > 0);
+  const rly = f.relay_gbps || 0;
+  $('relay-chip').classList.toggle('hidden', rly <= 0.005);
+  if (rly > 0.005) $('relay-chip').textContent = `Relay +${rly.toFixed(2)}G`;
+  const hasSos = (f.sos_total || 0) > 0;
+  $('kpi-sos').classList.toggle('hidden', !hasSos);
+  if (hasSos) {
+    const sosVal = f.sos_qos_pct != null && isV2 ? `${Math.round(f.sos_qos_pct)}% (${f.sos_uav}/${f.sos_total})` : `${Math.round(f.sos_cov_pct || 0)}% (${f.sos_uav}/${f.sos_total})`;
+    $('sos-cov').textContent = sosVal;
+  }
 
-  const totalSteps = mode === 'live' ? (data.config.steps || data.frames.length) : data.frames.length;
+  const totalSteps = mode === 'live' ? (cfg.steps || data.frames.length) : data.frames.length;
   const curStep = mode === 'live' ? f.t : (index + 1);
   $('frame-label').textContent = `${curStep} / ${totalSteps}`;
   $('sim-reward').textContent = `Reward ${f.reward_mean.toFixed(3)}`;
   $('timeline').value = index;
   $('timeline').setAttribute('aria-valuetext', `Bước ${curStep} trên ${totalSteps}`);
 
+  const battMax = cfg.battery_max_kj || 28.0;
   $('uav-rows').innerHTML = f.ruav_gbps.map((r, i) => {
     const alive = !f.alive_mask || f.alive_mask[i] !== false;
-    const alt = f.uav_z ? Math.round(f.uav_z[i]) : (data.config && data.config.uav_z_m ? Math.round(data.config.uav_z_m) : 250);
+    const alt = f.uav_z ? Math.round(f.uav_z[i]) : (cfg.uav_altitude_m ? Math.round(cfg.uav_altitude_m) : 250);
     const cap = f.cfso_gbps[i], use = cap > 0 ? Math.min(100, Math.round(r / cap * 100)) : 0;
-    const badge = alive ? `<span class="uav-alt num">${alt} m</span>` : `<span class="dead-tag">HỎNG</span>`;
+    const dcap = (f.direct_cfso_gbps && f.direct_cfso_gbps[i] != null) ? f.direct_cfso_gbps[i] : cap;
+    const bKj = f.battery_kj && f.battery_kj[i] != null ? Number(f.battery_kj[i]) : null;
+    const bPct = bKj != null ? Math.max(0, Math.round(100 * bKj / battMax)) : null;
+    const battBadge = bPct != null && isV2 ? ` <span class="batt-tag${bPct <= 25 ? ' is-low' : ''} num">· ${bPct}%</span>` : '';
+    const badge = alive ? `<span class="uav-alt num">${alt} m</span>${battBadge}` : `<span class="dead-tag">HỎNG</span>`;
     const valTxt = alive ? `${r.toFixed(2)} / ${cap.toFixed(2)}G` : 'Ngắt kết nối';
+    const valTitle = Math.abs(cap - dcap) > 0.01
+      ? `Tải RF ${r.toFixed(2)} Gbps / Quỹ hiệu dụng ${cap.toFixed(2)} Gbps (FSO trực tiếp ${dcap.toFixed(2)}G + Relay)`
+      : `Tải RF ${r.toFixed(2)} Gbps / Dung lượng FSO ${cap.toFixed(2)} Gbps`;
     return `<div class="uav-row">` +
       `<div class="uav-row-top">` +
         `<span class="uav-id"><span class="swatch" style="background:${COLORS[i]}"></span>UAV ${i + 1} ${badge}</span>` +
-        `<span class="uav-val num" title="Tải RF ${r.toFixed(2)} Gbps / Dung lượng FSO ${cap.toFixed(2)} Gbps">${valTxt}</span>` +
+        `<span class="uav-val num" title="${valTitle}">${valTxt}</span>` +
       `</div>` +
       `<div class="uav-bar-track"><div class="uav-bar-fill" style="width:${alive ? use : 0}%;background:${alive ? COLORS[i] : '#dc2626'}"></div></div>` +
     `</div>`;
   }).join('');
 
   const liveEnabled = mode === 'live' && !!sessionId;
-  syncFaultButtons('.fault-btn:not(.arena-fault-btn)', 'uav', f.alive_mask, liveEnabled);
+  ensureFaultButtons($('fault-popover'), false, f.uavs.length, toggleUavFault);
+  syncFaultButtons('.fault-btn[data-uav]:not(.arena-fault-btn)', 'uav', f.alive_mask, liveEnabled);
   const deadCount = f.alive_mask ? f.alive_mask.filter(v => v === false).length : 0;
   $('fault-menu-btn').disabled = !liveEnabled;
   $('fault-menu-btn').classList.toggle('has-fault', deadCount > 0);
   $('fault-badge').textContent = String(deadCount);
   $('fault-badge').classList.toggle('hidden', deadCount === 0);
+  $('relay-toggle').disabled = !liveEnabled;
+  $('relay-toggle').setAttribute('aria-pressed', String(!!(data.config && data.config.enable_relay)));
+  $('spawn-uav-btn').disabled = !liveEnabled || f.uavs.length >= 5;
+  $('spawn-uav-label').textContent = f.uavs.length >= 5 ? 'Đủ 5/5 UAV' : `+ Thả UAV (${f.uavs.length}/5)`;
   renderEventLog();
 }
 
@@ -2348,20 +3064,52 @@ function setStatus(text, isError) {
 
 function describeModel(m) {
   if (!m) return 'Chính sách này không dùng mô hình học. Chạy cùng seed để so với các chính sách khác.';
-  if (m.checkpoint_type === 'centralized_ppo') {
-    const budget = m.requested_episodes || m.completed_episodes;
-    const upd = m.updates != null ? `, ${m.updates} lần cập nhật PPO` : '';
-    return `Centralized PPO ở episode ${m.completed_episodes} / ${budget}, sau ${(m.environment_steps || 0).toLocaleString('vi-VN')} bước${upd}.`;
-  }
   const budget = m.requested_episodes || m.completed_episodes;
-  return `Checkpoint ở episode ${m.completed_episodes} / ${budget}, sau ${(m.environment_steps || 0).toLocaleString('vi-VN')} bước môi trường.`;
+  const stepsTxt = (m.environment_steps || 0).toLocaleString('vi-VN');
+  const algo = (m.algorithm || m.checkpoint_type || '').toUpperCase();
+  if (m.checkpoint_type === 'centralized_ppo' || m.algorithm === 'mappo') {
+    const label = m.obs_mode === 'flex_mappo' ? 'Flex-MAPPO (2–5 UAV)' : (m.algorithm === 'mappo' ? 'MAPPO 3D' : 'Centralized PPO');
+    const upd = m.updates != null ? `, ${m.updates} lần cập nhật` : '';
+    return `${label} ở episode ${m.completed_episodes} / ${budget}, sau ${stepsTxt} bước${upd}.`;
+  }
+  return `${algo || 'Checkpoint'} ở episode ${m.completed_episodes} / ${budget}, sau ${stepsTxt} bước môi trường.`;
+}
+
+function updateCloudLegend(prof) {
+  const isV2 = prof === 'v2';
+  const scaleEl = $('cloud-scale');
+  if (scaleEl) {
+    scaleEl.innerHTML = isV2
+      ? '<span>Mây mỏng 50 mg/m³</span><span>Mây dày 300 mg/m³</span>'
+      : '<span>Mây mỏng 0,5 mg/m³</span><span>Mây dày 7,5 mg/m³</span>';
+  }
+  TOOL_INFO.cloud_storm.desc = isV2
+    ? 'Nhấn lên bản đồ để thả đám mây Stratus dày (300 mg/m³) vào đường truyền FSO của UAV.'
+    : 'Nhấn lên bản đồ để thả đám mây dày (7,5 mg/m³) vào đường truyền FSO của UAV.';
+  TOOL_INFO.cloud_clear.desc = isV2
+    ? 'Nhấn lên bản đồ để làm tan mây (50 mg/m³) quanh khu vực chọn.'
+    : 'Nhấn lên bản đồ để làm tan mây (0,5 mg/m³) quanh khu vực chọn.';
+  if ($('tool-desc')) $('tool-desc').textContent = TOOL_INFO[tool].desc;
 }
 
 function setProfile(nextProfile, autoRun = true) {
   envProfile = nextProfile;
+  if (envProfile === 'default') {
+    missionPreset = 'standard';
+    if ($('mission')) $('mission').value = 'standard';
+    enableRelay = false;
+    uavCount = 3;
+    if ($('uav-count')) $('uav-count').value = '3';
+  } else {
+    enableRelay = true;
+  }
   $('env-default').setAttribute('aria-pressed', String(envProfile === 'default'));
-  $('env-enhanced').setAttribute('aria-pressed', String(envProfile === 'enhanced'));
-  syncPolicySelect($('policy'), envProfile, ['ppo', 'd3qn', 'double', 'dqn', 'greedy']);
+  $('env-v2').setAttribute('aria-pressed', String(envProfile === 'v2'));
+  updateCloudLegend(envProfile);
+  const order = envProfile === 'v2'
+    ? ['mappo_3d', 'flex_mappo', 'd3qn_3d', 'qmix_3d', 'maddpg_3d', 'offline_kmeans', 'greedy_3d', 'fixed']
+    : ['ppo_flex', 'ppo', 'd3qn', 'double', 'dqn', 'greedy'];
+  syncPolicySelect($('policy'), envProfile, order, uavCount);
   if (autoRun) run();
 }
 
@@ -2382,7 +3130,7 @@ function setMode(nextMode) {
 
 function setTool(nextTool) {
   tool = nextTool;
-  document.querySelectorAll('.tool-btn:not(.arena-tool-btn)').forEach(b => {
+  document.querySelectorAll('.tool-btn[data-tool]:not(.arena-tool-btn)').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.tool === tool));
   });
   $('tool-desc').textContent = TOOL_INFO[tool].desc;
@@ -2432,6 +3180,23 @@ async function sendInteractiveEvent(payload, pulsePos, pulseColor) {
     data.frames[data.frames.length - 1] = body.frame;
     data.rows[data.rows.length - 1] = body.row;
     data.events = body.events || [];
+    if (body.event && body.event.enable_relay !== undefined) {
+      enableRelay = !!body.event.enable_relay;
+      if (data.config) data.config.enable_relay = enableRelay;
+    }
+    if (body.uavs) {
+      uavCount = body.uavs;
+      if (data.config) data.config.uavs = body.uavs;
+      $('uav-count').value = String(body.uavs);
+      const ord = envProfile === 'v2'
+        ? ['flex_mappo', 'mappo_3d', 'd3qn_3d', 'qmix_3d', 'maddpg_3d', 'offline_kmeans', 'greedy_3d', 'fixed']
+        : ['ppo_flex', 'ppo', 'd3qn', 'double', 'dqn', 'greedy'];
+      syncPolicySelect($('policy'), envProfile, ord, uavCount);
+    }
+    if (body.policy) {
+      data.policy = body.policy;
+      $('policy').value = body.policy;
+    }
     index = data.frames.length - 1;
     if (pulsePos) pulse = { x: pulsePos.x, y: pulsePos.y, color: pulseColor, t0: performance.now() };
     draw();
@@ -2446,6 +3211,23 @@ function applyMapEvent(pos) {
   if (tool === 'none') return;
   const info = TOOL_INFO[tool];
   return sendInteractiveEvent({ kind: tool, x: pos.x, y: pos.y, radius_m: info.radius }, pos, info.color);
+}
+
+function pickSpawnTarget(frame, prioMask, cfg) {
+  const area = (cfg && cfg.area_m) || 1500;
+  if (!frame || !frame.users) return { x: area * 0.5, y: area * 0.5 };
+  const sosPts = [], hapPts = [];
+  for (let i = 0; i < frame.users.length; i++) {
+    if (frame.assigned[i] < 0) {
+      if (prioMask && prioMask[i]) sosPts.push(frame.users[i]);
+      hapPts.push(frame.users[i]);
+    }
+  }
+  const src = sosPts.length ? sosPts : hapPts;
+  if (!src.length) return { x: area * 0.5, y: area * 0.5 };
+  const sx = src.reduce((a, p) => a + p[0], 0) / src.length;
+  const sy = src.reduce((a, p) => a + p[1], 0) / src.length;
+  return { x: sx, y: sy };
 }
 
 function toggleUavFault(uavIdx) {
@@ -2463,7 +3245,10 @@ async function run() {
       const res = await fetch('/api/interactive/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ policy: $('policy').value, profile: envProfile, seed: +$('seed').value, steps: +$('steps').value }),
+        body: JSON.stringify({
+          policy: $('policy').value, profile: envProfile, preset: missionPreset, uavs: uavCount,
+          enable_relay: enableRelay, seed: +$('seed').value, steps: +$('steps').value,
+        }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || 'Máy chủ trả về lỗi.');
@@ -2476,12 +3261,16 @@ async function run() {
       $('play').disabled = false;
       $('step-once').disabled = false;
       draw();
-      const profLabel = envProfile === 'enhanced' ? 'SINR + 3D' : 'Môi trường gốc';
-      setStatus(`Sẵn sàng tương tác (${profLabel}, ${NAMES[data.policy] || data.policy}, seed ${data.seed}). Nhấn Phát hoặc nhấp lên bản đồ.`);
+      const profLabel = envProfile === 'v2' ? '3D v2.0' : 'Gốc 2D';
+      const rlyTag = enableRelay ? ' · Relay' : '';
+      setStatus(`Sẵn sàng (${uavCount} UAV, ${profLabel}${rlyTag}, ${NAMES[data.policy] || data.policy}, seed ${data.seed}).`);
       $('model-note').textContent = describeModel(data.model);
     } else {
       sessionId = null;
-      const q = new URLSearchParams({ policy: $('policy').value, profile: envProfile, seed: $('seed').value, steps: $('steps').value });
+      const q = new URLSearchParams({
+        policy: $('policy').value, profile: envProfile, preset: missionPreset, uavs: String(uavCount),
+        enable_relay: enableRelay ? '1' : '0', seed: $('seed').value, steps: $('steps').value,
+      });
       const response = await fetch('/api/simulate?' + q);
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Máy chủ trả về lỗi.');
@@ -2490,9 +3279,9 @@ async function run() {
       $('timeline').disabled = false;
       $('play').disabled = false;
       setFaultPopoverOpen(false);
-      syncFaultButtons('.fault-btn:not(.arena-fault-btn)', 'uav', null, false);
+      syncFaultButtons('.fault-btn[data-uav]:not(.arena-fault-btn)', 'uav', null, false);
       draw();
-      const profLabel = envProfile === 'enhanced' ? 'SINR + 3D' : 'Môi trường gốc';
+      const profLabel = envProfile === 'v2' ? '3D v2.0' : 'Gốc 2D';
       setStatus(`${profLabel} · ${NAMES[data.policy] || data.policy}, seed ${data.summary.scenario_seed}, ${data.frames.length} bước.`);
       $('model-note').textContent = describeModel(data.model);
     }
@@ -2509,6 +3298,7 @@ function setSettingsOpen(open) {
   $('settings-toggle').setAttribute('aria-expanded', String(open));
   if (open) {
     setFaultPopoverOpen(false);
+    setOverlayPopoverOpen(false);
     $('settings-close').focus();
   } else if ($('settings-drawer').contains(document.activeElement)) {
     $('settings-toggle').focus();
@@ -2516,8 +3306,15 @@ function setSettingsOpen(open) {
 }
 
 function setFaultPopoverOpen(open) {
+  if (open) setOverlayPopoverOpen(false);
   $('fault-popover').classList.toggle('hidden', !open);
   $('fault-menu-btn').setAttribute('aria-expanded', String(open));
+}
+
+function setOverlayPopoverOpen(open) {
+  if (open) setFaultPopoverOpen(false);
+  $('overlay-popover').classList.toggle('hidden', !open);
+  $('overlay-menu-btn').setAttribute('aria-expanded', String(open));
 }
 
 $('settings-toggle').addEventListener('click', () => {
@@ -2537,14 +3334,69 @@ $('fault-menu-btn').addEventListener('click', e => {
   e.stopPropagation();
   setFaultPopoverOpen($('fault-popover').classList.contains('hidden'));
 });
+$('overlay-menu-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  setOverlayPopoverOpen($('overlay-popover').classList.contains('hidden'));
+});
 document.addEventListener('click', e => {
   if (!$('fault-popover').classList.contains('hidden') && !e.target.closest('.fault-menu-wrap')) {
     setFaultPopoverOpen(false);
   }
+  if (!$('overlay-popover').classList.contains('hidden') && !e.target.closest('.fault-menu-wrap')) {
+    setOverlayPopoverOpen(false);
+  }
 });
 
 $('env-default').addEventListener('click', () => { if (envProfile !== 'default') setProfile('default'); });
-$('env-enhanced').addEventListener('click', () => { if (envProfile !== 'enhanced') setProfile('enhanced'); });
+$('env-v2').addEventListener('click', () => { if (envProfile !== 'v2') setProfile('v2'); });
+$('mission').addEventListener('change', () => {
+  missionPreset = $('mission').value;
+  enableRelay = true;
+  if (missionPreset !== 'standard' && envProfile !== 'v2') {
+    setProfile('v2', false);
+  }
+  run();
+});
+$('uav-count').addEventListener('change', () => {
+  uavCount = +$('uav-count').value;
+  if (uavCount !== 3 && envProfile !== 'v2') {
+    setProfile('v2', false);
+  } else {
+    const ord = envProfile === 'v2'
+      ? ['flex_mappo', 'mappo_3d', 'd3qn_3d', 'qmix_3d', 'maddpg_3d', 'offline_kmeans', 'greedy_3d', 'fixed']
+      : ['ppo_flex', 'ppo', 'd3qn', 'double', 'dqn', 'greedy'];
+    syncPolicySelect($('policy'), envProfile, ord, uavCount);
+  }
+  run();
+});
+$('spawn-uav-btn').addEventListener('click', () => {
+  const f = data && data.frames[data.frames.length - 1];
+  const tgt = pickSpawnTarget(f, data && data.priority_mask, data && data.config);
+  sendInteractiveEvent({ kind: 'spawn_uav', x: tgt.x, y: tgt.y }, tgt, '#d97706');
+});
+$('relay-toggle').addEventListener('click', () => {
+  if (mode === 'live' && sessionId) {
+    sendInteractiveEvent({ kind: 'toggle_relay' });
+  } else {
+    enableRelay = !enableRelay;
+    run();
+  }
+});
+$('toggle-sinr-heat').addEventListener('click', () => {
+  showSinrHeat = !showSinrHeat;
+  const b = $('toggle-sinr-heat');
+  b.setAttribute('aria-pressed', String(showSinrHeat));
+  b.classList.toggle('is-dead', false);
+  b.querySelector('.fault-btn-state').textContent = showSinrHeat ? 'Bật' : 'Tắt';
+  scheduleDraw();
+});
+$('toggle-explain').addEventListener('click', () => {
+  showExplain = !showExplain;
+  const b = $('toggle-explain');
+  b.setAttribute('aria-pressed', String(showExplain));
+  b.querySelector('.fault-btn-state').textContent = showExplain ? 'Bật' : 'Tắt';
+  scheduleDraw();
+});
 $('mode-live').addEventListener('click', () => setMode('live'));
 $('mode-replay').addEventListener('click', () => setMode('replay'));
 $('view-3d').addEventListener('click', () => setViewMode('3d'));
@@ -2555,8 +3407,8 @@ $('cam-reset').addEventListener('click', () => {
   s3d.controls.target.set(0, 4.2, 0);
   s3d.controls.update();
 });
-document.querySelectorAll('.tool-btn:not(.arena-tool-btn)').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-document.querySelectorAll('.fault-btn:not(.arena-fault-btn)').forEach(b => b.addEventListener('click', () => toggleUavFault(+b.dataset.uav)));
+document.querySelectorAll('.tool-btn[data-tool]:not(.arena-tool-btn)').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('.fault-btn[data-uav]:not(.arena-fault-btn)').forEach(b => b.addEventListener('click', () => toggleUavFault(+b.dataset.uav)));
 $('run').addEventListener('click', run);
 $('play').addEventListener('click', togglePlay);
 $('step-once').addEventListener('click', () => { stop(); liveStep(1); });
@@ -2687,8 +3539,12 @@ function arenaDraw() {
   }
   const idx = Math.min(arena.index, d.left.frames.length - 1, d.right.frames.length - 1);
   arena.index = idx;
-  arena.geomLeft = renderMap2D($('arena-map-left'), d.left.frames, idx, d.config, arena.hoverPos, arena.pulse, arena.tool, true, arenaDraw);
-  arena.geomRight = renderMap2D($('arena-map-right'), d.right.frames, idx, d.config, arena.hoverPos, arena.pulse, arena.tool, true, arenaDraw);
+  const extras = {
+    priorityMask: d.priority_mask, buildings: d.buildings, landmarks: d.landmarks,
+    showSinr: arena.showSinr, showExplain: arena.showExplain,
+  };
+  arena.geomLeft = renderMap2D($('arena-map-left'), d.left.frames, idx, d.config, arena.hoverPos, arena.pulse, arena.tool, true, arenaDraw, 26, extras);
+  arena.geomRight = renderMap2D($('arena-map-right'), d.right.frames, idx, d.config, arena.hoverPos, arena.pulse, arena.tool, true, arenaDraw, 26, extras);
 
   const fL = d.left.frames[idx], fR = d.right.frames[idx];
   updateArenaSideStats($('arena-stats-left'), $('arena-reward-left'), fL);
@@ -2708,6 +3564,26 @@ function arenaDraw() {
   $('delta-ee').classList.toggle('neg', dEe < -1e-6);
 
   $('delta-ov').textContent = `Trái ${fL.overlap_pairs ?? 0} vs Phải ${fR.overlap_pairs ?? 0}`;
+  const hasSos = (fL.sos_total || 0) > 0;
+  $('delta-sos-wrap').classList.toggle('hidden', !hasSos);
+  if (hasSos) $('delta-sos').textContent = `${Math.round(fL.sos_cov_pct || 0)}% vs ${Math.round(fR.sos_cov_pct || 0)}%`;
+  const impEl = $('arena-impact');
+  if (idx > 0) {
+    const nL = NAMES[d.left.policy] || d.left.policy, nR = NAMES[d.right.policy] || d.right.policy;
+    const sosTxt = hasSos ? ` · Phủ SOS: ${Math.round(fL.sos_cov_pct || 0)}% so với ${Math.round(fR.sos_cov_pct || 0)}%` : '';
+    const rlyTxt = (fL.relay_gbps || 0) > 0.01 ? ` · Relay đang chuyển +${fL.relay_gbps.toFixed(2)} Gbps` : '';
+    impEl.textContent = `Tổng kết bước ${fL.t}: ${nL} đạt ${fL.network_gbps.toFixed(2)} Gbps (${pctNet >= 0 ? '+' : ''}${pctNet.toFixed(1)}% so với ${nR})${sosTxt}${rlyTxt}.`;
+    impEl.classList.remove('hidden');
+  } else {
+    impEl.classList.add('hidden');
+  }
+  $('arena-relay-btn').setAttribute('aria-pressed', String(!!arena.enableRelay));
+  $('arena-spawn-btn').disabled = !arena.id || fL.uavs.length >= 5;
+  ensureFaultButtons($('arena-fault-wrap'), true, fL.uavs.length, i => {
+    const cur = arena.data && arena.data.left.frames[arena.data.left.frames.length - 1];
+    const pos = cur && cur.uavs[i] ? { x: cur.uavs[i][0], y: cur.uavs[i][1] } : null;
+    sendArenaEvent({ kind: 'toggle_uav', uav_idx: i }, pos, '#dc2626');
+  });
   syncFaultButtons('.arena-fault-btn', 'auav', fL.alive_mask, !!arena.id);
   drawArenaTrend();
 }
@@ -2718,11 +3594,16 @@ async function arenaStart() {
   $('arena-status').textContent = 'Đang khởi tạo đấu trường song song…';
   try {
     arena.profile = $('arena-profile').value;
+    arena.preset = $('arena-mission').value;
+    arena.uavs = +$('arena-uav-count').value;
     const res = await fetch('/api/arena/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         profile: arena.profile,
+        preset: arena.preset,
+        uavs: arena.uavs,
+        enable_relay: arena.enableRelay,
         policy_left: $('arena-left-policy').value,
         policy_right: $('arena-right-policy').value,
         seed: +$('arena-seed').value,
@@ -2743,7 +3624,7 @@ async function arenaStart() {
     $('arena-play').disabled = false;
     $('arena-step').disabled = false;
     arenaDraw();
-    const profLabel = arena.profile === 'enhanced' ? 'SINR + 3D' : 'Môi trường gốc';
+    const profLabel = arena.profile === 'v2' ? '3D v2.0' : 'Gốc 2D';
     $('arena-status').textContent = `Sẵn sàng (${profLabel}, seed ${body.seed}). Nhấp lên bản đồ Trái hoặc Phải để tạo sự kiện đồng thời.`;
   } catch (e) {
     $('arena-status').textContent = `Lỗi đấu trường: ${e.message}`;
@@ -2818,6 +3699,23 @@ async function sendArenaEvent(payload, pulsePos, pulseColor) {
     arena.data.left.rows[lastIdx] = body.left.row;
     arena.data.right.frames[lastIdx] = body.right.frame;
     arena.data.right.rows[lastIdx] = body.right.row;
+    if (body.left.policy) {
+      arena.data.left.policy = body.left.policy;
+      $('arena-title-left').textContent = `Trái · ${NAMES[body.left.policy] || body.left.policy}`;
+    }
+    if (body.right.policy) {
+      arena.data.right.policy = body.right.policy;
+      $('arena-title-right').textContent = `Phải · ${NAMES[body.right.policy] || body.right.policy}`;
+    }
+    if (body.uavs) {
+      arena.uavs = body.uavs;
+      $('arena-uav-count').value = String(body.uavs);
+      if (arena.data.config) arena.data.config.uavs = body.uavs;
+      const ordL = arena.profile === 'v2' ? ['flex_mappo', 'mappo_3d', 'd3qn_3d', 'greedy_3d'] : ['ppo_flex', 'ppo', 'd3qn', 'double', 'dqn', 'greedy'];
+      const ordR = arena.profile === 'v2' ? ['d3qn_3d', 'greedy_3d', 'flex_mappo', 'mappo_3d'] : ['d3qn', 'greedy', 'double', 'dqn', 'ppo_flex', 'ppo'];
+      syncPolicySelect($('arena-left-policy'), arena.profile, ordL, arena.uavs);
+      syncPolicySelect($('arena-right-policy'), arena.profile, ordR, arena.uavs);
+    }
     arena.data.events = body.events || [];
     arena.index = lastIdx;
     if (pulsePos) arena.pulse = { x: pulsePos.x, y: pulsePos.y, color: pulseColor, t0: performance.now() };
@@ -2828,11 +3726,69 @@ async function sendArenaEvent(payload, pulsePos, pulseColor) {
   }
 }
 
+function syncArenaPolicies() {
+  const ordL = arena.profile === 'v2'
+    ? ['mappo_3d', 'flex_mappo', 'd3qn_3d', 'qmix_3d', 'maddpg_3d', 'offline_kmeans', 'greedy_3d', 'fixed']
+    : ['ppo', 'ppo_flex', 'd3qn', 'double', 'dqn', 'greedy', 'fixed'];
+  const ordR = arena.profile === 'v2'
+    ? ['d3qn_3d', 'mappo_3d', 'qmix_3d', 'maddpg_3d', 'flex_mappo', 'offline_kmeans', 'greedy_3d', 'fixed']
+    : ['d3qn', 'double', 'dqn', 'greedy', 'ppo', 'ppo_flex', 'fixed'];
+  syncPolicySelect($('arena-left-policy'), arena.profile, ordL, arena.uavs);
+  syncPolicySelect($('arena-right-policy'), arena.profile, ordR, arena.uavs);
+}
+
 $('arena-profile').addEventListener('change', () => {
   arena.profile = $('arena-profile').value;
-  syncPolicySelect($('arena-left-policy'), arena.profile, ['ppo', 'd3qn', 'double', 'dqn', 'greedy']);
-  syncPolicySelect($('arena-right-policy'), arena.profile, ['double', 'd3qn', 'dqn', 'greedy', 'ppo']);
+  if (arena.profile === 'default') {
+    arena.preset = 'standard';
+    if ($('arena-mission')) $('arena-mission').value = 'standard';
+    arena.enableRelay = false;
+    arena.uavs = 3;
+    if ($('arena-uav-count')) $('arena-uav-count').value = '3';
+  } else {
+    arena.enableRelay = true;
+  }
+  syncArenaPolicies();
   arenaStart();
+});
+$('arena-uav-count').addEventListener('change', () => {
+  arena.uavs = +$('arena-uav-count').value;
+  if (arena.uavs !== 3 && arena.profile !== 'v2') {
+    arena.profile = 'v2';
+    $('arena-profile').value = 'v2';
+  }
+  syncArenaPolicies();
+  arenaStart();
+});
+$('arena-mission').addEventListener('change', () => {
+  arena.preset = $('arena-mission').value;
+  arena.enableRelay = arena.profile === 'v2' || arena.preset !== 'standard';
+  if (arena.preset !== 'standard' && arena.profile !== 'v2') {
+    arena.profile = 'v2';
+    $('arena-profile').value = 'v2';
+  }
+  syncArenaPolicies();
+  arenaStart();
+});
+$('arena-spawn-btn').addEventListener('click', () => {
+  const fL = arena.data && arena.data.left.frames[arena.data.left.frames.length - 1];
+  const tgt = pickSpawnTarget(fL, arena.data && arena.data.priority_mask, arena.data && arena.data.config);
+  sendArenaEvent({ kind: 'spawn_uav', x: tgt.x, y: tgt.y }, tgt, '#d97706');
+});
+$('arena-relay-btn').addEventListener('click', () => {
+  arena.enableRelay = !arena.enableRelay;
+  $('arena-relay-btn').setAttribute('aria-pressed', String(arena.enableRelay));
+  if (arena.id) sendArenaEvent({ kind: 'toggle_relay', enable_relay: arena.enableRelay });
+});
+$('arena-sinr-btn').addEventListener('click', () => {
+  arena.showSinr = !arena.showSinr;
+  $('arena-sinr-btn').setAttribute('aria-pressed', String(arena.showSinr));
+  arenaDraw();
+});
+$('arena-explain-btn').addEventListener('click', () => {
+  arena.showExplain = !arena.showExplain;
+  $('arena-explain-btn').setAttribute('aria-pressed', String(arena.showExplain));
+  arenaDraw();
 });
 $('arena-left-policy').addEventListener('change', () => { if (arena.id) arenaStart(); });
 $('arena-right-policy').addEventListener('change', () => { if (arena.id) arenaStart(); });
@@ -2881,6 +3837,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape') {
     if (!$('settings-drawer').classList.contains('hidden')) { setSettingsOpen(false); return; }
     if (!$('fault-popover').classList.contains('hidden')) { setFaultPopoverOpen(false); $('fault-menu-btn').focus(); return; }
+    if (!$('overlay-popover').classList.contains('hidden')) { setOverlayPopoverOpen(false); $('overlay-menu-btn').focus(); return; }
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) return;
@@ -2936,34 +3893,113 @@ function fillTableBody(tableId, rows, colspan, emptyHtml, rowFn) {
   body.innerHTML = (rows && rows.length) ? rows.map(rowFn).join('') : `<tr><td colspan="${colspan}" class="empty">${emptyHtml}</td></tr>`;
 }
 
+function fmtP(p) {
+  if (p === undefined || p === '' || isNaN(+p)) return '—';
+  const v = +p;
+  if (v < 0.0001) return '<0.0001*';
+  return v.toFixed(4) + (v < 0.05 ? '*' : '');
+}
+
 function renderResults(res) {
-  const defaultRows = Array.isArray(res) ? res : (res && res.default) || [];
-  const enhancedRows = Array.isArray(res) ? [] : (res && res.enhanced) || [];
-  const faultRows = Array.isArray(res) ? [] : (res && res.fault) || [];
-  const rowCls = r => r.policy === 'ppo' ? ' class="row-featured"' : '';
+  const v2 = (res && res.v2) || {};
+  const presetRows = v2.presets || [];
+  const statsRows = v2.stats || [];
+  const faultRows = v2.fault || [];
+  const relayRows = v2.relay || [];
+  const fleetRows = v2.fleet || [];
+  const rowCls = r => (r.policy === 'mappo_3d' || r.policy === 'flex_mappo') ? ' class="row-featured"' : '';
+  const PRESET_NAMES = {
+    standard: 'Chuẩn',
+    disaster: 'Thiên tai SOS',
+    islands: 'Biển đảo',
+    urban: 'Đô thị 3D',
+  };
 
-  fillTableBody('results-table', defaultRows, 7,
-    'Chưa có kết quả môi trường 2D. Chạy <code>python run.py evaluate</code> để tạo CSV.',
-    r => `<tr${rowCls(r)}><th scope="row">${NAMES[r.policy] || r.policy}</th>` +
-         `<td class="r">${fmt(r, 'network_gbps', 2)}</td><td class="r">${fmt(r, 'uav_gbps', 2)}</td>` +
-         `<td class="r">${fmt(r, 'backhaul_gbps', 2)}</td><td class="r">${fmt(r, 'uav_users', 1)}</td>` +
-         `<td class="r">${fmt(r, 'ee_mbpj', 2)}</td><td class="r">${fmt(r, 'reward_mean', 3)}</td></tr>`);
+  // 1. Bảng Chuẩn 8 chính sách kèm p-value so với MAPPO 3D
+  const pMap = {};
+  for (const s of statsRows) {
+    if (s.preset === 'standard' && s.ref_policy === 'mappo_3d' && s.metric === 'network_gbps') {
+      pMap[s.cand_policy] = s.ttest_p;
+    }
+  }
+  const stdRows = presetRows.filter(r => r.preset === 'standard');
+  fillTableBody('results-v2-main-table', stdRows, 7,
+    'Chưa có dữ liệu v2.0. Chạy <code>python benchmark_v2.py</code>.',
+    r => `<tr${rowCls(r)}><th scope="row">${r.policy_name || NAMES[r.policy] || r.policy}</th>` +
+         `<td class="r">${fmt(r, 'network_gbps', 3)}</td>` +
+         `<td class="r">${fmtVal(r.user_qos_pct_mean, 1)}%</td>` +
+         `<td class="r">${fmtVal(r.user_outage_streak_mean_mean, 1)}</td>` +
+         `<td class="r">${fmtVal(r.ee_mbpj_mean, 2)}</td>` +
+         `<td class="r">${fmtVal(r.inference_ms_mean, 3)}</td>` +
+         `<td class="r">${r.policy === 'mappo_3d' ? 'Tham chiếu' : fmtP(pMap[r.policy])}</td></tr>`);
 
-  fillTableBody('results-enhanced-table', enhancedRows, 7,
-    'Chưa có kết quả môi trường 3D + SINR. Chạy <code>python run.py evaluate --config configs/enhanced.json</code>.',
-    r => `<tr${rowCls(r)}><th scope="row">${NAMES[r.policy] || r.policy}</th>` +
-         `<td class="r">${fmt(r, 'network_gbps', 2)}</td><td class="r">${fmt(r, 'uav_gbps', 2)}</td>` +
-         `<td class="r">${fmt(r, 'backhaul_gbps', 2)}</td><td class="r">${fmt(r, 'overlap_pairs', 2)}</td>` +
-         `<td class="r">${fmt(r, 'ee_mbpj', 2)}</td><td class="r">${fmt(r, 'decision_ms', 3)}</td></tr>`);
-
-  fillTableBody('results-fault-table', faultRows, 6,
-    'Chưa có kết quả chịu lỗi (<code>fault_tolerance.csv</code>).',
-    r => `<tr${rowCls(r)}><th scope="row">${NAMES[r.policy] || r.policy}</th>` +
-         `<td class="r">${fmtVal(r.pre_fault_network_gbps_mean, 3)}</td>` +
-         `<td class="r">${fmtVal(r.post_fault_network_gbps_mean, 3)}</td>` +
-         `<td class="r">${fmtVal(r.post_fault_reward_mean, 4)}</td>` +
+  // 2. Bảng 4 bối cảnh
+  const keyPolicies = new Set(['mappo_3d', 'flex_mappo', 'd3qn_3d', 'qmix_3d', 'greedy_3d', 'offline_kmeans']);
+  const fourRows = presetRows.filter(r => keyPolicies.has(r.policy));
+  fillTableBody('results-v2-preset-table', fourRows, 8,
+    'Chưa có dữ liệu 4 bối cảnh (<code>preset_benchmark_v2.csv</code>).',
+    r => `<tr${rowCls(r)}>` +
+         `<th scope="row">${PRESET_NAMES[r.preset] || r.preset}</th>` +
+         `<td>${r.policy_name || NAMES[r.policy] || r.policy}</td>` +
          `<td class="r">${fmtVal(r.network_gbps_mean, 3)}</td>` +
+         `<td class="r">${fmtVal(r.user_qos_pct_mean, 1)}%</td>` +
+         `<td class="r">${fmtVal(r.user_outage_streak_mean_mean, 1)}</td>` +
+         `<td class="r">${Number(r.sos_qos_pct_mean || 0) > 0 ? fmtVal(r.sos_qos_pct_mean, 1) + '%' : '—'}</td>` +
+         `<td class="r">${Number(r.sos_outage_streak_p95_mean || 0) > 0 ? fmtVal(r.sos_outage_streak_p95_mean, 1) : '—'}</td>` +
          `<td class="r">${fmtVal(r.ee_mbpj_mean, 2)}</td></tr>`);
+
+  // 3. Bảng Chịu lỗi
+  fillTableBody('results-v2-fault-table', faultRows, 6,
+    'Chưa có dữ liệu chịu lỗi (<code>fault_tolerance_v2.csv</code>).',
+    r => `<tr${rowCls(r)}><th scope="row">${r.policy_name || NAMES[r.policy] || r.policy}</th>` +
+         `<td class="r">${fmtVal(r.no_fault_post_network_gbps_mean, 3)}</td>` +
+         `<td class="r">${fmtVal(r.post_fault_network_gbps_mean, 3)}</td>` +
+         `<td class="r">${fmtVal(r.true_net_drop_pct, 1)}%</td>` +
+         `<td class="r">${fmtVal(r.post_fault_user_qos_pct, 1)}%</td>` +
+         `<td class="r">${fmtVal(r.post_fault_ee_mbpj, 2)}</td></tr>`);
+
+  // 4. Bảng Relay ghép cặp OFF vs ON
+  const rlyPairs = {};
+  for (const r of relayRows) {
+    if (!rlyPairs[r.policy]) rlyPairs[r.policy] = { name: r.policy_name || NAMES[r.policy] || r.policy, policy: r.policy };
+    const isOn = String(r.enable_relay).toLowerCase() === 'true';
+    rlyPairs[r.policy][isOn ? 'on' : 'off'] = r;
+  }
+  const rlyList = Object.values(rlyPairs).filter(p => p.off && p.on);
+  fillTableBody('results-v2-relay-table', rlyList, 6,
+    'Chưa có dữ liệu đối chứng Relay (<code>relay_ablation_v2.csv</code>).',
+    p => {
+      const offN = +p.off.network_gbps_mean, onN = +p.on.network_gbps_mean;
+      const gainPct = offN > 1e-6 ? ((onN - offN) / offN * 100) : 0;
+      return `<tr${rowCls(p)}><th scope="row">${p.name}</th>` +
+             `<td class="r">${offN.toFixed(3)}</td>` +
+             `<td class="r">${onN.toFixed(3)}</td>` +
+             `<td class="r">+${gainPct.toFixed(1)}%</td>` +
+             `<td class="r">${fmtVal(p.on.relay_gbps_mean, 3)}</td>` +
+             `<td class="r">${fmtVal(p.on.sos_qos_pct_mean, 1)}%</td></tr>`;
+    });
+
+  // 5. Bảng mở rộng 2-5 UAV (Flex-MAPPO vs Greedy 3D & Offline K-Means)
+  const fleetMap = {};
+  for (const r of fleetRows) {
+    const key = `${r.preset}|${r.uavs}`;
+    if (!fleetMap[key]) fleetMap[key] = { preset: r.preset, uavs: r.uavs };
+    fleetMap[key][r.policy] = r;
+  }
+  const fleetGroups = Object.values(fleetMap);
+  fillTableBody('results-v2-fleet-table', fleetGroups, 7,
+    'Chưa có dữ liệu mở rộng 2–5 UAV (<code>fleet_scaling_v2.csv</code>).',
+    g => {
+      const fl = g.flex_mappo || {}, gr = g.greedy_3d || {}, km = g.offline_kmeans || {};
+      return `<tr${String(g.uavs) === '4' || String(g.uavs) === '5' ? ' class="row-featured"' : ''}>` +
+             `<th scope="row">${PRESET_NAMES[g.preset] || g.preset}</th>` +
+             `<td>${g.uavs} UAV</td>` +
+             `<td class="r">${fmtVal(fl.network_gbps_mean, 3)}</td>` +
+             `<td class="r">${fmtVal(fl.user_qos_pct_mean, 1)}%</td>` +
+             `<td class="r">${fmtVal(gr.network_gbps_mean, 3)}</td>` +
+             `<td class="r">${fmtVal(km.network_gbps_mean, 3)}</td>` +
+             `<td class="r">${fmtVal(fl.ee_mbpj_mean, 2)}</td></tr>`;
+    });
 }
 
 async function init() {
@@ -2972,9 +4008,8 @@ async function init() {
     const info = await (await fetch('/api/info')).json();
     models = info.models || {};
     profilesInfo = info.profiles || {};
-    setProfile('default', false);
-    syncPolicySelect($('arena-left-policy'), arena.profile, ['ppo', 'd3qn', 'double', 'dqn', 'greedy']);
-    syncPolicySelect($('arena-right-policy'), arena.profile, ['double', 'd3qn', 'dqn', 'greedy', 'ppo']);
+    setProfile('v2', false);
+    syncArenaPolicies();
     renderResults(await (await fetch('/api/results')).json());
     await run();
   } catch (e) {

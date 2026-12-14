@@ -97,10 +97,12 @@ class CentralizedPPOAgent:
     """Shared-Actor Centralized-Critic PPO đặt tại HAP cho đội UAV."""
 
     def __init__(self, cfg, central_obs_dim, observe_cloud=True, backend='numpy', device='cpu',
-                 actor_lr=6e-4, critic_lr=1.5e-3, clip_eps=0.2, ent_coef=0.0005, ppo_gamma=0.95, gae_lambda=0.95):
+                 actor_lr=6e-4, critic_lr=1.5e-3, clip_eps=0.2, ent_coef=0.0005, ppo_gamma=0.95, gae_lambda=0.95,
+                 obs_mode='legacy'):
         self.cfg = cfg
         self.algorithm = 'ppo'
         self.centralized = True
+        self.obs_mode = str(obs_mode or 'legacy')
         self.observe_cloud = bool(observe_cloud)
         self.backend = backend
         self.device = device
@@ -195,25 +197,7 @@ class CentralizedPPOAgent:
         returns = advantages + values
         return advantages, returns
 
-    def update(self, obs, raw_actions, old_log_probs, values, rewards, dones, next_values, alive_mask,
-               ppo_epochs=6, minibatch_size=128):
-        obs = np.asarray(obs, dtype=np.float32)
-        raw_actions = np.asarray(raw_actions, dtype=np.float32)
-        old_log_probs = np.asarray(old_log_probs, dtype=np.float32)
-        values = np.asarray(values, dtype=np.float32)
-        rewards = np.asarray(rewards, dtype=np.float32)
-        dones = np.asarray(dones, dtype=bool)
-        next_values = np.asarray(next_values, dtype=np.float32)
-        alive_mask = np.asarray(alive_mask, dtype=bool)
-
-        advantages, returns = self.compute_gae_multi(rewards, dones, values, next_values, alive_mask)
-        mask = alive_mask.reshape(-1)
-        obs_f = obs.reshape(-1, self.central_obs_dim)[mask]
-        raw_f = raw_actions.reshape(-1, self.per_uav_dim)[mask]
-        logp_f = old_log_probs.reshape(-1)[mask]
-        adv_f = advantages.reshape(-1)[mask]
-        ret_f = returns.reshape(-1)[mask]
-
+    def _optimize_flattened(self, obs_f, raw_f, logp_f, adv_f, ret_f, ppo_epochs=6, minibatch_size=128):
         if len(obs_f) == 0:
             return 0.0, 0.0
         adv_f = (adv_f - adv_f.mean()) / (adv_f.std() + 1e-8)
@@ -237,6 +221,62 @@ class CentralizedPPOAgent:
         self.updates += 1
         return float(np.mean(actor_losses)), float(np.mean(critic_losses))
 
+    def update(self, obs, raw_actions, old_log_probs, values, rewards, dones, next_values, alive_mask,
+               ppo_epochs=6, minibatch_size=128):
+        obs = np.asarray(obs, dtype=np.float32)
+        raw_actions = np.asarray(raw_actions, dtype=np.float32)
+        old_log_probs = np.asarray(old_log_probs, dtype=np.float32)
+        values = np.asarray(values, dtype=np.float32)
+        rewards = np.asarray(rewards, dtype=np.float32)
+        dones = np.asarray(dones, dtype=bool)
+        next_values = np.asarray(next_values, dtype=np.float32)
+        alive_mask = np.asarray(alive_mask, dtype=bool)
+
+        advantages, returns = self.compute_gae_multi(rewards, dones, values, next_values, alive_mask)
+        mask = alive_mask.reshape(-1)
+        return self._optimize_flattened(
+            obs.reshape(-1, self.central_obs_dim)[mask],
+            raw_actions.reshape(-1, self.per_uav_dim)[mask],
+            old_log_probs.reshape(-1)[mask],
+            advantages.reshape(-1)[mask],
+            returns.reshape(-1)[mask],
+            ppo_epochs=ppo_epochs,
+            minibatch_size=minibatch_size,
+        )
+
+    def update_episodes(self, ep_records, ppo_epochs=6, minibatch_size=128):
+        """Cập nhật PPO trên danh sách nhiều episode có thể khác nhau về số lượng UAV."""
+        all_obs, all_raw, all_logp, all_adv, all_ret = [], [], [], [], []
+        for rec in ep_records:
+            obs = np.asarray(rec['obs'], dtype=np.float32)
+            raw = np.asarray(rec['raw'], dtype=np.float32)
+            logp = np.asarray(rec['logp'], dtype=np.float32)
+            val = np.asarray(rec['val'], dtype=np.float32)
+            rew = np.asarray(rec['rew'], dtype=np.float32)
+            done = np.asarray(rec['done'], dtype=bool)
+            nextv = np.asarray(rec['nextv'], dtype=np.float32)
+            alive = np.asarray(rec['alive'], dtype=bool)
+            adv, ret = self.compute_gae_multi(rew, done, val, nextv, alive)
+            mask = alive.reshape(-1)
+            if not mask.any():
+                continue
+            all_obs.append(obs.reshape(-1, self.central_obs_dim)[mask])
+            all_raw.append(raw.reshape(-1, self.per_uav_dim)[mask])
+            all_logp.append(logp.reshape(-1)[mask])
+            all_adv.append(adv.reshape(-1)[mask])
+            all_ret.append(ret.reshape(-1)[mask])
+        if not all_obs:
+            return 0.0, 0.0
+        return self._optimize_flattened(
+            np.concatenate(all_obs, axis=0),
+            np.concatenate(all_raw, axis=0),
+            np.concatenate(all_logp, axis=0),
+            np.concatenate(all_adv, axis=0),
+            np.concatenate(all_ret, axis=0),
+            ppo_epochs=ppo_epochs,
+            minibatch_size=minibatch_size,
+        )
+
     def save(self, folder, metadata):
         p = Path(folder)
         p.mkdir(parents=True, exist_ok=True)
@@ -251,6 +291,7 @@ class CentralizedPPOAgent:
             'format_version': 2,
             'algorithm': 'ppo',
             'centralized': True,
+            'obs_mode': self.obs_mode,
             'observe_cloud': self.observe_cloud,
             'config': self.cfg.to_dict(),
             'central_obs_dim': self.central_obs_dim,
@@ -273,7 +314,7 @@ class CentralizedPPOAgent:
         if meta.get('format_version') != 2 or meta.get('algorithm') != 'ppo':
             raise ValueError('Model PPO format không được hỗ trợ.')
         cfg = Config(**meta['config']).validate()
-        agent = cls(cfg, meta['central_obs_dim'], meta['observe_cloud'], backend, device)
+        agent = cls(cfg, meta['central_obs_dim'], meta['observe_cloud'], backend, device, obs_mode=meta.get('obs_mode', 'legacy'))
         with np.load(p / 'weights.npz', allow_pickle=False) as w:
             a_params = [w[f'actor_p_{j}'] for j in range(len(agent.actor.get_weights()))]
             c_params = [w[f'critic_p_{j}'] for j in range(len(agent.critic.get_weights()))]
