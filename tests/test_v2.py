@@ -307,6 +307,51 @@ class V2MARLAlgorithmTests(unittest.TestCase):
         self.assertFalse(ev_fa['left']['frame']['alive_mask'][0])
         self.assertFalse(ev_fa['right']['frame']['alive_mask'][0])
 
+    def test_v2_markers_add_move_and_clear(self):
+        root = Path(__file__).resolve().parent.parent
+        v2_cfg_path = root / 'configs' / 'v2.json'
+        c = Config.load(v2_cfg_path) if v2_cfg_path.exists() else _v2_test_cfg(users=200, steps=120)
+        mappo_dir = root / 'models_v2' / 'mappo_3d' / 'best'
+        loaded = {'mappo_3d': load_any_agent(mappo_dir)} if (mappo_dir / 'metadata.json').is_file() else {}
+        pol = 'mappo_3d' if loaded else 'greedy_3d'
+        sess = InteractiveSession(c, 30005, 16, pol, loaded, preset='standard', enable_relay=True)
+
+        # Cắm 3 cột mốc trên mặt đất và kiểm tra cụm user bám theo mốc
+        ev1 = sess.apply_event('add_marker', x=320.0, y=360.0)
+        ev2 = sess.apply_event('add_marker', x=1160.0, y=420.0)
+        ev3 = sess.apply_event('add_marker', x=740.0, y=1180.0)
+        self.assertEqual(len(ev3['frame']['markers']), 3)
+        self.assertFalse(ev3['frame']['markers_moving'])
+        self.assertGreater(len(sess._marker_groups[0][0]), 10)
+
+        m0_before = (ev3['frame']['markers'][0]['x'], ev3['frame']['markers'][0]['y'])
+        idx0 = sess._marker_groups[0][0]
+        cent_before = sess.scenario.users[0, idx0].mean(axis=0).copy()
+
+        # Bật di chuyển cột mốc và cho mô phỏng chạy 4 bước
+        ev_mv = sess.apply_event('toggle_markers_move', moving=True, speed=16.0)
+        self.assertTrue(ev_mv['frame']['markers_moving'])
+        st = sess.step(4)
+        self.assertEqual(st['step'], 4)
+        f_end = st['frames'][-1]
+        m0_after = (f_end['markers'][0]['x'], f_end['markers'][0]['y'])
+        self.assertGreater(np.hypot(m0_after[0] - m0_before[0], m0_after[1] - m0_before[1]), 10.0)
+        self.assertGreater(len(f_end['markers'][0]['trail']), 2)
+        cent_after = sess.scenario.users[4, idx0].mean(axis=0)
+        self.assertGreater(np.linalg.norm(cent_after - cent_before), 10.0)
+        self.assertGreater(st['rows'][-1]['network_gbps'], 0.0)
+
+        # Dời trực tiếp mốc 1 sang vị trí mới
+        ev_reloc = sess.apply_event('move_marker', marker_id=1, x=900.0, y=900.0)
+        self.assertAlmostEqual(ev_reloc['frame']['markers'][0]['x'], 900.0, places=1)
+
+        # Xóa toàn bộ cột mốc và kiểm tra step tiếp không lỗi
+        ev_clr = sess.apply_event('clear_markers')
+        self.assertEqual(ev_clr['frame']['markers'], [])
+        self.assertFalse(ev_clr['frame']['markers_moving'])
+        st_post = sess.step(2)
+        self.assertEqual(st_post['step'], 6)
+
 
 if __name__ == '__main__':
     unittest.main()

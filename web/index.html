@@ -271,6 +271,18 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   font-weight: 500;
   color: #64748b;
 }
+.label3d.marker-lbl {
+  transform: translate(-50%, -100%);
+  background: rgba(234, 88, 12, 0.94);
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 99px;
+  padding: 2px 7px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+  text-shadow: none;
+}
 
 /* Floating HUD cards */
 .hud-card {
@@ -551,10 +563,11 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   transform: translateX(-50%);
   z-index: 15;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  max-width: calc(100% - 32px);
+  gap: 8px 10px;
+  max-width: calc(100% - 24px);
 }
 .dock-pill {
   display: inline-flex;
@@ -607,6 +620,16 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   border-color: var(--hotspot);
   background: var(--hotspot-bg);
   color: var(--hotspot);
+}
+.tool-btn[data-tool="add_marker"][aria-pressed="true"] {
+  border-color: #ea580c;
+  background: #fff7ed;
+  color: #c2410c;
+}
+#markers-move-btn[aria-pressed="true"] {
+  border-color: #15803d;
+  background: #ecfdf5;
+  color: #15803d;
 }
 .tool-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
@@ -1132,7 +1155,16 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
     </div>
 
     <div id="interactive-panel" class="hud-card dock-pill" role="group" aria-label="Tác động trực tiếp bản đồ">
-      <button class="tool-btn" type="button" data-tool="cloud_storm" aria-pressed="true">
+      <button class="tool-btn" type="button" data-tool="add_marker" aria-pressed="true" title="Nhấn lên bản đồ để cắm cột mốc gom user">
+        <span class="tool-dot" style="background:#ea580c"></span><span id="add-marker-label">Cắm mốc</span>
+      </button>
+      <button id="markers-move-btn" class="tool-btn" type="button" aria-pressed="false" title="Bật/tắt các cột mốc và user bám theo di chuyển liên tục">
+        <span class="tool-dot" style="background:#16a34a"></span>Di chuyển mốc
+      </button>
+      <button id="markers-clear-btn" class="tool-btn hidden" type="button" title="Xóa toàn bộ cột mốc hiện tại">
+        <span class="tool-dot" style="background:#64748b"></span>Xóa mốc
+      </button>
+      <button class="tool-btn" type="button" data-tool="cloud_storm" aria-pressed="false">
         <span class="tool-dot" style="background:var(--storm)"></span>Bão mây
       </button>
       <button class="tool-btn" type="button" data-tool="move_hotspot" aria-pressed="false">
@@ -1560,10 +1592,11 @@ const NAMES = {
   fixed: 'Fixed',
 };
 const TOOL_INFO = {
+  add_marker: { desc: 'Nhấn lên bản đồ để cắm cột mốc (tối đa 6 mốc) gom cụm user; sau đó bấm "Di chuyển mốc" để các mốc tự di chuyển cho UAV bay bám tối ưu.', radius: 130, color: '#ea580c' },
   cloud_storm: { desc: 'Nhấn lên bản đồ để thả đám mây Stratus dày vào đường truyền FSO của UAV.', radius: 340, color: '#1d4ed8' },
   move_hotspot: { desc: 'Nhấn lên bản đồ để gom ~45% người dùng về một cụm điểm nóng mới tại vị trí chọn.', radius: 180, color: '#b45309' },
   cloud_clear: { desc: 'Nhấn lên bản đồ để làm tan mây quanh khu vực chọn.', radius: 380, color: '#0ea5e9' },
-  none: { desc: 'Chế độ chỉ xem. Chọn công cụ bên trên để tác động lên mây hoặc cụm người dùng.', radius: 0, color: '#5b6865' },
+  none: { desc: 'Chế độ chỉ xem. Chọn công cụ bên trên để cắm cột mốc, tác động lên mây hoặc cụm người dùng.', radius: 0, color: '#5b6865' },
 };
 
 let envProfile = 'v2'; // 'v2' | 'default'
@@ -1575,7 +1608,7 @@ let showExplain = false;
 let profilesInfo = {};
 let mode = 'live'; // 'live' | 'replay'
 let viewMode = '3d'; // '3d' | '2d'
-let tool = 'cloud_storm';
+let tool = 'add_marker';
 let data = null, index = 0, timer = null, models = {}, raf = 0;
 let sessionId = null, liveDone = false, stepBusy = false;
 let hoverMap = null; // {x, y} in meters
@@ -1921,6 +1954,54 @@ function renderMap2D(canvas, framesList, curIdx, cfg, hoverPos, pulseObj, active
     }
   });
   ctx.globalAlpha = 1;
+
+  // Cột mốc mặt đất & quỹ đạo di chuyển cột mốc (2D)
+  if (f.markers && f.markers.length) {
+    for (const m of f.markers) {
+      ctx.save();
+      if (m.trail && m.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        m.trail.forEach((pt, idxT) => {
+          const [tx, ty] = xy(pt);
+          idxT === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const [mx, my] = xy([m.x, m.y]);
+      const mr = (m.radius || 130) / cfg.area_m * size;
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.32)';
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.06)';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (f.markers_moving && (m.vx || m.vy)) {
+        const angV = Math.atan2(m.vy || 0, m.vx || 0);
+        const ax = Math.cos(angV) * 26, ay = -Math.sin(angV) * 26;
+        drawArrow2D(ctx, mx, my, ax, ay, '#ea580c');
+      }
+      ctx.fillStyle = '#ea580c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mx, my, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      const lblTxt = m.label || 'M';
+      ctx.font = `700 10px ${FONT}`;
+      const lw = Math.max(24, ctx.measureText(lblTxt).width + 10);
+      ctx.fillStyle = '#ea580c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(mx - lw / 2, my - 24, lw, 15, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+      ctx.fillText(lblTxt, mx, my - 13);
+      ctx.restore();
+    }
+  }
 
   // Tia chuyển tiếp ngang UAV–UAV Relay xuyên mây
   if (f.relay_links && f.relay_links.length) {
@@ -2387,6 +2468,11 @@ function initThree() {
   explainGroup.renderOrder = 5;
   scene.add(explainGroup);
 
+  // Cột mốc mặt đất 3D & đường di chuyển
+  const markerGroup = new THREE.Group();
+  markerGroup.renderOrder = 5;
+  scene.add(markerGroup);
+
   // Cụm mây sprite mềm xuyên thấu
   const cloudGroup = new THREE.Group();
   cloudGroup.renderOrder = 4;
@@ -2418,13 +2504,18 @@ function initThree() {
   const uavLbls = COLORS.map((c, i) => mkLbl(`UAV ${i + 1}`, c));
   const dimLblL = mkLbl('1500m', null, 'is-dim');
   const dimLblR = mkLbl('1500m', null, 'is-dim');
+  const markerLbls = [0, 1, 2, 3, 4, 5].map(() => {
+    const el = mkLbl('', '#ffffff', 'marker-lbl');
+    el.style.display = 'none';
+    return el;
+  });
 
   s3d = {
     renderer, scene, camera, controls,
     cloudCanvas, cloudTex, cloudSpriteTex, userMesh, sosMesh,
-    buildingGroup, landmarkGroup, relayBeams, explainGroup, lastEnvTag: '',
+    buildingGroup, landmarkGroup, relayBeams, explainGroup, markerGroup, lastEnvTag: '',
     hapGroup, hapPos, uavs3d, interfLines, cloudGroup,
-    previewRing, pulseRing, hapLbl, uavLbls, dimLblL, dimLblR,
+    previewRing, pulseRing, hapLbl, uavLbls, dimLblL, dimLblR, markerLbls,
     raycaster: new THREE.Raycaster(),
     groundPlane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
     Z_UAV,
@@ -2512,6 +2603,23 @@ function updateLabels3D() {
       lbl.style.display = p.z < 1 ? 'block' : 'none';
     }
   });
+
+  const markers = (f && f.markers) ? f.markers : [];
+  if (s3d.markerLbls) {
+    s3d.markerLbls.forEach((lbl, idxM) => {
+      if (idxM >= markers.length) {
+        lbl.style.display = 'none';
+        return;
+      }
+      const m = markers[idxM];
+      const [wx, wz] = to3DCoords(m.x, m.y, cfg.area_m || 1500);
+      const p = proj(new THREE.Vector3(wx, 2.95, wz));
+      lbl.textContent = `${m.label || `M${idxM + 1}`}${f.markers_moving ? ' ▶' : ''}`;
+      lbl.style.left = `${p.x}px`;
+      lbl.style.top = `${p.y}px`;
+      lbl.style.display = p.z < 1 ? 'block' : 'none';
+    });
+  }
 }
 
 function syncThree() {
@@ -2772,6 +2880,63 @@ function syncThree() {
         s3d.explainGroup.add(new THREE.ArrowHelper(d3, origin, len, colorHex, 0.45, 0.28));
       }
     });
+  }
+
+  // 3b. Cột mốc mặt đất 3D & đường di chuyển
+  while (s3d.markerGroup.children.length) {
+    const ch = s3d.markerGroup.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+  if (f.markers && f.markers.length) {
+    for (const m of f.markers) {
+      const [wx, wz] = to3DCoords(m.x, m.y, area);
+      const r3d = ((m.radius || 130) / area) * 30;
+      const pad = new THREE.Mesh(
+        new THREE.CircleGeometry(0.42, 24),
+        new THREE.MeshBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.set(wx, 0.04, wz);
+      s3d.markerGroup.add(pad);
+
+      const halo = makeRingLine(r3d, 48, 0xea580c, 0.42);
+      halo.position.set(wx, 0.05, wz);
+      s3d.markerGroup.add(halo);
+
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.11, 2.3, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.25, roughness: 0.4 })
+      );
+      pole.position.set(wx, 1.15, wz);
+      s3d.markerGroup.add(pole);
+
+      const head = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.32, 0),
+        new THREE.MeshBasicMaterial({ color: 0xea580c })
+      );
+      head.position.set(wx, 2.45, wz);
+      s3d.markerGroup.add(head);
+
+      const flag = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.28, 0.04),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      flag.position.set(wx + 0.30, 2.02, wz);
+      s3d.markerGroup.add(flag);
+
+      if (m.trail && m.trail.length > 1) {
+        const tPts = m.trail.map(pt => {
+          const [tx, tz] = to3DCoords(pt[0], pt[1], area);
+          return new THREE.Vector3(tx, 0.09, tz);
+        });
+        const tLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(tPts),
+          new THREE.LineBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.78 })
+        );
+        s3d.markerGroup.add(tLine);
+      }
+    }
   }
 
   // 4. Cụm mây sprite tầng trung để chỉ làm nổi bật vùng suy hao FSO dày
@@ -3046,6 +3211,18 @@ function readout() {
   $('relay-toggle').setAttribute('aria-pressed', String(!!(data.config && data.config.enable_relay)));
   $('spawn-uav-btn').disabled = !liveEnabled || f.uavs.length >= 5;
   $('spawn-uav-label').textContent = f.uavs.length >= 5 ? 'Đủ 5/5 UAV' : `+ Thả UAV (${f.uavs.length}/5)`;
+  const mList = f.markers || [];
+  if ($('markers-move-btn')) {
+    $('markers-move-btn').disabled = !liveEnabled;
+    $('markers-move-btn').setAttribute('aria-pressed', String(!!f.markers_moving));
+  }
+  if ($('markers-clear-btn')) {
+    $('markers-clear-btn').disabled = !liveEnabled;
+    $('markers-clear-btn').classList.toggle('hidden', mList.length === 0);
+  }
+  if ($('add-marker-label')) {
+    $('add-marker-label').textContent = mList.length ? `Cắm mốc (${mList.length})` : 'Cắm mốc';
+  }
   renderEventLog();
 }
 
@@ -3373,6 +3550,17 @@ $('spawn-uav-btn').addEventListener('click', () => {
   const f = data && data.frames[data.frames.length - 1];
   const tgt = pickSpawnTarget(f, data && data.priority_mask, data && data.config);
   sendInteractiveEvent({ kind: 'spawn_uav', x: tgt.x, y: tgt.y }, tgt, '#d97706');
+});
+$('markers-move-btn').addEventListener('click', async () => {
+  if (mode !== 'live' || !sessionId) return;
+  const f = data && data.frames[data.frames.length - 1];
+  const nextMove = !(f && f.markers_moving);
+  await sendInteractiveEvent({ kind: 'toggle_markers_move', moving: nextMove });
+  if (nextMove && !timer && !liveDone) togglePlay();
+});
+$('markers-clear-btn').addEventListener('click', () => {
+  if (mode !== 'live' || !sessionId) return;
+  sendInteractiveEvent({ kind: 'clear_markers' });
 });
 $('relay-toggle').addEventListener('click', () => {
   if (mode === 'live' && sessionId) {

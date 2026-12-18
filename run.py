@@ -54,8 +54,9 @@ def main():
     def _v2_path(name):
         p=ROOT/'models_v2'/name/'best'
         return str(p) if (p/'metadata.json').is_file() else None
-    demo=sub.add_parser('demo',help='Mở giao diện mô phỏng tại localhost')
-    demo.add_argument('--port',type=int,default=8765)
+    demo=sub.add_parser('demo',help='Mở giao diện mô phỏng tại localhost hoặc cloud')
+    demo.add_argument('--host',default=None)
+    demo.add_argument('--port',type=int,default=int(os.environ.get('PORT','8765')))
     demo.add_argument('--no-browser',action='store_true')
     demo.add_argument('--dqn',default=str(ROOT/'models'/'dqn_demo'/'best'))
     demo.add_argument('--double',default=str(ROOT/'models'/'double_demo'/'best'))
@@ -118,10 +119,11 @@ def main():
     elif args.command=='demo':
         from ntn.server import serve
         serve(
-            ROOT,args.port,args.no_browser,
+            ROOT,args.port,args.no_browser or bool(os.environ.get('PORT')),
             {'dqn':args.dqn,'double':args.double,'dueling':args.dueling,'d3qn':args.d3qn,'ppo':args.ppo},
             {'double':args.enhanced_double,'d3qn':args.enhanced_d3qn,'ppo':args.enhanced_ppo,'ppo_flex':args.enhanced_ppo_flex},
             {'d3qn_3d':args.v2_d3qn,'qmix_3d':args.v2_qmix,'maddpg_3d':args.v2_maddpg,'mappo_3d':args.v2_mappo,'flex_mappo':args.v2_flex_mappo},
+            host=args.host,
         )
 
 

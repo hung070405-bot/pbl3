@@ -1,7 +1,9 @@
 import json
+import os
+import threading
 import uuid
 import time
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import webbrowser
@@ -14,10 +16,12 @@ from .experiment import rollout, METRICS, _agent_obs, _offline_kmeans_step
 
 
 class InteractiveSession:
-    """Phiên mô phỏng tương tác từng bước: cho phép thả mây, xóa mây và dời cụm user trực tiếp."""
+    """Phiên mô phỏng tương tác từng bước: cho phép cắm cột mốc di chuyển, thả mây, xóa mây và dời cụm user trực tiếp."""
 
     def __init__(self, cfg, seed, steps, policy, loaded_models, preset='standard', enable_relay=False, auto_schedule=True, uavs=None):
         self.id = uuid.uuid4().hex[:12]
+        self._lock = threading.Lock()
+        self.last_used = time.time()
         self.cfg = Config(**cfg.to_dict())
         self.cfg.steps = int(steps)
         if uavs is not None:
@@ -42,6 +46,11 @@ class InteractiveSession:
         self.events = []
         self.rows = []
         self.frames = []
+        self.markers = []
+        self._marker_groups = []
+        self._next_marker_id = 1
+        self.markers_moving = False
+        self.marker_speed_m = 14.0
         # Ghi nhận trạng thái khởi tạo ở bước 0 (trước bước di chuyển đầu tiên)
         self.env.info['distance_m'] = np.zeros(self.cfg.uavs, dtype=np.float64)
         self._record(actions=np.full(self.cfg.uavs, 4, dtype=int), decision_ms=0.0, is_init=True)
@@ -84,9 +93,117 @@ class InteractiveSession:
             'blocked_links': int(info.get('blocked_links', 0)),
             'explain': self.env.explain_vectors(),
             'actions': np.asarray(actions).tolist(),
+            'markers': [
+                {
+                    'id': int(m['id']),
+                    'label': m['label'],
+                    'x': round(float(m['x']), 1),
+                    'y': round(float(m['y']), 1),
+                    'vx': round(float(m['vx']), 2),
+                    'vy': round(float(m['vy']), 2),
+                    'radius': float(m['radius']),
+                    'trail': list(m['trail']),
+                }
+                for m in self.markers
+            ],
+            'markers_moving': bool(self.markers_moving),
             **row,
         }
         return row, frame
+
+    def _recompute_hap_step(self, t_idx):
+        c = self.cfg
+        users_t = self.scenario.users[t_idx]
+        if c.channel_v2:
+            self.env.hap_se[t_idx] = rf_spectral_efficiency(
+                users_t, self.env.hap, use_sinr=False,
+                carrier_freq_hz=c.carrier_freq_hz, rf_bandwidth_hz=c.hap_bandwidth_hz,
+                beamwidth_deg=c.beamwidth_deg, noise_figure_db=c.noise_figure_db,
+                hap_gain_dbi=c.hap_gain_dbi,
+            ).reshape(c.users)
+            self.env.hap_rates[t_idx] = (c.hap_bandwidth_hz / c.users) * self.env.hap_se[t_idx]
+        else:
+            self.env.hap_rates[t_idx] = rf_rates(
+                users_t, self.env.hap, c.users,
+                realistic_channel=c.realistic_channel,
+                beamwidth_deg=c.beamwidth_deg,
+                noise_figure_db=c.noise_figure_db,
+            ).reshape(c.users)
+
+    def _reassign_marker_clusters(self, t_now):
+        c = self.cfg
+        k = len(self.markers)
+        if k == 0:
+            self._marker_groups = []
+            return
+        n_active = max(k * 8, int(round(c.users * 0.75)))
+        n_active = min(c.users, n_active)
+        prio = self.scenario.priority_mask
+        sos_idx = np.flatnonzero(prio) if prio is not None else np.array([], dtype=int)
+        other_idx = np.flatnonzero(~prio) if prio is not None else np.arange(c.users, dtype=int)
+        m_rng = np.random.default_rng(self.seed + 7771 + k * 37)
+        need_other = max(0, n_active - len(sos_idx))
+        chosen_other = other_idx[:need_other] if need_other >= len(other_idx) else m_rng.choice(other_idx, size=need_other, replace=False)
+
+        buckets = [[] for _ in range(k)]
+        for j, ui in enumerate(sos_idx):
+            buckets[j % k].append(int(ui))
+        # Phân đều các user thường theo round-robin để cụm cân đối rõ rệt quanh từng mốc
+        for j, ui in enumerate(chosen_other):
+            buckets[(j + len(sos_idx)) % k].append(int(ui))
+
+        self._marker_groups = []
+        for mi, m in enumerate(self.markers):
+            idx_arr = np.asarray(buckets[mi], dtype=int)
+            offs = m_rng.normal(0.0, 85.0, size=(len(idx_arr), 2))
+            self._marker_groups.append((idx_arr, offs))
+            if len(idx_arr):
+                self.scenario.users[t_now, idx_arr] = np.clip(
+                    np.array([m['x'], m['y']], dtype=np.float64) + offs,
+                    20.0, c.area_m - 20.0,
+                )
+        self._recompute_hap_step(t_now)
+
+    def _advance_markers_to(self, t_next):
+        if not self.markers or not (0 <= t_next <= self.cfg.steps):
+            return
+        c = self.cfg
+        lo, hi = 140.0, c.area_m - 140.0
+        for mi, m in enumerate(self.markers):
+            if self.markers_moving:
+                ang = 0.045 * np.sin(t_next * 0.14 + m['id'] * 1.7)
+                ca, sa = float(np.cos(ang)), float(np.sin(ang))
+                nvx = m['vx'] * ca - m['vy'] * sa
+                nvy = m['vx'] * sa + m['vy'] * ca
+                spd = float(np.hypot(nvx, nvy)) or 1.0
+                m['vx'] = nvx / spd * self.marker_speed_m
+                m['vy'] = nvy / spd * self.marker_speed_m
+                nx = float(m['x'] + m['vx'])
+                ny = float(m['y'] + m['vy'])
+                if nx < lo:
+                    nx = lo + (lo - nx)
+                    m['vx'] = abs(m['vx'])
+                elif nx > hi:
+                    nx = hi - (nx - hi)
+                    m['vx'] = -abs(m['vx'])
+                if ny < lo:
+                    ny = lo + (lo - ny)
+                    m['vy'] = abs(m['vy'])
+                elif ny > hi:
+                    ny = hi - (ny - hi)
+                    m['vy'] = -abs(m['vy'])
+                m['x'], m['y'] = nx, ny
+                m['trail'].append([round(nx, 1), round(ny, 1)])
+                if len(m['trail']) > 60:
+                    m['trail'] = m['trail'][-60:]
+            if mi < len(self._marker_groups):
+                idx_arr, offs = self._marker_groups[mi]
+                if len(idx_arr):
+                    self.scenario.users[t_next, idx_arr] = np.clip(
+                        np.array([m['x'], m['y']], dtype=np.float64) + offs,
+                        20.0, c.area_m - 20.0,
+                    )
+        self._recompute_hap_step(t_next)
 
     def _record(self, actions, decision_ms, is_init=False):
         row, frame = self._build_entry(actions, decision_ms)
@@ -113,6 +230,7 @@ class InteractiveSession:
         return self.loaded[policy][1] if self.agent else None
 
     def step(self, count=1):
+        self.last_used = time.time()
         count = max(1, min(int(count), 30))
         new_rows, new_frames = [], []
         done = self.env.t >= self.cfg.steps
@@ -120,6 +238,7 @@ class InteractiveSession:
             if self.env.t >= self.cfg.steps:
                 done = True
                 break
+            self._advance_markers_to(self.env.t + 1)
             t0 = time.perf_counter()
             if self.policy == 'offline_kmeans' and self.agent is None:
                 eff_now = int(np.sum(self.env.alive_mask & (~self.env.battery_depleted))) if self.cfg.zeng_energy else int(np.sum(self.env.alive_mask))
@@ -166,7 +285,8 @@ class InteractiveSession:
             'events': self.events,
         }
 
-    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None):
+    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None, moving=None, speed=None, marker_id=None):
+        self.last_used = time.time()
         c = self.cfg
         t_now = self.env.t
         ev_extra = {}
@@ -268,6 +388,117 @@ class InteractiveSession:
             y = float(self.env.uav_xy[new_idx, 1])
             label = f'Thả UAV cứu viện {new_idx + 1}{sw_note}'
             ev_extra = {'uav_idx': new_idx, 'uavs': int(c.uavs), 'policy': self.policy}
+        elif kind == 'add_marker':
+            mx = float(np.clip(x, 80.0, c.area_m - 80.0))
+            my = float(np.clip(y, 80.0, c.area_m - 80.0))
+            rad = float(radius_m if radius_m is not None else 130.0)
+            to_ctr_ang = float(np.arctan2(0.5 * c.area_m - my, 0.5 * c.area_m - mx))
+            ang = to_ctr_ang + (0.45 if (self._next_marker_id % 2 == 0) else -0.45)
+            if len(self.markers) >= 6:
+                oldest = self.markers.pop(0)
+                mid = oldest['id']
+                mlabel = oldest['label']
+            else:
+                mid = self._next_marker_id
+                mlabel = f'M{mid}'
+                self._next_marker_id += 1
+            m_obj = {
+                'id': mid,
+                'label': mlabel,
+                'x': mx,
+                'y': my,
+                'vx': float(np.cos(ang) * self.marker_speed_m),
+                'vy': float(np.sin(ang) * self.marker_speed_m),
+                'radius': rad,
+                'trail': [[round(mx, 1), round(my, 1)]],
+            }
+            self.markers.append(m_obj)
+            self._reassign_marker_clusters(t_now)
+            x, y = mx, my
+            label = f'Cắm cột mốc {mlabel}'
+            ev_extra = {'marker_id': mid, 'markers_count': len(self.markers), 'markers_moving': bool(self.markers_moving)}
+        elif kind == 'move_marker':
+            if marker_id is None:
+                raise ValueError('Thiếu marker_id.')
+            tid = int(marker_id)
+            target_idx = next((idx_m for idx_m, mm in enumerate(self.markers) if mm['id'] == tid), None)
+            if target_idx is None:
+                raise ValueError(f'Không thấy cột mốc {tid}.')
+            mx = float(np.clip(x, 80.0, c.area_m - 80.0))
+            my = float(np.clip(y, 80.0, c.area_m - 80.0))
+            m_obj = self.markers[target_idx]
+            m_obj['x'], m_obj['y'] = mx, my
+            m_obj['trail'].append([round(mx, 1), round(my, 1)])
+            if len(m_obj['trail']) > 60:
+                m_obj['trail'] = m_obj['trail'][-60:]
+            if target_idx < len(self._marker_groups):
+                idx_arr, offs = self._marker_groups[target_idx]
+                if len(idx_arr):
+                    self.scenario.users[t_now, idx_arr] = np.clip(
+                        np.array([mx, my], dtype=np.float64) + offs,
+                        20.0, c.area_m - 20.0,
+                    )
+            self._recompute_hap_step(t_now)
+            x, y = mx, my
+            label = f'Dời cột mốc {m_obj["label"]}'
+            ev_extra = {'marker_id': tid, 'markers_count': len(self.markers)}
+        elif kind == 'toggle_markers_move':
+            if speed is not None:
+                self.marker_speed_m = float(np.clip(float(speed), 4.0, 24.0))
+            next_moving = (not bool(self.markers_moving)) if moving is None else bool(moving)
+            if next_moving and not self.markers:
+                presets_xy = [
+                    (0.24 * c.area_m, 0.28 * c.area_m),
+                    (0.76 * c.area_m, 0.30 * c.area_m),
+                    (0.50 * c.area_m, 0.76 * c.area_m),
+                ]
+                for mx, my in presets_xy:
+                    mid = self._next_marker_id
+                    self._next_marker_id += 1
+                    to_ctr_ang = float(np.arctan2(0.5 * c.area_m - my, 0.5 * c.area_m - mx)) + (0.45 if mid % 2 == 0 else -0.45)
+                    self.markers.append({
+                        'id': mid,
+                        'label': f'M{mid}',
+                        'x': float(mx),
+                        'y': float(my),
+                        'vx': float(np.cos(to_ctr_ang) * self.marker_speed_m),
+                        'vy': float(np.sin(to_ctr_ang) * self.marker_speed_m),
+                        'radius': 130.0,
+                        'trail': [[round(float(mx), 1), round(float(my), 1)]],
+                    })
+                self._reassign_marker_clusters(t_now)
+            self.markers_moving = next_moving
+            x = self.markers[0]['x'] if self.markers else 0.5 * c.area_m
+            y = self.markers[0]['y'] if self.markers else 0.5 * c.area_m
+            label = 'Bật di chuyển cột mốc' if next_moving else 'Dừng di chuyển cột mốc'
+            ev_extra = {'markers_moving': bool(next_moving), 'markers_count': len(self.markers), 'speed': float(self.marker_speed_m)}
+        elif kind == 'clear_markers':
+            cur_u = self.scenario.users[t_now].copy()
+            for k in range(t_now, c.steps + 1):
+                self.scenario.users[k] = cur_u
+            rem_users = self.scenario.users[t_now:].reshape(-1, 2)
+            if c.channel_v2:
+                self.env.hap_se[t_now:] = rf_spectral_efficiency(
+                    rem_users, self.env.hap, use_sinr=False,
+                    carrier_freq_hz=c.carrier_freq_hz, rf_bandwidth_hz=c.hap_bandwidth_hz,
+                    beamwidth_deg=c.beamwidth_deg, noise_figure_db=c.noise_figure_db,
+                    hap_gain_dbi=c.hap_gain_dbi,
+                ).reshape(c.steps + 1 - t_now, c.users)
+                self.env.hap_rates[t_now:] = (c.hap_bandwidth_hz / c.users) * self.env.hap_se[t_now:]
+            else:
+                self.env.hap_rates[t_now:] = rf_rates(
+                    rem_users, self.env.hap, c.users,
+                    realistic_channel=c.realistic_channel,
+                    beamwidth_deg=c.beamwidth_deg,
+                    noise_figure_db=c.noise_figure_db,
+                ).reshape(c.steps + 1 - t_now, c.users)
+            self.markers = []
+            self._marker_groups = []
+            self.markers_moving = False
+            self._next_marker_id = 1
+            x, y = 0.5 * c.area_m, 0.5 * c.area_m
+            label = 'Đã xóa toàn bộ cột mốc'
+            ev_extra = {'markers_count': 0, 'markers_moving': False}
         else:
             raise ValueError(f'Sự kiện không hỗ trợ: {kind}')
 
@@ -407,9 +638,10 @@ class ArenaSession:
             'right': {'policy': self.right.policy, 'rows': rows_r, 'frames': frames_r},
         }
 
-    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None):
+    def apply_event(self, kind, x=0.0, y=0.0, radius_m=None, intensity=None, fraction=0.45, uav_idx=None, alive=None, enable_relay=None, moving=None, speed=None, marker_id=None):
         target_alive = alive
         target_relay = enable_relay
+        target_moving = moving
         if kind == 'toggle_uav' and target_alive is None:
             if uav_idx is None:
                 raise ValueError('Thiếu chỉ số uav_idx.')
@@ -419,6 +651,8 @@ class ArenaSession:
             target_alive = not bool(self.left.env.alive_mask[idx])
         if kind == 'toggle_relay' and target_relay is None:
             target_relay = not bool(self.left.cfg.enable_relay)
+        if kind == 'toggle_markers_move' and target_moving is None:
+            target_moving = not bool(self.left.markers_moving)
         if kind == 'spawn_uav':
             if self.cfg.uavs >= 5:
                 raise ValueError('Đã đạt tối đa 5 UAV trong đội bay.')
@@ -429,9 +663,11 @@ class ArenaSession:
                         and 'ppo_flex' not in side.loaded):
                     raise ValueError('Chính sách hai bên cần hỗ trợ thả UAV (Flex-MAPPO / PPO Linh hoạt hoặc baseline).')
         res_l = self.left.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction,
-                                      uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay)
+                                      uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay,
+                                      moving=target_moving, speed=speed, marker_id=marker_id)
         res_r = self.right.apply_event(kind, x=x, y=y, radius_m=radius_m, intensity=intensity, fraction=fraction,
-                                       uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay)
+                                       uav_idx=uav_idx, alive=target_alive, enable_relay=target_relay,
+                                       moving=target_moving, speed=speed, marker_id=marker_id)
         self.cfg.enable_relay = bool(self.left.cfg.enable_relay)
         self.cfg.uavs = int(self.left.cfg.uavs)
         return {
@@ -448,7 +684,8 @@ class ArenaSession:
         }
 
 
-def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_model_paths=None):
+def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_model_paths=None, host=None):
+    bind_host = host or os.environ.get('HOST') or ('0.0.0.0' if os.environ.get('PORT') else '127.0.0.1')
     default_cfg = Config.load(root / 'configs' / 'default.json')
     enh_path = root / 'configs' / 'enhanced.json'
     enhanced_cfg = Config.load(enh_path) if enh_path.exists() else Config(
@@ -474,6 +711,7 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
     }
     sessions = {}
     arenas = {}
+    store_lock = threading.Lock()
 
     def get_profile(name='default'):
         prof = str(name or 'default')
@@ -518,6 +756,9 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
         def do_GET(self):
             route = urlparse(self.path)
             try:
+                if route.path == '/healthz':
+                    with store_lock:
+                        return self.reply({'status': 'ok', 'profiles': list(profiles.keys()), 'sessions': len(sessions)})
                 if route.path == '/':
                     return self.reply((root / 'web' / 'index.html').read_bytes(), kind='text/html; charset=utf-8')
                 if route.path.startswith('/vendor/'):
@@ -626,12 +867,14 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
                     if not 1 <= steps <= 300 or not 0 <= seed <= 2**32 - 1:
                         raise ValueError('steps cần 1-300; seed không âm, tối đa 2^32-1.')
                     _, prof_cfg, prof_loaded, target_uavs = check_policy(policy, prof_name, uavs)
-                    # Giới hạn bộ nhớ tối đa 16 phiên gần nhất
-                    if len(sessions) >= 16:
-                        sessions.pop(next(iter(sessions)))
                     sess = InteractiveSession(prof_cfg, seed, steps, policy, prof_loaded, preset=preset, enable_relay=enable_relay, uavs=target_uavs)
                     sess.profile = prof_name
-                    sessions[sess.id] = sess
+                    # Giới hạn bộ nhớ tối đa 32 phiên gần nhất (LRU)
+                    with store_lock:
+                        while len(sessions) >= 32:
+                            oldest_sid = min(sessions, key=lambda k: sessions[k].last_used)
+                            sessions.pop(oldest_sid, None)
+                        sessions[sess.id] = sess
                     sc = sess.scenario
                     return self.reply({
                         'session_id': sess.id,
@@ -673,14 +916,18 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
                         arenas.pop(next(iter(arenas)))
                     arena = ArenaSession(prof_cfg, seed, steps, policy_left, policy_right, prof_loaded,
                                          profile=prof_name, preset=preset, enable_relay=enable_relay, uavs=target_uavs)
-                    arenas[arena.id] = arena
+                    with store_lock:
+                        if len(arenas) >= 12:
+                            arenas.pop(next(iter(arenas)))
+                        arenas[arena.id] = arena
                     return self.reply(arena.start_payload(prof_loaded))
 
                 if route.path in ('/api/arena/step', '/api/arena/event'):
                     aid = str(payload.get('arena_id', ''))
-                    if aid not in arenas:
-                        raise ValueError('Phiên đấu trường không tồn tại hoặc đã hết hạn. Hãy bấm Khởi tạo lại.')
-                    arena = arenas[aid]
+                    with store_lock:
+                        if aid not in arenas:
+                            raise ValueError('Phiên đấu trường không tồn tại hoặc đã hết hạn. Hãy bấm Khởi tạo lại.')
+                        arena = arenas[aid]
                     if route.path == '/api/arena/step':
                         return self.reply(arena.step(int(payload.get('count', 1))))
                     kind = str(payload.get('kind', ''))
@@ -694,36 +941,44 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
                         uav_idx=payload.get('uav_idx'),
                         alive=payload.get('alive'),
                         enable_relay=payload.get('enable_relay'),
+                        moving=payload.get('moving'),
+                        speed=payload.get('speed'),
+                        marker_id=payload.get('marker_id'),
                     ))
 
                 sid = str(payload.get('session_id', ''))
-                if sid not in sessions:
-                    raise ValueError('Phiên tương tác không tồn tại hoặc đã hết hạn. Hãy bấm Khởi động lại.')
-                sess = sessions[sid]
+                with store_lock:
+                    if sid not in sessions:
+                        raise ValueError('Phiên tương tác không tồn tại hoặc đã hết hạn. Hãy bấm Khởi động lại.')
+                    sess = sessions[sid]
 
-                if route.path == '/api/interactive/step':
-                    count = int(payload.get('count', 1))
-                    return self.reply(sess.step(count))
+                with sess._lock:
+                    if route.path == '/api/interactive/step':
+                        count = int(payload.get('count', 1))
+                        return self.reply(sess.step(count))
 
-                if route.path == '/api/interactive/event':
-                    kind = str(payload.get('kind', ''))
-                    if kind == 'switch_policy':
-                        new_pol = str(payload.get('policy', ''))
-                        check_policy(new_pol, getattr(sess, 'profile', 'default'), uavs=sess.cfg.uavs)
-                        meta = sess.switch_policy(new_pol)
-                        return self.reply({'session_id': sess.id, 'policy': sess.policy, 'model': meta})
-                    x = float(payload.get('x', 0.0))
-                    y = float(payload.get('y', 0.0))
-                    radius_m = payload.get('radius_m')
-                    intensity = payload.get('intensity')
-                    fraction = payload.get('fraction', 0.45)
-                    uav_idx = payload.get('uav_idx')
-                    alive = payload.get('alive')
-                    return self.reply(sess.apply_event(
-                        kind, x=x, y=y, radius_m=radius_m, intensity=intensity,
-                        fraction=fraction, uav_idx=uav_idx, alive=alive,
-                        enable_relay=payload.get('enable_relay'),
-                    ))
+                    if route.path == '/api/interactive/event':
+                        kind = str(payload.get('kind', ''))
+                        if kind == 'switch_policy':
+                            new_pol = str(payload.get('policy', ''))
+                            check_policy(new_pol, getattr(sess, 'profile', 'default'), uavs=sess.cfg.uavs)
+                            meta = sess.switch_policy(new_pol)
+                            return self.reply({'session_id': sess.id, 'policy': sess.policy, 'model': meta})
+                        x = float(payload.get('x', 0.0))
+                        y = float(payload.get('y', 0.0))
+                        radius_m = payload.get('radius_m')
+                        intensity = payload.get('intensity')
+                        fraction = payload.get('fraction', 0.45)
+                        uav_idx = payload.get('uav_idx')
+                        alive = payload.get('alive')
+                        return self.reply(sess.apply_event(
+                            kind, x=x, y=y, radius_m=radius_m, intensity=intensity,
+                            fraction=fraction, uav_idx=uav_idx, alive=alive,
+                            enable_relay=payload.get('enable_relay'),
+                            moving=payload.get('moving'),
+                            speed=payload.get('speed'),
+                            marker_id=payload.get('marker_id'),
+                        ))
 
                 return self.reply({'error': 'Không tìm thấy endpoint.'}, 404)
             except (ValueError, KeyError, json.JSONDecodeError) as exc:
@@ -732,14 +987,13 @@ def serve(root, port, no_browser, model_paths, enhanced_model_paths=None, v2_mod
         def log_message(self, fmt, *args):
             pass
 
-    # Chỉ listen trên máy hiện tại, không publish ra internet.
     try:
-        server = HTTPServer(('127.0.0.1', port), Handler)
+        server = ThreadingHTTPServer((bind_host, port), Handler)
     except OSError as exc:
         raise ValueError(f'Không mở được cổng {port}; thử --port 8766. {exc}') from exc
-    url = f'http://127.0.0.1:{port}'
-    print(f'Mở trình duyệt: {url}\nCtrl+C để dừng. Mô phỏng chạy tại máy của bạn.', flush=True)
-    if not no_browser:
+    url = f'http://{bind_host}:{port}'
+    print(f'Mở trình duyệt: {url}\nCtrl+C để dừng.', flush=True)
+    if not no_browser and bind_host == '127.0.0.1':
         webbrowser.open(url)
     try:
         server.serve_forever()
