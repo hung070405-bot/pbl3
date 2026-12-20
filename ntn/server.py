@@ -51,6 +51,8 @@ class InteractiveSession:
         self._next_marker_id = 1
         self.markers_moving = False
         self.marker_speed_m = 14.0
+        self._base_buildings = [dict(b) for b in (self.scenario.buildings or [])]
+        self._next_bldg_id = len(self._base_buildings) + 1
         # Ghi nhận trạng thái khởi tạo ở bước 0 (trước bước di chuyển đầu tiên)
         self.env.info['distance_m'] = np.zeros(self.cfg.uavs, dtype=np.float64)
         self._record(actions=np.full(self.cfg.uavs, 4, dtype=int), decision_ms=0.0, is_init=True)
@@ -107,6 +109,7 @@ class InteractiveSession:
                 for m in self.markers
             ],
             'markers_moving': bool(self.markers_moving),
+            'buildings': [dict(b) for b in (self.scenario.buildings or [])],
             **row,
         }
         return row, frame
@@ -300,9 +303,10 @@ class InteractiveSession:
             cell = c.area_m / g
             centers = (np.arange(g) + 0.5) * cell
             gx, gy = np.meshgrid(centers, centers)
+            storm_speed = max(15.0, float(c.cloud_speed_m)) if kind == 'cloud_storm' else float(c.cloud_speed_m)
             for k in range(t_now, c.steps + 1):
-                # Đám mây trôi tự nhiên theo gió về hướng -x (khớp _make_cloud_strip)
-                cx = (x - (k - t_now) * c.cloud_speed_m) % c.area_m
+                # Đám mây trôi tự nhiên theo gió về hướng -x (bão mây trôi rõ hơn qua đội bay)
+                cx = (x - (k - t_now) * storm_speed) % c.area_m
                 dx = np.minimum(np.abs(gx - cx), c.area_m - np.abs(gx - cx))
                 dy = gy - y
                 dist2 = dx * dx + dy * dy
@@ -499,6 +503,28 @@ class InteractiveSession:
             x, y = 0.5 * c.area_m, 0.5 * c.area_m
             label = 'Đã xóa toàn bộ cột mốc'
             ev_extra = {'markers_count': 0, 'markers_moving': False}
+        elif kind == 'add_building':
+            bx = float(np.clip(x, 100.0, c.area_m - 100.0))
+            by = float(np.clip(y, 100.0, c.area_m - 100.0))
+            if self.scenario.buildings is None:
+                self.scenario.buildings = []
+            bid = self._next_bldg_id
+            self._next_bldg_id += 1
+            bh = float(105.0 + ((bid * 17) % 35))
+            b_obj = {'x': round(bx, 1), 'y': round(by, 1), 'w': 125.0, 'd': 115.0, 'h': bh, 'label': f'Tòa {bid} · {int(bh)}m'}
+            if len(self.scenario.buildings) >= 14:
+                rep_idx = len(self._base_buildings) if len(self._base_buildings) < len(self.scenario.buildings) else 0
+                self.scenario.buildings.pop(rep_idx)
+            self.scenario.buildings.append(b_obj)
+            x, y = bx, by
+            label = f'Đặt tòa nhà ({int(bh)} m)'
+            ev_extra = {'buildings_count': len(self.scenario.buildings)}
+        elif kind == 'clear_buildings':
+            self.scenario.buildings = [dict(b) for b in self._base_buildings] if self._base_buildings else None
+            self._next_bldg_id = len(self._base_buildings) + 1
+            x, y = 0.5 * c.area_m, 0.5 * c.area_m
+            label = 'Đã xóa tòa nhà tự đặt'
+            ev_extra = {'buildings_count': len(self._base_buildings)}
         else:
             raise ValueError(f'Sự kiện không hỗ trợ: {kind}')
 
@@ -540,6 +566,7 @@ class InteractiveSession:
             'max_steps': c.steps,
             'event': ev,
             'events': self.events,
+            'buildings': [dict(b) for b in (self.scenario.buildings or [])],
             'row': row,
             'frame': frame,
         }

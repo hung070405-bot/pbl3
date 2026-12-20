@@ -352,6 +352,21 @@ class V2MARLAlgorithmTests(unittest.TestCase):
         st_post = sess.step(2)
         self.assertEqual(st_post['step'], 6)
 
+    def test_v2_dynamic_buildings_and_ray_aabb(self):
+        root = Path(__file__).resolve().parent.parent
+        v2_cfg_path = root / 'configs' / 'v2.json'
+        c = Config.load(v2_cfg_path) if v2_cfg_path.exists() else _v2_test_cfg(users=200, steps=120)
+        sess = InteractiveSession(c, 30006, 12, 'greedy_3d', {}, preset='standard', enable_relay=True)
+        ux, uy = sess.env.uav_xy[0]
+        # Đặt tòa nhà ngay cạnh UAV 1 -> Ray-AABB bắt đầu kiểm tra che khuất trên bản đồ
+        ev_b = sess.apply_event('add_building', x=float(np.clip(ux + 70.0, 120.0, c.area_m - 120.0)), y=float(np.clip(uy, 120.0, c.area_m - 120.0)))
+        self.assertEqual(len(ev_b['frame']['buildings']), 1)
+        self.assertGreaterEqual(int(ev_b['frame']['blocked_links']), 0)
+        st = sess.step(2)
+        self.assertEqual(len(st['frames'][-1]['buildings']), 1)
+        ev_c = sess.apply_event('clear_buildings')
+        self.assertEqual(ev_c['frame']['buildings'], [])
+
 
 if __name__ == '__main__':
     unittest.main()

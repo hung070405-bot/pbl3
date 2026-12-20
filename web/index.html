@@ -631,6 +631,24 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
   background: #ecfdf5;
   color: #15803d;
 }
+.tool-btn[data-tool="add_building"][aria-pressed="true"] {
+  border-color: #334155;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.fso-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+}
+.fso-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.fso-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .tool-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
 /* Fault popover inside bottom dock */
@@ -1129,6 +1147,12 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
         <span>Qua UAV: <b id="uavrate" class="num">0.00 Gbps</b></span>
         <span id="sim-reward" class="num">Reward 0.000</span>
       </div>
+      <div class="fso-legend" title="Màu tia quang FSO từ HAP xuống UAV">
+        <b>FSO:</b>
+        <span><i class="fso-dot" style="background:#14b8a6"></i>≥1,2G</span>
+        <span><i class="fso-dot" style="background:#f59e0b"></i>0,6–1,2G</span>
+        <span><i class="fso-dot" style="background:#ef4444"></i>&lt;0,6G (mây)</span>
+      </div>
     </div>
   </aside>
 
@@ -1163,6 +1187,12 @@ tr.row-featured th { color: var(--accent); font-weight: 700; }
       </button>
       <button id="markers-clear-btn" class="tool-btn hidden" type="button" title="Xóa toàn bộ cột mốc hiện tại">
         <span class="tool-dot" style="background:#64748b"></span>Xóa mốc
+      </button>
+      <button class="tool-btn" type="button" data-tool="add_building" aria-pressed="false" title="Nhấn lên bản đồ để đặt tòa nhà 3D cản sóng LoS">
+        <span class="tool-dot" style="background:#475569"></span><span id="add-bldg-label">Đặt tòa nhà</span>
+      </button>
+      <button id="buildings-clear-btn" class="tool-btn hidden" type="button" title="Xóa các tòa nhà tự đặt">
+        <span class="tool-dot" style="background:#94a3b8"></span>Xóa tòa nhà
       </button>
       <button class="tool-btn" type="button" data-tool="cloud_storm" aria-pressed="false">
         <span class="tool-dot" style="background:var(--storm)"></span>Bão mây
@@ -1593,7 +1623,8 @@ const NAMES = {
 };
 const TOOL_INFO = {
   add_marker: { desc: 'Nhấn lên bản đồ để cắm cột mốc (tối đa 6 mốc) gom cụm user; sau đó bấm "Di chuyển mốc" để các mốc tự di chuyển cho UAV bay bám tối ưu.', radius: 130, color: '#ea580c' },
-  cloud_storm: { desc: 'Nhấn lên bản đồ để thả đám mây Stratus dày vào đường truyền FSO của UAV.', radius: 340, color: '#1d4ed8' },
+  add_building: { desc: 'Nhấn lên bản đồ để gắn thêm tòa nhà 3D cao 105–135 m cản tầm nhìn thẳng (Ray–AABB) cho UAV học né/nâng độ cao.', radius: 85, color: '#475569' },
+  cloud_storm: { desc: 'Nhấn lên bản đồ để thả đám mây Stratus dày (300 mg/m³) trôi qua đội bay FSO.', radius: 340, color: '#1d4ed8' },
   move_hotspot: { desc: 'Nhấn lên bản đồ để gom ~45% người dùng về một cụm điểm nóng mới tại vị trí chọn.', radius: 180, color: '#b45309' },
   cloud_clear: { desc: 'Nhấn lên bản đồ để làm tan mây quanh khu vực chọn.', radius: 380, color: '#0ea5e9' },
   none: { desc: 'Chế độ chỉ xem. Chọn công cụ bên trên để cắm cột mốc, tác động lên mây hoặc cụm người dùng.', radius: 0, color: '#5b6865' },
@@ -2132,7 +2163,7 @@ function drawMap() {
   }
   mapGeom = renderMap2D($('map'), data.frames, index, data.config, hoverMap, pulse, tool, mode === 'live', drawMap, pad2d, {
     priorityMask: data.priority_mask,
-    buildings: data.buildings,
+    buildings: (data.frames[index] && data.frames[index].buildings) || data.buildings,
     landmarks: data.landmarks,
     showSinr: showSinrHeat,
     showExplain: showExplain,
@@ -2651,7 +2682,7 @@ function syncThree() {
   ctx.drawImage(small, 0, 0, 128, 128);
   if (showSinrHeat) {
     const sn = 22;
-    const sg = computeSinrGrid(f, cfg, data.buildings, sn);
+    const sg = computeSinrGrid(f, cfg, (f && f.buildings) ? f.buildings : data.buildings, sn);
     const sc = document.createElement('canvas');
     sc.width = sn; sc.height = sn;
     const scCtx = sc.getContext('2d');
@@ -2664,8 +2695,10 @@ function syncThree() {
   }
   s3d.cloudTex.needsUpdate = true;
 
-  // 1b. Tòa nhà 3D & địa cảnh bối cảnh (cập nhật khi đổi bối cảnh/seed)
-  const envTag = `${data.preset || 'standard'}|${(data.buildings || []).length}|${(data.landmarks || []).length}|${data.summary ? data.summary.scenario_seed : data.seed}`;
+  // 1b. Tòa nhà 3D & địa cảnh bối cảnh (cập nhật khi đổi bối cảnh/seed hoặc khi đặt thêm tòa nhà)
+  const bldgs = (f && f.buildings) ? f.buildings : (data.buildings || []);
+  const lastB = bldgs.length ? bldgs[bldgs.length - 1] : null;
+  const envTag = `${data.preset || 'standard'}|${bldgs.length}|${lastB ? `${lastB.x},${lastB.y}` : ''}|${(data.landmarks || []).length}|${data.summary ? data.summary.scenario_seed : data.seed}`;
   if (s3d.lastEnvTag !== envTag) {
     s3d.lastEnvTag = envTag;
     const clearGrp = grp => {
@@ -2677,20 +2710,26 @@ function syncThree() {
     };
     clearGrp(s3d.buildingGroup);
     clearGrp(s3d.landmarkGroup);
-    if (data.buildings && data.buildings.length) {
-      for (const b of data.buildings) {
+    if (bldgs.length) {
+      for (const b of bldgs) {
         const [bx, bz] = to3DCoords(b.x, b.y, area);
         const bw = (b.w / area) * 30, bd = (b.d / area) * 30;
-        const bh = Math.max(0.45, (b.h / 400) * 3.0);
+        const bh = Math.max(0.55, (b.h / 400) * 3.1);
         const boxGeo = new THREE.BoxGeometry(bw, bh, bd);
         const box = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-          color: 0xcbd5e1, roughness: 0.45, metalness: 0.12, transparent: true, opacity: 0.84,
+          color: 0xcbd5e1, roughness: 0.45, metalness: 0.12, transparent: true, opacity: 0.88,
         }));
         box.position.set(bx, bh / 2, bz);
         s3d.buildingGroup.add(box);
+        const roof = new THREE.Mesh(
+          new THREE.BoxGeometry(bw * 0.94, 0.08, bd * 0.94),
+          new THREE.MeshBasicMaterial({ color: 0x64748b })
+        );
+        roof.position.set(bx, bh + 0.04, bz);
+        s3d.buildingGroup.add(roof);
         const edge = new THREE.LineSegments(
           new THREE.EdgesGeometry(boxGeo),
-          new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.65 })
+          new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.72 })
         );
         edge.position.copy(box.position);
         s3d.buildingGroup.add(edge);
@@ -2939,31 +2978,45 @@ function syncThree() {
     }
   }
 
-  // 4. Cụm mây sprite tầng trung để chỉ làm nổi bật vùng suy hao FSO dày
+  // 4. Cụm mây Stratus tầng trung đồng bộ với ngưỡng nghẽn FSO (<1.2G vàng, <0.6G đỏ)
   while (s3d.cloudGroup.children.length) {
     const m = s3d.cloudGroup.children.pop();
     if (m.material) m.material.dispose();
   }
-  const cellW = 30 / g;
-  const spThresh = cMin + 0.56 * (cMax - cMin);
-  const spBase = cMin + 0.52 * (cMax - cMin);
+  const subN = 12;
+  const subW = 30 / subN;
+  const spThresh = cMin + 0.36 * (cMax - cMin);
+  const spBase = cMin + 0.30 * (cMax - cMin);
+  const spRed = cMin + 0.48 * (cMax - cMin);
   const spSpan = Math.max(1e-6, cMax - spBase);
-  for (let iy = 0; iy < g; iy++) for (let ix = 0; ix < g; ix++) {
-    const clwc = f.cloud[iy][ix];
+  const sampleCloud = (fx, fy) => {
+    const gx = Math.max(0, Math.min(g - 1.001, fx * g - 0.5));
+    const gy = Math.max(0, Math.min(g - 1.001, fy * g - 0.5));
+    const x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const x1 = Math.min(g - 1, x0 + 1), y1 = Math.min(g - 1, y0 + 1);
+    const tx = gx - x0, ty = gy - y0;
+    const c00 = f.cloud[y0][x0], c10 = f.cloud[y0][x1];
+    const c01 = f.cloud[y1][x0], c11 = f.cloud[y1][x1];
+    return (c00 * (1 - tx) + c10 * tx) * (1 - ty) + (c01 * (1 - tx) + c11 * tx) * ty;
+  };
+  for (let sy = 0; sy < subN; sy++) for (let sx = 0; sx < subN; sx++) {
+    const clwc = sampleCloud((sx + 0.5) / subN, (sy + 0.5) / subN);
     if (clwc < spThresh) continue;
     const strength = Math.min(1, (clwc - spBase) / spSpan);
-    const wx = -15 + (ix + 0.5) * cellW;
-    const wz = 15 - (iy + 0.5) * cellW;
-    for (const [ox, oy, oz, sx, sy] of [[0, 0.25, 0, 5.6, 2.7], [1.35, -0.15, -0.7, 4.6, 2.2]]) {
+    const isDense = clwc >= spRed;
+    const wx = -15 + (sx + 0.5) * subW;
+    const wz = 15 - (sy + 0.5) * subW;
+    for (const [ox, oy, oz, sw, sh] of [[0, 0.18, 0, 4.9, 2.3], [1.05, -0.14, -0.55, 4.0, 1.9]]) {
       const mat = new THREE.SpriteMaterial({
         map: s3d.cloudSpriteTex,
+        color: isDense ? 0x94a3b8 : 0xffffff,
         transparent: true,
-        opacity: 0.22 + strength * 0.34,
+        opacity: (isDense ? 0.24 : 0.14) + strength * 0.44,
         depthWrite: false,
       });
       const sp = new THREE.Sprite(mat);
-      sp.position.set(wx + ox, 7.6 + oy, wz + oz);
-      sp.scale.set(sx + strength * 2.6, sy + strength * 1.2, 1);
+      sp.position.set(wx + ox, 6.9 + oy, wz + oz);
+      sp.scale.set(sw + strength * 2.1, sh + strength * 1.0, 1);
       s3d.cloudGroup.add(sp);
     }
   }
@@ -3143,6 +3196,10 @@ function syncPolicySelect(selectEl, profName, preferredOrder, fleetN = 3) {
     });
     if (pick) selectEl.value = pick;
   }
+  selectEl.querySelectorAll('option').forEach(opt => { opt.hidden = !!opt.disabled; });
+  selectEl.querySelectorAll('optgroup').forEach(grp => {
+    grp.hidden = Array.from(grp.querySelectorAll('option')).every(o => o.hidden);
+  });
 }
 
 function readout() {
@@ -3222,6 +3279,14 @@ function readout() {
   }
   if ($('add-marker-label')) {
     $('add-marker-label').textContent = mList.length ? `Cắm mốc (${mList.length})` : 'Cắm mốc';
+  }
+  const bList = f.buildings || data.buildings || [];
+  if ($('add-bldg-label')) {
+    $('add-bldg-label').textContent = bList.length ? `Đặt tòa nhà (${bList.length})` : 'Đặt tòa nhà';
+  }
+  if ($('buildings-clear-btn')) {
+    $('buildings-clear-btn').disabled = !liveEnabled;
+    $('buildings-clear-btn').classList.toggle('hidden', bList.length === 0);
   }
   renderEventLog();
 }
@@ -3357,6 +3422,7 @@ async function sendInteractiveEvent(payload, pulsePos, pulseColor) {
     data.frames[data.frames.length - 1] = body.frame;
     data.rows[data.rows.length - 1] = body.row;
     data.events = body.events || [];
+    if (body.buildings !== undefined) data.buildings = body.buildings;
     if (body.event && body.event.enable_relay !== undefined) {
       enableRelay = !!body.event.enable_relay;
       if (data.config) data.config.enable_relay = enableRelay;
@@ -3561,6 +3627,10 @@ $('markers-move-btn').addEventListener('click', async () => {
 $('markers-clear-btn').addEventListener('click', () => {
   if (mode !== 'live' || !sessionId) return;
   sendInteractiveEvent({ kind: 'clear_markers' });
+});
+$('buildings-clear-btn').addEventListener('click', () => {
+  if (mode !== 'live' || !sessionId) return;
+  sendInteractiveEvent({ kind: 'clear_buildings' });
 });
 $('relay-toggle').addEventListener('click', () => {
   if (mode === 'live' && sessionId) {
